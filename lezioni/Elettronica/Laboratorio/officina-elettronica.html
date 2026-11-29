@@ -1,0 +1,839 @@
+<!doctype html><html><head>
+<meta name="portale-tipo" content="attività"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Officina Elettronica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: percorso a moduli (spiegazione → 2 esercizi) → scheda a due colonne: tavola/laboratorio a sinistra, testo a destra. LIM 16:9. */
+:root{
+  --bg:#E8ECEE; --sheet:#FBFCFC; --ink:#14212B; --muted:#56636E; --line:#C7D0D6; --grid:#E2E8EB;
+  --accent:#E39B0B; --accent-ink:#8C5400; --accent-bg:#FCEFD2; --glow:#FFC23D; --lamp-on:#FFEBB0; --lamp-dim:#F6E7C2;
+  --ok:#1E8449; --ok-bg:#DCF1E4; --bad:#C2352B; --bad-bg:#F8DFDB;
+  --t1:#D2462F; --t2:#2B6CC4; --t3:#2F8F4E; --t4:#8A4FC0;
+  --f-disp:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E151B; --sheet:#141E26; --ink:#E6ECF0; --muted:#97A5B0; --line:#2B3944; --grid:#1B2730;
+  --accent:#F0AE2E; --accent-ink:#F6C25C; --accent-bg:#3A2C10; --glow:#FFC23D; --lamp-on:#6A5214; --lamp-dim:#3B3218;
+  --ok:#45C47F; --ok-bg:#12321F; --bad:#F06A5E; --bad-bg:#3A1714;
+  --t1:#F06A50; --t2:#5B97EC; --t3:#4FBF74; --t4:#B184E6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --sheet:#141E26; --ink:#E6ECF0; --muted:#97A5B0; --line:#2B3944; --grid:#1B2730;
+  --accent:#F0AE2E; --accent-ink:#F6C25C; --accent-bg:#3A2C10; --glow:#FFC23D; --lamp-on:#6A5214; --lamp-dim:#3B3218;
+  --ok:#45C47F; --ok-bg:#12321F; --bad:#F06A5E; --bad-bg:#3A1714;
+  --t1:#F06A50; --t2:#5B97EC; --t3:#4FBF74; --t4:#B184E6; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(16px,0.85vw + 6px,21px);line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--sheet);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font-family:var(--f-disp);font-weight:800;font-size:1.55em;letter-spacing:.01em;text-transform:uppercase;line-height:1}
+.brand b i{font-style:normal;color:var(--accent)}
+.brand small{font-family:var(--f-mono);font-size:.68em;opacity:.75;letter-spacing:.04em}
+.scores{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.team{display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--sheet) 10%,transparent);border:1px solid color-mix(in srgb,var(--sheet) 22%,transparent);border-radius:999px;padding:4px 6px 4px 12px}
+.tdot{width:12px;height:12px;border-radius:50%;background:var(--tc);flex:none}
+.tname{font-weight:700;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tscore{font-family:var(--f-mono);font-weight:600;font-size:1.15em;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.tbtn{width:30px;height:30px;border-radius:50%;border:0;background:color-mix(in srgb,var(--sheet) 16%,transparent);color:var(--sheet);font-weight:700;line-height:1}
+.tbtn:hover{background:color-mix(in srgb,var(--sheet) 28%,transparent)}
+.iconbtn{border:1px solid color-mix(in srgb,var(--sheet) 30%,transparent);background:transparent;color:var(--sheet);border-radius:8px;padding:6px 12px;font-size:.85em}
+
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 28px;max-width:1800px;margin:0 auto}
+
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;margin-bottom:20px}
+.eyebrow{font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 4px}
+h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(2em,3.4vw,3.2em);line-height:1;margin:0 0 6px;text-wrap:balance;text-transform:uppercase}
+.lead{margin:0;color:var(--muted);max-width:66ch}
+.teams-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.te-row{display:flex;align-items:center;gap:6px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
+.te-in{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;width:9.5em;padding:4px 2px}
+.ghost{border:1px solid var(--line);background:var(--sheet);border-radius:10px;padding:8px 14px;font-weight:700}
+.ghost:hover{border-color:var(--ink)}
+.ghost.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink)}
+.sm{font-size:.82em;padding:6px 10px}
+.danger{color:var(--bad)}
+.x{border:0;background:transparent;color:var(--muted);font-size:1.2em;padding:0 6px}
+
+/* Percorso */
+.path{display:grid;gap:14px}
+.mod{display:grid;grid-template-columns:minmax(140px,190px) repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.mod-h{display:flex;flex-direction:column;justify-content:center;gap:4px;border-left:5px solid var(--ink);padding:6px 0 6px 12px;min-width:0}
+.mod-h .mn{font-family:var(--f-mono);font-size:.72em;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.mod-h .mt{font-family:var(--f-disp);font-weight:800;font-size:1.55em;line-height:1;text-transform:uppercase}
+.mod-h .ms{font-size:.8em;color:var(--muted)}
+.card{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;position:relative;transition:transform .15s ease,border-color .15s;min-width:0}
+.card:hover{transform:translateY(-2px);border-color:var(--ink)}
+.card.concept{background:var(--accent-bg);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.c-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c-n{font-family:var(--f-mono);font-size:.78em;color:var(--muted)}
+.c-cat{font-family:var(--f-mono);font-size:.68em;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--muted);white-space:nowrap}
+.concept .c-cat{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.c-title{font-family:var(--f-disp);font-weight:700;font-size:1.25em;line-height:1.05;text-transform:uppercase}
+.c-thumb{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding-block:4px;opacity:.9;background:var(--sheet);border-radius:3px}
+.c-thumb svg{display:block;width:100%;height:auto}
+.c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.c-pts{font-family:var(--f-disp);font-weight:800;font-size:1.6em;line-height:1;color:var(--accent-ink)}
+.c-pts small{font-size:.5em;font-weight:600;color:var(--muted);margin-left:2px}
+.c-lab{font-weight:700;font-size:.85em}
+.c-done{font-size:.78em;font-weight:700;display:flex;gap:6px;align-items:center}
+.card.done{background:color-mix(in srgb,var(--sheet) 55%,var(--bg))}
+.card.done .c-thumb,.card.done .c-title{opacity:.5}
+.card.done::after{content:"";position:absolute;inset:0 auto 0 0;width:5px;border-radius:6px 0 0 6px;background:var(--tc,var(--muted))}
+.foot{color:var(--muted);font-size:.8em;margin-top:18px}
+kbd{font-family:var(--f-mono);font-size:.9em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--sheet)}
+
+/* Scheda */
+.qtop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.qmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--f-mono);font-size:.8em;color:var(--muted)}
+.qmeta .pts{font-family:var(--f-disp);font-size:1.6em;font-weight:800;color:var(--accent-ink)}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tmr{font-family:var(--f-mono);font-weight:600;min-width:8.5ch;font-variant-numeric:tabular-nums;position:relative;overflow:hidden}
+.tmr .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:var(--p,100%);transition:width 1s linear}
+.tmr.low{color:var(--bad);border-color:var(--bad)}
+.tmr.end{background:var(--bad);color:var(--sheet);border-color:var(--bad);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+
+.qgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.sheet{margin:0;background-color:var(--sheet);border:1.5px solid var(--ink);border-radius:2px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.sheet svg{display:block;width:100%;height:auto}
+.cartiglio{display:grid;grid-template-columns:auto minmax(0,1fr) auto;border-top:1.5px solid var(--ink);font-family:var(--f-mono);font-size:.72em;background:var(--sheet)}
+.cartiglio span{padding:6px 10px;min-width:0}
+.cartiglio span+span{border-left:1px solid var(--ink)}
+.cartiglio b{font-weight:600}
+.hyp{font-size:.78em;color:var(--muted);margin:8px 2px 0}
+
+.qside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qside h2{font-family:var(--f-disp);font-weight:800;font-size:clamp(1.7em,2.6vw,2.4em);line-height:1;margin:0;text-transform:uppercase;text-wrap:balance}
+.ctx{margin:0}
+.ask{margin:0;font-weight:700;font-size:1.28em;line-height:1.25;border-left:5px solid var(--accent);padding-left:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;background:var(--sheet);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:1.05em;line-height:1.25}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:6px;background:var(--bg);font-family:var(--f-mono);font-weight:600}
+.opt.sel{border-color:var(--accent);background:var(--accent-bg)}
+.opt.sel .k{background:var(--accent);color:var(--sheet)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .k{background:var(--ok);color:var(--sheet)}
+.opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.opt.ko .k{background:var(--bad);color:var(--sheet)}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.55}
+.hidden-opts{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted)}
+.hidden-opts button{margin-top:8px}
+.hint{background:var(--accent-bg);border-radius:10px;padding:12px 14px;margin:0}
+.hint b{color:var(--accent-ink)}
+.sol{background:var(--sheet);border:2px solid var(--ink);border-radius:10px;padding:14px 16px}
+.sol h3{margin:0 0 8px;font-family:var(--f-disp);text-transform:uppercase;font-size:1.3em;line-height:1}
+.verdict{font-weight:700;margin:0 0 8px}
+.verdict.good{color:var(--ok)} .verdict.badv{color:var(--bad)}
+.sol ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.sol li.f{font-family:var(--f-mono);font-size:.92em;background:var(--bg);border-radius:6px;padding:4px 8px;list-style-position:inside;margin-left:-1.3em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.primary{border:0;background:var(--ink);color:var(--sheet);border-radius:10px;padding:12px 20px;font-weight:700;font-size:1.05em}
+.primary:hover{background:color-mix(in srgb,var(--ink) 85%,var(--accent))}
+.award{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.award .lbl{font-weight:700;margin-right:4px}
+.tb{display:flex;align-items:center;gap:8px;border:2px solid var(--tc);background:var(--sheet);border-radius:999px;padding:8px 14px;font-weight:700}
+.tb.won{background:var(--tc);color:var(--sheet)}
+.tb .tdot{background:var(--tc)}
+.tb.won .tdot{background:var(--sheet)}
+
+/* Spiegazione */
+.kicker{font-family:var(--f-mono);font-size:.75em;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--sheet);padding:2px 8px;border-radius:4px;align-self:flex-start}
+.clead{margin:0;font-size:1.15em;line-height:1.4}
+.keys{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.keys li{position:relative;padding-left:22px}
+.keys li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:10px;border-radius:2px;background:var(--accent)}
+.formula{font-family:var(--f-mono);font-size:1.05em;background:var(--sheet);border:2px solid var(--ink);border-radius:8px;padding:12px 14px;display:grid;gap:4px}
+.formula span{display:block}
+.formula small{font-family:var(--f-body);font-size:.72em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.where{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.where b{margin-right:4px}
+.where span{border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:3px 10px;font-size:.85em}
+.lab{display:grid;gap:12px;margin-top:12px}
+.lab-h{font-family:var(--f-disp);font-weight:800;text-transform:uppercase;font-size:1.15em;margin:0;display:flex;gap:8px;align-items:center}
+.lab-h small{font-family:var(--f-body);font-weight:400;text-transform:none;color:var(--muted);font-size:.75em}
+.ctls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ctl{display:grid;gap:4px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.ctl-l{font-size:.85em;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.ctl-l b{font-family:var(--f-mono);color:var(--accent-ink)}
+.ctl input[type=range]{width:100%;accent-color:var(--accent);height:34px;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font-weight:700;font-size:.9em}
+.seg button.on{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.rd{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+.rd span{display:block;font-size:.75em;color:var(--muted)}
+.rd b{font-family:var(--f-mono);font-size:1.1em;font-weight:600}
+.rd.warn{border-color:var(--bad);background:var(--bad-bg)}
+.rd.warn b{color:var(--bad)}
+.labnote{margin:0;background:var(--accent-bg);border-radius:10px;padding:10px 14px}
+.labnote.warn{background:var(--bad-bg);color:var(--ink)}
+
+/* SVG */
+.w{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.thin{stroke-width:1.4}
+.flow{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:3 15;opacity:0;animation:flow .8s linear infinite}
+.show-flow .flow{opacity:1}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.er{fill:var(--sheet)}
+.plate{stroke:var(--ink);stroke-width:3}
+.plate.s{stroke-width:7}
+.pm{font:700 18px var(--f-mono);fill:var(--ink)}
+.lampb{fill:var(--sheet);stroke:var(--ink);stroke-width:2.4}
+.lampb.on{fill:var(--lamp-on)} .lampb.dim{fill:var(--lamp-dim)}
+.cross{fill:none;stroke:var(--ink);stroke-width:2}
+.glow{fill:url(#glw);opacity:0}
+.glow.on{opacity:1} .glow.dim{opacity:.32}
+.fuse{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.term{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.dot{fill:var(--ink)}
+.meter{fill:var(--sheet);stroke:var(--ink);stroke-width:2.4}
+.ml{font:700 18px var(--f-mono);fill:var(--ink)}
+.mval{font:600 16px var(--f-mono);fill:var(--ink)}
+.mval.q,.lb.q,.sub.q{fill:var(--accent-ink);font-weight:700}
+.res{fill:var(--sheet);stroke:var(--ink);stroke-width:2.2}
+.dio{fill:var(--sheet);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.tr{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.pin{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.lb{font:600 16px var(--f-disp);fill:var(--ink);letter-spacing:.02em}
+.big{font:800 26px var(--f-disp);fill:var(--ink)}
+.sub{font:400 13.5px var(--f-mono);fill:var(--muted)}
+.sub.bad,.lb.bad{fill:var(--bad);font-weight:700}
+.box{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:7 5}
+.qbox{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.2;stroke-dasharray:6 4}
+.tag rect{fill:var(--sheet);stroke:var(--muted);stroke-width:1.4}
+.tag text{font:600 13px var(--f-mono);fill:var(--ink)}
+.tag.q rect{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.4}
+.tag.q text{fill:var(--accent-ink);font-weight:700}
+.wave{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:miter}
+.mean{stroke:var(--accent);stroke-width:2.6;stroke-dasharray:8 6}
+.blade{fill:var(--muted)}
+.spark{fill:var(--bad)}
+.q-pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+@media (max-width:1100px){.mod{grid-template-columns:repeat(3,minmax(0,1fr))}.mod-h{grid-column:1/-1}}
+@media (max-width:900px){.qgrid{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.teams-edit{justify-content:flex-start}.mod{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cartiglio{grid-template-columns:auto minmax(0,1fr)}.cartiglio span:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--ink)}}
+@media (max-width:520px){.mod{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.scores{margin-left:0}.tools{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.flow,.q-pulse,.tmr.end{animation:none}.card{transition:none}}
+</style>
+
+<header class="top">
+  <div class="brand"><b>Officina <i>Elettronica</i></b><small>MECCATRONICA 4ª · PROF. MESSINA ALESSANDRO</small></div>
+  <div class="scores" id="scores" aria-label="Punteggi"></div>
+  <button class="iconbtn" data-act="fs" id="fsbtn">Schermo intero</button>
+</header>
+<main id="app"></main>
+
+<script>
+/* ---------- utilità ---------- */
+const fmt = (n, d = 1) => n.toFixed(d).replace(".", ",");
+const fmtR = r => r >= 1000 ? (r/1000).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + " kΩ" : Math.round(r) + " Ω";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e) { return false; } })();
+function e12up(r){ const s=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2]; let d=Math.pow(10,Math.floor(Math.log10(r))); for(let k=0;k<6;k++){ for(const m of s){ if(m*d>=r-1e-9) return m*d; } d*=10; } return r; }
+const NT=[-20,0,20,40,60,80,100,120], NR=[15000,5900,2500,1150,590,320,185,113];
+function ntc(t){ for(let i=0;i<NT.length-1;i++){ if(t<=NT[i+1]){ const f=(t-NT[i])/(NT[i+1]-NT[i]); return Math.exp(Math.log(NR[i])+f*(Math.log(NR[i+1])-Math.log(NR[i]))); } } return NR[NR.length-1]; }
+
+/* ---------- simboli ---------- */
+const pts = p => p.map(a => a.join(",")).join(" ");
+const ROT = {r:0,d:90,l:180,u:270};
+const C = {
+  w: p => `<polyline class="w" points="${pts(p)}"/>`,
+  f: p => `<polyline class="flow" points="${pts(p)}"/>`,
+  dot: (x, y) => `<circle class="dot" cx="${x}" cy="${y}" r="4.5"/>`,
+  t: (s, x, y, a = "start", c = "lb") => `<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,
+  gnd: (x, y) => `<path class="w" d="M${x-15} ${y}h30M${x-9} ${y+6}h18M${x-4} ${y+12}h8"/>`,
+  bat: (x, y, l1, l2, flip) => {
+    const a = flip ? 7 : -7, b = -a;
+    return `<rect class="er" x="${x-30}" y="${y-12}" width="60" height="24"/>
+    <line class="plate" x1="${x-26}" y1="${y+a}" x2="${x+26}" y2="${y+a}"/>
+    <line class="plate s" x1="${x-13}" y1="${y+b}" x2="${x+13}" y2="${y+b}"/>
+    <text class="pm" x="${x-44}" y="${flip ? y+20 : y-4}">+</text>
+    ${l1 ? `<text class="lb" x="${x+38}" y="${y-2}">${l1}</text>` : ""}
+    ${l2 ? `<text class="sub" x="${x+38}" y="${y+17}">${l2}</text>` : ""}`;
+  },
+  lamp: (x, y, o = {}) => {
+    const r = o.r || 19, st = o.st || "off", k = r * 0.68;
+    let s = `<circle class="glow ${st}" cx="${x}" cy="${y}" r="${r*2.3}" ${o.op!=null?`style="opacity:${o.op}"`:""}/><circle class="lampb ${st}" cx="${x}" cy="${y}" r="${r}"/>`;
+    s += `<path class="cross" d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}"/>`;
+    const side = o.side || "r";
+    let lx, ly, a;
+    if (side === "r") { lx = x + r + 10; ly = y - 2; a = "start"; }
+    else if (side === "l") { lx = x - r - 10; ly = y - 2; a = "end"; }
+    else { lx = x; ly = y + r + 22; a = "middle"; }
+    if (o.label) s += C.t(o.label, lx, ly, a, "lb");
+    if (o.sub) s += C.t(o.sub, lx, ly + 18, a, "sub" + (o.subc ? " " + o.subc : ""));
+    return s;
+  },
+  fuse: (x, y, lbl = "F") => `<rect class="fuse" x="${x-22}" y="${y-9}" width="44" height="18" rx="3"/><line class="w thin" x1="${x-22}" y1="${y}" x2="${x+22}" y2="${y}"/>${C.t(lbl, x, y-17, "middle", "lb")}`,
+  sw: (x, y, o = {}) => `<rect class="er" x="${x-24}" y="${y-5}" width="48" height="10"/>
+    <line class="w" x1="${x-20}" y1="${y}" x2="${o.closed ? x+20 : x+14}" y2="${o.closed ? y-4 : y-20}"/>
+    <circle class="term" cx="${x-20}" cy="${y}" r="3.6"/><circle class="term" cx="${x+20}" cy="${y}" r="3.6"/>
+    ${o.lbl ? C.t(o.lbl, x, y + 27, "middle", "sub") : ""}`,
+  meter: (x, y, o = {}) => {
+    let s = `<circle class="meter" cx="${x}" cy="${y}" r="17"/><text class="ml" x="${x}" y="${y+6}" text-anchor="middle">${o.t}</text>`;
+    if (o.val) {
+      const vp = o.vp || "t", q = o.val.includes("?") ? " q" : "";
+      const P = { t: [x, y - 26, "middle"], l: [x - 26, y + 6, "end"], r: [x + 26, y + 6, "start"] }[vp];
+      s += C.t(o.val, P[0], P[1], P[2], "mval" + q);
+    }
+    return s;
+  },
+  res: (x, y, o = {}) => o.v
+    ? `<rect class="res" x="${x-8}" y="${y-22}" width="16" height="44"/>`
+    : `<rect class="res" x="${x-22}" y="${y-8}" width="44" height="16"/>`,
+  diode: (x, y, dir = "r", o = {}) => {
+    let s = `<rect class="er" x="${x-14}" y="${y-13}" width="28" height="26"/>
+      <path class="dio" d="M${x-10} ${y-11}L${x+8} ${y}L${x-10} ${y+11}Z" ${o.fill ? `style="fill:${o.fill}"` : ""}/>
+      <line class="w" x1="${x+8}" y1="${y-12}" x2="${x+8}" y2="${y+12}"/>`;
+    if (o.led) s += `<path class="w thin" d="M${x-4} ${y-15}l8 -9m-5 0h5v5M${x+5} ${y-15}l8 -9m-5 0h5v5"/>`;
+    return `<g transform="rotate(${ROT[dir]} ${x} ${y})">${s}</g>`;
+  },
+  ac: (x, y) => `<circle class="lampb" cx="${x}" cy="${y}" r="22"/><path class="w" d="M${x-13} ${y} q6.5 -15 13 0 t13 0"/>`,
+  npn: (x, y) => `<circle class="tr" cx="${x+2}" cy="${y}" r="25"/>
+    <path class="w" d="M${x-30} ${y}H${x-8}M${x-8} ${y-16}V${y+16}M${x-8} ${y-8}L${x+10} ${y-22}V${y-40}M${x-8} ${y+8}L${x+10} ${y+22}V${y+40}"/>
+    <path class="dot" d="M${x+9} ${y+21}L${x+0.3} ${y+19.3}L${x+5.1} ${y+12.9}Z"/>`,
+  coil: (x, y) => `<rect class="res" x="${x-10}" y="${y-22}" width="20" height="44"/><line class="w thin" x1="${x-10}" y1="${y+22}" x2="${x+10}" y2="${y-22}"/>`,
+  tag: (x, y, t, q) => { const w = t.length * 9 + 14; return `<g class="tag ${q ? "q" : ""}"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="4"/><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text></g>`; },
+  box: (x, y, w, h) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`
+};
+const svgWrap = (inner, label) => `<svg viewBox="0 0 680 320" role="img" aria-label="${esc(label)}"><defs><radialGradient id="glw"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient></defs>${inner}</svg>`;
+
+/* ---------- tavole parametriche ---------- */
+function svgDiode(o){
+  const on = o.sw && !o.inv && o.dir === "r";
+  let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[520,70],[520,250]]);
+  if (on) s += C.f([[70,160],[70,70],[520,70],[520,250]]);
+  s += C.gnd(70,250) + C.gnd(520,250) + C.bat(70,160,"Batteria","12 V",o.inv);
+  s += C.fuse(150,70) + C.sw(225,70,{closed:o.sw,lbl:"interruttore"});
+  s += C.diode(340,70,o.dir);
+  s += o.dir === "r" ? C.t("A",326,46,"middle","lb") + C.t("K",354,46,"middle","lb") : C.t("K",326,46,"middle","lb") + C.t("A",354,46,"middle","lb");
+  if (o.drop) s += C.t(o.drop,340,104,"middle","sub" + (o.drop.includes("12") ? " bad" : ""));
+  s += C.lamp(520,160,{st:o.lampSt,label:"lampada 21 W",sub:o.lampSub,subc:o.subc});
+  return s;
+}
+function svgAlt(){
+  let s = C.w([[90,70],[90,138]]) + C.w([[90,182],[90,250]]) + C.w([[90,70],[520,70],[520,138]]) + C.w([[520,182],[520,250],[90,250]]);
+  s += C.w([[520,110],[610,110],[610,143]]) + C.w([[610,177],[610,210],[520,210]]);
+  s += C.f([[90,138],[90,70],[520,70],[520,250],[90,250],[90,182]]);
+  s += C.ac(90,160) + C.t("alternatore",124,156,"start","lb") + C.t("15,6 V picco",124,174,"start","sub");
+  s += C.diode(270,70,"r") + C.t("D1",270,46,"middle","lb");
+  s += C.diode(300,250,"l") + C.t("D2",300,284,"middle","lb");
+  s += C.res(520,160,{v:true}) + C.t("impianto",500,156,"end","lb") + C.t("e batteria",500,174,"end","sub");
+  s += C.dot(520,110) + C.dot(520,210) + C.meter(610,160,{t:"V",val:"? V",vp:"r"});
+  return s;
+}
+function svgLED(o){
+  let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[540,70],[540,250]]);
+  s += C.f([[70,160],[70,70],[540,70],[540,250]]);
+  s += C.gnd(70,250) + C.gnd(540,250) + C.bat(70,160,o.battLbl || "Impianto",o.vb);
+  s += C.fuse(150,70);
+  s += C.res(330,70) + C.t(o.rLabel,330,48,"middle","lb" + (o.rLabel.includes("?") ? " q" : "")) + C.t(o.vr,330,100,"middle","sub");
+  s += `<circle cx="540" cy="160" r="46" style="fill:${o.color};opacity:.3"/>`;
+  s += C.diode(540,160,"d",{led:true,fill:o.color});
+  s += C.t(o.name,512,150,"end","lb") + C.t(o.vf,512,168,"end","sub") + C.t(o.iLbl,512,186,"end","sub");
+  if (o.extra) s += o.extra;
+  return s;
+}
+function svgNTC(o){
+  let s = C.box(36,28,240,272) + C.t("centralina",48,52,"start","lb");
+  s += C.w([[160,59],[160,175]]);
+  s += C.w([[160,175],[95,175],[95,193]]) + C.w([[95,227],[95,262]]) + C.gnd(95,262);
+  s += C.w([[160,175],[276,175]]);
+  if (o.open) {
+    s += C.w([[276,175],[318,175]]) + C.w([[362,175],[440,175],[440,193]]) + `<circle class="term" cx="322" cy="175" r="4"/><circle class="term" cx="358" cy="175" r="4"/>` + C.t("staccato",340,160,"middle","sub bad");
+  } else {
+    s += C.w([[276,175],[440,175],[440,193]]);
+    s += C.f([[160,59],[160,175],[440,175],[440,262]]);
+  }
+  s += C.w([[440,237],[440,262]]) + C.gnd(440,262);
+  s += C.tag(160,48,"+5 V") + C.res(160,112,{v:true}) + C.t("R1",144,108,"end","lb") + C.t("2,5 kΩ",144,126,"end","sub");
+  s += `<rect class="pin" x="264" y="169" width="12" height="12"/>`;
+  s += C.dot(160,175) + C.meter(95,210,{t:"V",val:o.vout,vp:"r"});
+  s += C.box(390,128,180,170) + C.t("sensore temp. liquido",480,290,"middle","sub");
+  s += C.res(440,215,{v:true}) + `<path class="w thin" d="M424 236L456 194h8"/>`;
+  s += C.t("NTC",466,208,"start","lb") + C.t(o.rntc,466,226,"start","sub" + (o.rntc.includes("?") ? " q" : "")) + C.t(o.t,466,244,"start","sub");
+  return s;
+}
+function svgTr(o){
+  let s = C.box(30,112,172,166) + C.t("centralina",42,136,"start","lb");
+  s += C.t("uscita",116,176,"middle","sub") + C.t(o.on ? "5 V" : "0 V",116,208,"middle","big");
+  s += `<rect class="pin" x="196" y="184" width="12" height="12"/>`;
+  s += C.w([[208,190],[330,190]]) + C.res(262,190) + C.t("R_B = 1 kΩ",262,170,"middle","lb");
+  if (o.ib) s += C.t(o.ib,296,216,"middle","mval" + (o.ib.includes("?") ? " q" : ""));
+  s += C.w([[370,150],[370,128]]) + C.w([[370,84],[370,60],[560,60],[560,250]]) + C.w([[370,230],[370,262]]);
+  if (o.on) s += C.f([[208,190],[330,190],[362,190],[370,230],[370,262]]) + C.f([[560,160],[560,60],[370,60],[370,262]]);
+  s += C.gnd(560,250) + C.gnd(370,262) + C.bat(560,160,"Batteria","12 V");
+  s += C.coil(370,106) + C.t("bobina relè",352,102,"end","lb") + C.t("80 Ω",352,120,"end","sub");
+  s += C.npn(360,190) + C.t("B",322,182,"middle","sub") + C.t("C",386,162,"start","sub") + C.t("E",384,240,"start","sub");
+  if (o.ic) s += C.t(o.ic,392,262,"start","mval");
+  if (o.diode === "yes") {
+    s += C.w([[370,72],[420,72],[420,94]]) + C.w([[420,118],[420,140],[370,140]]) + C.diode(420,106,"u") + C.dot(370,72) + C.dot(370,140);
+    s += C.t("diodo di",438,102,"start","sub") + C.t("ricircolo",438,118,"start","sub");
+  } else if (o.diode === "q") {
+    s += `<path class="w thin" d="M370 72H400M370 140H400" stroke-dasharray="4 4"/>` + C.dot(370,72) + C.dot(370,140);
+    s += `<rect class="qbox q-pulse" x="400" y="70" width="44" height="72" rx="6"/>` + C.t("?",422,114,"middle","big");
+  }
+  if (o.spike) s += `<path class="spark" d="M404 150 l-12 18 h10 l-10 20 l22 -26 h-10 l9 -12z"/>` + C.t("picco!",420,186,"start","lb bad");
+  return s;
+}
+function svgPWM(o){
+  const x0 = 80, y0 = 50, w = 320, h = 130, n = 4, pw = w / n, D = o.D, yb = y0 + h;
+  let s = `<path class="w thin" d="M${x0} ${y0-14}V${yb+10}M${x0-6} ${yb}H${x0+w+30}"/>` + C.t("12 V",x0-8,y0+5,"end","sub") + C.t("0 V",x0-8,yb+5,"end","sub") + C.t("t",x0+w+36,yb+5,"start","sub");
+  s += `<line class="w thin" x1="${x0-4}" y1="${y0}" x2="${x0+4}" y2="${y0}"/>`;
+  let d = `M${x0} ${yb}`;
+  if (D >= 1) d += `L${x0} ${y0}L${x0+w} ${y0}`;
+  else if (D <= 0) d += `L${x0+w} ${yb}`;
+  else for (let i = 0; i < n; i++) { const xs = x0 + i * pw, xe = xs + pw * D; d += `L${xs} ${yb}L${xs} ${y0}L${xe} ${y0}L${xe} ${yb}L${xs+pw} ${yb}`; }
+  s += `<path class="wave" d="${d}"/>`;
+  const ym = yb - D * h;
+  s += `<line class="mean" x1="${x0}" y1="${ym}" x2="${x0+w}" y2="${ym}"/>`;
+  if (o.meanLbl) s += C.t(o.meanLbl,x0+w+8,ym+5,"start","mval" + (o.meanLbl.includes("?") ? " q" : ""));
+  s += `<path class="w thin" d="M${x0} ${yb+18}v10M${x0+pw} ${yb+18}v10M${x0} ${yb+23}H${x0+pw}"/>` + C.t("T = 10 ms",x0+pw/2,yb+44,"middle","sub");
+  if (D > 0 && D < 1) s += `<path class="w thin" d="M${x0} ${y0-22}v10M${x0+pw*D} ${y0-22}v10M${x0} ${y0-17}H${x0+pw*D}"/>` + C.t("t on",x0+pw*D+6,y0-12,"start","sub");
+  s += C.t(o.cap || "f = 100 Hz",x0,yb+70,"start","sub");
+  if (o.fan) {
+    const fx = 615, fy = 105;
+    const dur = D > 0 ? (0.35 / D).toFixed(2) : 0;
+    const anim = D > 0 && !RM ? `<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${dur}s" repeatCount="indefinite"/>` : "";
+    s += `<circle class="lampb" cx="${fx}" cy="${fy}" r="30"/><g transform="translate(${fx} ${fy})"><g>${anim}<ellipse class="blade" cx="0" cy="-13" rx="6" ry="13"/><ellipse class="blade" cx="0" cy="-13" rx="6" ry="13" transform="rotate(120)"/><ellipse class="blade" cx="0" cy="-13" rx="6" ry="13" transform="rotate(240)"/></g><circle class="dot" r="4"/></g>`;
+    s += C.t("ventola",fx,fy+50,"middle","lb");
+  }
+  if (o.lamp) s += C.lamp(615,245,{st:D > 0 ? "on" : "off",op:Math.max(0.08,D),label:"lampada",sub:o.lampLbl || "21 W",side:"l",subc:(o.lampLbl||"").includes("?") ? "q" : ""});
+  return s;
+}
+
+/* ---------- moduli ---------- */
+const F = s => ({f:s}), T = s => ({t:s});
+const LEDS = {rosso:{vf:2.0,c:"#E5322D"},giallo:{vf:2.1,c:"#F2B705"},verde:{vf:2.2,c:"#22A447"},bianco:{vf:3.2,c:"#DCE6FF"},blu:{vf:3.2,c:"#2F6FE0"}};
+
+const MODS = [
+ { title:"Il diodo", short:"la valvola della corrente",
+   concept:{ title:"Il diodo: la corrente a senso unico", tav:"Diodo in serie · polarizzazione",
+     lead:"Il diodo è una «valvola» elettrica: lascia passare la corrente in un solo verso, dall'anodo (A) al catodo (K).",
+     keys:["Polarizzazione diretta (anodo più positivo del catodo): conduce, con una caduta di circa 0,7 V se è al silicio.","Polarizzazione inversa: non conduce, si comporta come un interruttore aperto e su di lui cade tutta la tensione.","Il simbolo è una freccia che indica il verso della corrente. La sbarretta è il catodo: sul componente è la fascetta colorata."],
+     formula:["V carico = V alimentazione − 0,7 V","(0,7 V per ogni diodo al silicio attraversato)"],
+     where:["Ponte raddrizzatore dell'alternatore","Protezione da inversione della batteria","Diodo di ricircolo su relè e iniettori"],
+     lab:{ controls:[{type:"tog",id:"sw",label:"Interruttore",off:"aperto",on:"chiuso",val:1},{type:"tog",id:"inv",label:"Batteria",off:"montata giusta",on:"al contrario",val:0}],
+       draw:v=>{ const on = v.sw && !v.inv;
+         return { svg: svgDiode({inv:v.inv,sw:v.sw,dir:"r",lampSt:on?"on":"off",lampSub:on?"11,3 V":"0 V",drop:v.sw?(on?"0,7 V":"12 V"):""}),
+           reads:[["Diodo",!v.sw?"nessuna corrente":on?"conduce (diretta)":"bloccato (inversa)",v.sw&&!on],["Tensione sul diodo",!v.sw?"0 V":on?"0,7 V":"12 V"],["Tensione sulla lampada",on?"11,3 V":"0 V"]],
+           note: v.sw&&v.inv ? "Batteria al contrario: il diodo è in inversa, la corrente si ferma e tutta la tensione cade su di lui. Così un diodo protegge l'elettronica dall'inversione di polarità." : on ? "Il diodo conduce dall'anodo (A) al catodo (K) e «si tiene» circa 0,7 V: alla lampada arrivano 11,3 V." : "Interruttore aperto: nessuna corrente, nessuna caduta di tensione." }; } } },
+   ex:[
+    { id:"dio-inv", cat:"Componenti", pts:100, title:"Il diodo al contrario", tav:"Diodo in serie · montaggio",
+      ctx:"In serie alla lampada è stato montato un diodo al silicio. Guarda il verso del simbolo: il catodo (la sbarretta) è rivolto verso la batteria.",
+      q:"Con l'interruttore chiuso, la lampada si accende?",
+      opts:["Sì, normalmente","Sì, ma con 0,7 V in meno","No: il diodo è in polarizzazione inversa e non conduce","No: il diodo va in corto e brucia il fusibile"], ok:2,
+      hint:"La freccia del simbolo indica il verso in cui il diodo lascia passare la corrente. Da che parte arriva il + della batteria?",
+      sol:[T("La corrente esce dal + della batteria e dovrebbe attraversare il diodo da sinistra a destra, ma la freccia punta a sinistra."),T("Il diodo è in polarizzazione inversa: è come un interruttore aperto. Corrente zero, lampada spenta, 12 V ai capi del diodo."),T("È proprio il principio della protezione contro l'inversione di polarità: girando il diodo, la lampada si accende.")],
+      svg:()=>svgDiode({inv:false,sw:true,dir:"l",lampSt:"off",lampSub:"accesa?",subc:"q"}) },
+    { id:"dio-alt", cat:"Calcolo", pts:200, title:"Dentro l'alternatore", tav:"Ponte raddrizzatore · semplificato",
+      ctx:"L'alternatore produce corrente alternata. Il ponte raddrizzatore la trasforma in continua: in ogni istante la corrente attraversa 2 diodi al silicio, uno all'andata e uno al ritorno.",
+      q:"Se la tensione di picco prodotta è 15,6 V, quanta ne arriva all'impianto?",
+      opts:["15,6 V","14,9 V","14,2 V","13,2 V"], ok:2,
+      hint:"Ogni diodo attraversato «si tiene» circa 0,7 V.",
+      sol:[F("2 diodi × 0,7 V = 1,4 V"),F("V impianto = 15,6 − 1,4 = 14,2 V"),T("Il ponte di un alternatore trifase ha 6 diodi, ma la corrente ne attraversa sempre 2. Il regolatore di tensione tiene poi l'impianto intorno ai 14 V.")],
+      svg:()=>svgAlt() } ] },
+
+ { title:"Il LED", short:"il diodo che fa luce",
+   concept:{ title:"Il LED e la sua resistenza", tav:"LED con resistenza di limitazione",
+     lead:"Il LED (Light Emitting Diode) è un diodo che emette luce quando conduce. Gli servono una tensione minima, la tensione di soglia Vf, e una corrente limitata.",
+     keys:["Vf dipende dal colore: rosso circa 2 V, giallo e verde circa 2,1-2,2 V, bianco e blu circa 3,2 V.","La corrente tipica di un LED da spia è 20 mA. Molto di più e il LED si brucia in un attimo.","A 12 V senza resistenza in serie il LED si distrugge: la resistenza prende su di sé la tensione in più."],
+     formula:["R = (V alimentazione − Vf) / I","P resistenza = (V alimentazione − Vf) · I"],
+     where:["Spie del cruscotto","Luci diurne (DRL)","Fanali posteriori","Retroilluminazione dei comandi"],
+     lab:{ controls:[{type:"choice",id:"col",label:"Colore del LED",options:["rosso","giallo","verde","bianco","blu"],val:"rosso"},{type:"range",id:"vb",label:"Tensione impianto",min:11,max:14.8,step:0.1,val:12,fmt:x=>fmt(x)+" V"},{type:"range",id:"i",label:"Corrente nel LED",min:5,max:30,step:1,val:20,fmt:x=>x+" mA"}],
+       draw:v=>{ const L=LEDS[v.col], VR=v.vb-L.vf, I=v.i/1000, R=VR/I, P=VR*I, Rs=e12up(R);
+         const W = P<=0.166?"1/4 W":P<=0.33?"1/2 W":P<=0.66?"1 W":"2 W";
+         return { svg: svgLED({vb:fmt(v.vb)+" V",color:L.c,rLabel:"R = "+fmtR(R),vr:"V_R = "+fmt(VR)+" V",name:"LED "+v.col,vf:"Vf = "+fmt(L.vf)+" V",iLbl:"I = "+v.i+" mA"}),
+           reads:[["R calcolata",fmtR(R)],["Valore commerciale (E12)",fmtR(Rs)],["Potenza sulla resistenza",fmt(P,2)+" W"],["Resistenza da usare",W,W!=="1/4 W"]],
+           note: v.i>25 ? "Oltre 25 mA molti LED da spia si rovinano in fretta: resta intorno ai 20 mA." : v.vb>=14 ? "A motore acceso l'impianto sale verso 14,4 V: la resistenza deve dissipare di più. Si progetta sempre su questa tensione." : "Prova a portare la tensione a 14,4 V, come a motore acceso, e guarda la potenza sulla resistenza." }; } } },
+   ex:[
+    { id:"led-r", cat:"Calcolo", pts:200, title:"La spia del cruscotto", tav:"Spia a LED · progetto",
+      ctx:"Vuoi sostituire la lampadina di una spia con un LED rosso: Vf = 2 V, corrente 20 mA. L'impianto è a 12 V.",
+      q:"Quale resistenza serve in serie al LED?",
+      opts:["5 Ω","100 Ω","500 Ω","600 Ω"], ok:2,
+      hint:"Sulla resistenza cade la tensione che il LED non usa. Scrivi 20 mA in ampere: 0,020 A.",
+      sol:[F("V_R = 12 − 2 = 10 V"),F("R = V_R / I = 10 V / 0,020 A = 500 Ω"),T("600 Ω è l'errore tipico di chi dimentica di togliere Vf: 12 / 0,020."),T("500 Ω non è un valore commerciale: si prende quello subito superiore della serie E12, 560 Ω, così la corrente resta un po' sotto i 20 mA.")],
+      svg:()=>svgLED({vb:"12 V",color:LEDS.rosso.c,rLabel:"R = ?",vr:"",name:"LED rosso",vf:"Vf = 2,0 V",iLbl:"I = 20 mA"}) },
+    { id:"led-p", cat:"Calcolo", pts:300, title:"A motore acceso", tav:"Spia a LED · verifica potenza",
+      ctx:"A motore acceso l'alternatore porta l'impianto a 14,4 V. La spia LED rossa (Vf = 2 V) ha in serie la resistenza da 500 Ω della scheda precedente, da 1/4 W (0,25 W).",
+      q:"Quanta potenza dissipa ora la resistenza? Va bene quella da 1/4 W?",
+      opts:["0,20 W: va bene","0,31 W: non basta","0,41 W: non basta","3,1 W: non basta"], ok:1,
+      hint:"Trova la nuova tensione sulla resistenza, poi usa P = V² / R.",
+      sol:[F("V_R = 14,4 − 2 = 12,4 V"),F("P = V_R² / R = 12,4² / 500 ≈ 0,31 W"),F("I = 12,4 / 500 ≈ 24,8 mA (anche il LED lavora oltre i 20 mA)"),T("0,31 W supera 0,25 W: la resistenza da 1/4 W scalda troppo e col tempo si guasta. In auto si progetta sulla tensione a motore acceso: per esempio 620 Ω da 1/2 W.")],
+      svg:()=>svgLED({vb:"14,4 V",battLbl:"Motore acceso",color:LEDS.rosso.c,rLabel:"500 Ω · 1/4 W",vr:"P = ?",name:"LED rosso",vf:"Vf = 2,0 V",iLbl:""}) } ] },
+
+ { title:"Partitore e NTC", short:"come la centralina legge i sensori",
+   concept:{ title:"Il partitore e il sensore NTC", tav:"Sensore temperatura liquido · partitore",
+     lead:"Due resistenze in serie si dividono la tensione: è il partitore. La centralina lo usa per «leggere» molti sensori, perché sa misurare tensioni, non temperature.",
+     keys:["La centralina alimenta il circuito con 5 V stabilizzati attraverso una resistenza fissa R1 (resistenza di pull-up).","Il sensore di temperatura del liquido è un NTC (Negative Temperature Coefficient): la sua resistenza diminuisce quando la temperatura sale.","Motore freddo → NTC alta → tensione letta alta. Motore caldo → NTC bassa → tensione letta bassa."],
+     formula:["V out = V in · R2 / (R1 + R2)","(R2 = resistenza dell'NTC)"],
+     where:["Temperatura liquido e aria aspirata","Sensore farfalla (potenziometro)","Livello carburante"],
+     lab:{ controls:[{type:"range",id:"t",label:"Temperatura del liquido",min:-20,max:120,step:5,val:20,fmt:x=>x+" °C"},{type:"tog",id:"open",label:"Connettore del sensore",off:"collegato",on:"staccato",val:0}],
+       draw:v=>{ const R=ntc(v.t), Vo=v.open?5:5*R/(2500+R);
+         const act = v.open?"ventola al massimo + codice errore":v.t<40?"motore freddo: miscela più ricca":v.t<95?"temperatura di esercizio":"accende la ventola del radiatore";
+         return { svg: svgNTC({t:v.open?"":v.t+" °C",rntc:v.open?"circuito aperto":fmtR(R),vout:fmt(Vo,2)+" V",open:v.open}),
+           reads:[["Resistenza NTC",v.open?"∞ (aperto)":fmtR(R)],["Tensione letta",fmt(Vo,2)+" V"],["La centralina capisce",v.open?"−40 °C (guasto)":v.t+" °C",v.open],["E quindi",act,v.open]],
+           note: v.open ? "Circuito aperto: in R1 non passa corrente e non c'è caduta. La centralina legge tutti i 5 V, un valore impossibile, e segnala il guasto." : "Sposta la temperatura: più sale, più la resistenza dell'NTC scende e con lei la tensione letta." }; } } },
+   ex:[
+    { id:"ntc-20", cat:"Calcolo", pts:100, title:"Motore freddo", tav:"Partitore · 20 °C",
+      ctx:"Il sensore di temperatura del liquido è un NTC che a 20 °C vale 2,5 kΩ. La centralina lo alimenta a 5 V attraverso R1 = 2,5 kΩ.",
+      q:"Che tensione legge la centralina?",
+      opts:["5 V","2,5 V","1,25 V","0 V"], ok:1,
+      hint:"Le due resistenze sono uguali: come si divide la tensione?",
+      sol:[F("V out = 5 · 2,5 / (2,5 + 2,5) = 2,5 V"),T("Con resistenze uguali la tensione si divide a metà. La centralina ha in memoria una tabella: 2,5 V corrisponde a circa 20 °C.")],
+      svg:()=>svgNTC({t:"20 °C",rntc:"2,5 kΩ",vout:"? V",open:false}) },
+    { id:"ntc-80", cat:"Calcolo", pts:300, title:"Motore caldo", tav:"Partitore · 80 °C",
+      ctx:"Dopo un giro il liquido è a 80 °C e l'NTC ora vale 320 Ω. R1 è sempre 2,5 kΩ, alimentazione 5 V.",
+      q:"Che tensione legge la centralina?",
+      opts:["4,43 V","2,5 V","1,6 V","0,57 V"], ok:3,
+      hint:"Attenzione alle unità: 2,5 kΩ = 2500 Ω. La tensione letta è quella ai capi dell'NTC.",
+      sol:[F("R totale = 2500 + 320 = 2820 Ω"),F("V out = 5 · 320 / 2820 ≈ 0,57 V"),T("4,43 V è la tensione su R1: chi la sceglie ha preso la resistenza sbagliata al numeratore."),T("Diagnosi: se il connettore si stacca, la centralina legge 5 V, come se fossero −40 °C. Molte auto allora accendono la ventola al massimo e memorizzano un codice d'errore.")],
+      svg:()=>svgNTC({t:"80 °C",rntc:"320 Ω",vout:"? V",open:false}) } ] },
+
+ { title:"Il transistor", short:"l'interruttore elettronico",
+   concept:{ title:"Il transistor come interruttore", tav:"Comando relè lato massa",
+     lead:"Le uscite della centralina sono deboli: pochi milliampere a 5 V. Per comandare relè, iniettori o ventole serve un interruttore elettronico: il transistor.",
+     keys:["Transistor NPN: una piccola corrente di base (B) controlla una corrente molto più grande tra collettore (C) ed emettitore (E).","In zona attiva I_C = β · I_B, dove β (il guadagno) vale spesso 100 o più. Come interruttore lavora in saturazione: tutto acceso o tutto spento.","Il carico va tra +12 V e collettore, l'emettitore a massa: è il comando «lato massa», il più diffuso in auto.","Una bobina che si spegne genera un picco di tensione: il transistor si protegge con un diodo di ricircolo in parallelo alla bobina."],
+     formula:["I_C = β · I_B","R_B = (V uscita − 0,7 V) / I_B"],
+     where:["Iniettori e bobine d'accensione","Relè della ventola","Motorini e attuatori (spesso con MOSFET)"],
+     lab:{ controls:[{type:"tog",id:"out",label:"Uscita della centralina",off:"0 V",on:"5 V",val:0},{type:"tog",id:"dio",label:"Diodo di ricircolo",off:"assente",on:"montato",val:1}],
+       draw:v=>{ const on=!!v.out;
+         return { svg: svgTr({on,diode:v.dio?"yes":"no",ib:on?"I_B ≈ 4,3 mA":"I_B = 0",ic:on?"I_C = 0,15 A":"I_C = 0",spike:v.spike}),
+           reads:[["Transistor",on?"saturato = chiuso":"interdetto = aperto"],["Corrente di base",on?"4,3 mA":"0 mA"],["Corrente nella bobina",on?"0,15 A":"0 A"],["Allo spegnimento",v.dio?"picco limitato":"centinaia di volt",!v.dio]],
+           note: v.spike ? "Hai spento senza diodo: la bobina ha generato un picco di tensione sul collettore. In un circuito reale il transistor potrebbe rompersi." : on ? "Pochi milliampere dalla centralina comandano una corrente circa 35 volte più grande. Il relè, a sua volta, può commutare decine di ampere." : "Uscita a 0 V: niente corrente di base, il transistor è aperto e il relè è a riposo. Prova ad accendere e poi spegnere, con e senza diodo.",
+           warn: !!v.spike }; },
+       onTog:(v,id,prev)=>{ if(id==="out") v.spike = (prev===1 && v.out===0 && !v.dio) ? 1 : 0; else v.spike = 0; } } },
+   ex:[
+    { id:"tr-ib", cat:"Calcolo", pts:200, title:"Quanto comanda la centralina", tav:"Comando relè · corrente di base",
+      ctx:"La centralina comanda il relè della ventola (bobina 80 Ω, cioè 0,15 A) con un transistor NPN. Il guadagno del transistor è β = 100.",
+      q:"Qual è la corrente di base minima per far passare 0,15 A nel collettore?",
+      opts:["15 mA","1,5 mA","0,15 mA","15 A"], ok:1,
+      hint:"I_C = β · I_B: ricava I_B dividendo.",
+      sol:[F("I_B = I_C / β = 0,15 A / 100 = 0,0015 A = 1,5 mA"),F("Con uscita a 5 V: R_B = (5 − 0,7) / 0,0015 ≈ 2,9 kΩ"),T("In pratica si dà più corrente del minimo (per esempio R_B = 1 kΩ, circa 4,3 mA) per essere sicuri che il transistor vada in saturazione e non scaldi.")],
+      svg:()=>svgTr({on:true,diode:"yes",ib:"I_B = ?",ic:"I_C = 0,15 A"}) },
+    { id:"tr-dio", cat:"Componenti", pts:300, title:"Il picco allo spegnimento", tav:"Comando relè · protezione",
+      ctx:"Quando il transistor si spegne, la corrente nella bobina del relè si interrompe di colpo. La bobina reagisce con un picco di tensione di centinaia di volt che può distruggere il transistor.",
+      q:"Che cosa va montato nel riquadro «?» per proteggere il transistor?",
+      opts:["Un diodo in parallelo alla bobina, con il catodo verso il +12 V","Un fusibile di valore più alto","Una resistenza di base più grande","Un secondo transistor in serie"], ok:0,
+      hint:"Serve un componente che non lavora a bobina accesa, ma offre una strada alla corrente quando la bobina si spegne.",
+      sol:[T("Il diodo di ricircolo si monta in parallelo alla bobina con il catodo verso il +12 V: a bobina alimentata è in inversa e non conduce."),T("Allo spegnimento la bobina inverte la sua tensione: il diodo va in diretta e fa ricircolare la corrente finché si esaurisce. Il picco resta a circa 0,7 V sopra i 12 V."),T("Molti relè per auto hanno il diodo già all'interno, disegnato sul corpo: in quel caso 85 e 86 hanno una polarità da rispettare.")],
+      svg:()=>svgTr({on:true,diode:"q",ib:"",ic:""}) } ] },
+
+ { title:"Il PWM", short:"regolare accendendo e spegnendo",
+   concept:{ title:"PWM: regolare con gli impulsi", tav:"Segnale PWM · 100 Hz",
+     lead:"Per regolare una ventola o la luminosità di una luce, la centralina non abbassa la tensione: la accende e la spegne molto in fretta. È la modulazione PWM (Pulse Width Modulation).",
+     keys:["Periodo T: la durata di un ciclo acceso più spento. Frequenza f = 1 / T, da decine di Hz a decine di kHz.","Duty cycle D: la parte del periodo in cui l'uscita è accesa. D = t on / T, in percentuale.","Il carico «sente» il valore medio: V media = D · V. Per un carico resistivo anche la potenza media è D · P.","Il transistor è sempre tutto acceso o tutto spento: scalda pochissimo, a differenza di una resistenza di regolazione."],
+     formula:["D = t on / T","V media = D · V      P media = D · P"],
+     where:["Ventola radiatore e abitacolo","Stop e posizione con la stessa lampada","Pompa carburante","Luminosità del cruscotto"],
+     lab:{ controls:[{type:"range",id:"d",label:"Duty cycle",min:0,max:100,step:5,val:50,fmt:x=>x+" %"}],
+       draw:v=>{ const D=v.d/100;
+         return { svg: svgPWM({D,fan:true,lamp:true,meanLbl:"V media = "+fmt(12*D)+" V",lampLbl:fmt(21*D,1)+" W medi"}),
+           reads:[["t on",fmt(10*D)+" ms su 10 ms"],["Tensione media",fmt(12*D)+" V"],["Lampada da 21 W",fmt(21*D,2)+" W medi"]],
+           note: v.d===0 ? "Duty cycle 0 %: uscita sempre spenta." : v.d===100 ? "Duty cycle 100 %: uscita sempre accesa, come un interruttore chiuso." : "Cento periodi al secondo sono troppo veloci per l'occhio: la lampada sembra solo meno luminosa." }; } } },
+   ex:[
+    { id:"pwm-v", cat:"Calcolo", pts:100, title:"Quanto vale la media", tav:"Segnale PWM · ventola abitacolo",
+      ctx:"La centralina comanda la ventola dell'abitacolo con un segnale PWM a 12 V. All'oscilloscopio vedi il segnale disegnato: l'uscita è accesa per un quarto di ogni periodo.",
+      q:"Che tensione media sente la ventola?",
+      opts:["0,25 V","3 V","9 V","12 V"], ok:1,
+      hint:"V media = D · V. Quanto vale D, scritto in decimali?",
+      sol:[F("D = 25 % = 0,25"),F("V media = 0,25 × 12 V = 3 V"),T("La ventola gira piano, come se fosse alimentata a 3 V. 9 V è la media del tempo spento, non di quello acceso.")],
+      svg:()=>svgPWM({D:0.25,fan:true,lamp:false,meanLbl:"V media = ?"}) },
+    { id:"pwm-p", cat:"Calcolo", pts:200, title:"Stop e posizione", tav:"Segnale PWM · luce posteriore",
+      ctx:"In molte auto la stessa lampada da 21 W fa da luce stop e da luce di posizione. Per la posizione la centralina la alimenta in PWM con duty cycle del 25 %; quando premi il freno passa al 100 %.",
+      q:"Che potenza media assorbe la lampada come luce di posizione?",
+      opts:["21 W","15,75 W","5,25 W","1,31 W"], ok:2,
+      hint:"Ogni impulso è a piena tensione: la lampada assorbe 21 W, ma solo per il 25 % del tempo.",
+      sol:[F("P media = D · P = 0,25 × 21 W = 5,25 W"),T("1,31 W è la trappola di chi ragiona come con mezza tensione (P cala col quadrato): con il PWM la tensione di ogni impulso resta 12 V."),T("La frequenza è alta: l'occhio non vede lo sfarfallio, vede solo una luce meno intensa.")],
+      svg:()=>svgPWM({D:0.25,fan:false,lamp:true,meanLbl:"",lampLbl:"P media = ?",cap:"f = 100 Hz · lampada 21 W"}) } ] }
+];
+
+/* elenco piatto: spiegazione → esercizi */
+const ITEMS = [];
+MODS.forEach((m, mi) => {
+  ITEMS.push({kind:"c", id:"c"+(mi+1), mi, code:(mi+1)+"A", ...m.concept});
+  m.ex.forEach((e, k) => ITEMS.push({kind:"e", mi, code:(mi+1)+"BC"[k], ...e}));
+});
+const byId = id => ITEMS.find(x => x.id === id);
+
+/* ---------- stato ---------- */
+const KEY = "officina-elettronica-v1";
+const freshTeams = () => [{name:"Squadra A",score:0},{name:"Squadra B",score:0}];
+let state = {teams:freshTeams(), done:{}, seen:{}, lab:{}, view:"board", cur:null, sel:null, revealed:false, hint:false, showOpts:true, flow:true};
+let resetArm = false;
+const TM = {dur:60,left:60,run:false,iv:null};
+
+function labVals(it){
+  if (!state.lab[it.id]) { const v = {}; it.lab.controls.forEach(c => v[c.id] = c.val); state.lab[it.id] = v; }
+  return state.lab[it.id];
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({teams:state.teams, done:state.done, seen:state.seen})); }catch(e){} }
+function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||"null"); if(d && Array.isArray(d.teams) && d.teams.length>=2){ state.teams=d.teams; state.done=d.done||{}; state.seen=d.seen||{}; } }catch(e){} }
+const app = document.getElementById("app");
+const scoresEl = document.getElementById("scores");
+
+function renderScores(){
+  scoresEl.innerHTML = state.teams.map((t,i)=>`<div class="team" style="--tc:var(--t${i+1})"><span class="tdot"></span><span class="tname">${esc(t.name)}</span>
+    <button class="tbtn" data-act="sc" data-i="${i}" data-d="-50" aria-label="Togli 50 punti a ${esc(t.name)}">−</button>
+    <span class="tscore">${t.score}</span>
+    <button class="tbtn" data-act="sc" data-i="${i}" data-d="50" aria-label="Aggiungi 50 punti a ${esc(t.name)}">+</button></div>`).join("");
+}
+
+function cardHtml(it){
+  if (it.kind === "c") {
+    const thumb = it.lab.draw(labDefaults(it)).svg;
+    return `<button class="card concept" data-act="open" data-id="${it.id}">
+      <span class="c-head"><span class="c-n">TAV. ${it.code}</span><span class="c-cat">Spiegazione</span></span>
+      <span class="c-title">${it.title}</span>
+      <span class="c-thumb">${svgWrap(thumb, it.tav)}</span>
+      <span class="c-foot"><span class="c-lab">Concetto + laboratorio</span>${state.seen[it.id]?`<span class="c-done">✓ vista</span>`:""}</span></button>`;
+  }
+  const d = state.done[it.id]; const tc = d && d.team>=0 ? `var(--t${d.team+1})` : "var(--muted)";
+  return `<button class="card ${d?"done":""}" style="--tc:${tc}" data-act="open" data-id="${it.id}">
+    <span class="c-head"><span class="c-n">TAV. ${it.code}</span><span class="c-cat">${it.cat}</span></span>
+    <span class="c-title">${it.title}</span>
+    <span class="c-thumb">${svgWrap(it.svg(), it.tav)}</span>
+    <span class="c-foot"><span class="c-pts">${it.pts}<small>punti</small></span>
+    ${d?`<span class="c-done"><span class="tdot" style="--tc:${tc}"></span>${d.team>=0?esc(state.teams[d.team]?.name||""):"nessuno"}</span>`:""}</span></button>`;
+}
+function labDefaults(it){ const v = {}; it.lab.controls.forEach(c => v[c.id] = c.val); return v; }
+
+function renderBoard(){
+  const tl = state.teams.length;
+  app.innerHTML = `
+  <section class="intro">
+    <div>
+      <p class="eyebrow">Dopo il ripasso · nuovi concetti di elettronica per l'auto</p>
+      <h1>Il percorso</h1>
+      <p class="lead"><b>Docente: prof. Messina Alessandro.</b> 5 moduli, da affrontare in ordine: prima una breve spiegazione con un laboratorio da provare insieme alla LIM, poi due esercizi a squadre per mettersi alla prova.</p>
+    </div>
+    <div class="teams-edit">
+      ${state.teams.map((t,i)=>`<div class="te-row" style="--tc:var(--t${i+1})"><span class="tdot"></span><input class="te-in" id="team-name-${i}" data-i="${i}" value="${esc(t.name)}" aria-label="Nome squadra ${i+1}">${tl>2?`<button class="x" data-act="rmteam" data-i="${i}" aria-label="Rimuovi ${esc(t.name)}">×</button>`:""}</div>`).join("")}
+      ${tl<4?`<button class="ghost sm" data-act="addteam">+ Squadra</button>`:""}
+      <button class="ghost sm danger" data-act="reset">${resetArm?"Tocca di nuovo per azzerare":"Nuova partita"}</button>
+    </div>
+  </section>
+  <div class="path">
+    ${MODS.map((m,mi)=>`<section class="mod" aria-label="Modulo ${mi+1}">
+      <div class="mod-h"><span class="mn">Modulo ${mi+1}</span><span class="mt">${m.title}</span><span class="ms">${m.short}</span></div>
+      ${ITEMS.filter(it=>it.mi===mi).map(cardHtml).join("")}
+    </section>`).join("")}
+  </div>
+  <p class="foot">Ipotesi comuni: impianto a 12 V (14,4 V a motore acceso), diodi al silicio da 0,7 V, schemi semplificati. Tasti: <kbd>A</kbd>–<kbd>D</kbd> risposta · <kbd>Spazio</kbd> verifica · <kbd>H</kbd> suggerimento · <kbd>T</kbd> timer · <kbd>F</kbd> corrente · <kbd>R</kbd> nascondi risposte · <kbd>→</kbd> avanti · <kbd>Esc</kbd> percorso.</p>`;
+}
+
+function topBar(it, extra){
+  return `<div class="qtop">
+    <button class="ghost" data-act="board">← Percorso</button>
+    <div class="qmeta"><span>MODULO ${it.mi+1} · TAV. ${it.code}</span><span class="c-cat">${it.kind==="c"?"Spiegazione":it.cat}</span>${it.kind==="e"?`<span class="pts">${it.pts} punti</span>`:""}</div>
+    <div class="tools">${extra}<button class="ghost sm ${state.flow?"on":""}" data-act="flow">Corrente</button></div>
+  </div>`;
+}
+const cart = (it) => `<figcaption class="cartiglio"><span><b>TAV. ${it.code}</b></span><span>${it.tav}</span><span>Docente: <b>Messina Alessandro</b></span></figcaption>`;
+
+function renderConcept(){
+  const it = byId(state.cur);
+  app.innerHTML = topBar(it, "") + `
+  <div class="qgrid">
+    <div>
+      <figure class="sheet ${state.flow?"show-flow":""}" id="labsheet"><div id="labsvg"></div>${cart(it)}</figure>
+      <div class="lab">
+        <p class="lab-h">Laboratorio <small>modifica i valori e osserva lo schema</small></p>
+        <div class="ctls" id="ctls"></div>
+        <div class="reads" id="reads"></div>
+        <p class="labnote" id="labnote"></p>
+      </div>
+    </div>
+    <div class="qside">
+      <span class="kicker">Modulo ${it.mi+1} · nuovo concetto</span>
+      <h2>${it.title}</h2>
+      <p class="clead">${it.lead}</p>
+      <ul class="keys">${it.keys.map(k=>`<li>${k}</li>`).join("")}</ul>
+      <div class="formula"><small>Formule</small>${it.formula.map(f=>`<span>${f}</span>`).join("")}</div>
+      <div class="where"><b>In auto lo trovi in:</b>${it.where.map(w=>`<span>${w}</span>`).join("")}</div>
+      <div class="actions"><button class="primary" data-act="next">Mettiti alla prova →</button></div>
+    </div>
+  </div>`;
+  renderCtls(); updateLab();
+}
+function renderCtls(){
+  const it = byId(state.cur), v = labVals(it);
+  document.getElementById("ctls").innerHTML = it.lab.controls.map(c=>{
+    if (c.type === "range") return `<label class="ctl" for="ctl-${it.id}-${c.id}"><span class="ctl-l">${c.label} <b id="cv-${c.id}">${c.fmt(v[c.id])}</b></span><input type="range" id="ctl-${it.id}-${c.id}" data-ctl="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v[c.id]}"></label>`;
+    if (c.type === "tog") return `<div class="ctl"><span class="ctl-l">${c.label}</span><div class="seg" role="group" aria-label="${c.label}"><button data-act="tog" data-ctl="${c.id}" data-v="0" class="${!v[c.id]?"on":""}">${c.off}</button><button data-act="tog" data-ctl="${c.id}" data-v="1" class="${v[c.id]?"on":""}">${c.on}</button></div></div>`;
+    return `<div class="ctl"><span class="ctl-l">${c.label}</span><div class="seg" role="group" aria-label="${c.label}">${c.options.map(o=>`<button data-act="choice" data-ctl="${c.id}" data-v="${o}" class="${v[c.id]===o?"on":""}">${o}</button>`).join("")}</div></div>`;
+  }).join("");
+}
+function updateLab(){
+  const it = byId(state.cur), v = labVals(it), out = it.lab.draw(v);
+  document.getElementById("labsvg").innerHTML = svgWrap(out.svg, it.tav);
+  document.getElementById("reads").innerHTML = out.reads.map(r=>`<div class="rd ${r[2]?"warn":""}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+  const n = document.getElementById("labnote"); n.textContent = out.note; n.className = "labnote" + (out.warn ? " warn" : "");
+}
+
+function renderQ(){
+  const s = byId(state.cur), d = state.done[s.id];
+  const L = "ABCD";
+  const optsHtml = state.showOpts ? `<div class="opts">${s.opts.map((o,k)=>{
+      let cls = "opt";
+      if(state.revealed){ if(k===s.ok) cls+=" ok"; else if(k===state.sel) cls+=" ko"; else cls+=" dim"; }
+      else if(k===state.sel) cls+=" sel";
+      return `<button class="${cls}" data-act="sel" data-k="${k}" ${state.revealed?"disabled":""}><span class="k">${L[k]}</span><span>${o}</span></button>`; }).join("")}</div>`
+    : `<div class="hidden-opts">Risposte nascoste: calcolate o ragionate prima a voce.<br><button class="ghost sm" data-act="opts">Mostra le risposte</button></div>`;
+  let verdict = "";
+  if(state.revealed && state.sel!==null) verdict = state.sel===s.ok ? `<p class="verdict good">Risposta corretta!</p>` : `<p class="verdict badv">Non è la ${L[state.sel]}: la risposta giusta è la ${L[s.ok]}.</p>`;
+  else if(state.revealed) verdict = `<p class="verdict">Risposta giusta: ${L[s.ok]}.</p>`;
+  app.innerHTML = topBar(s, `<button class="ghost tmr" id="tmr" data-act="ttog"></button><button class="ghost sm" data-act="tdur" title="Cambia durata">durata</button><button class="ghost sm" data-act="treset" aria-label="Azzera timer">↺</button>`) + `
+  <div class="qgrid">
+    <div>
+      <figure class="sheet ${state.flow?"show-flow":""}">${svgWrap(s.svg(), s.tav)}${cart(s)}</figure>
+      <p class="hyp">Schema semplificato a scopo didattico. Il pulsante «Corrente» mostra il verso convenzionale della corrente.</p>
+    </div>
+    <div class="qside">
+      <h2>${s.title}</h2>
+      <p class="ctx">${s.ctx}</p>
+      <p class="ask">${s.q}</p>
+      ${optsHtml}
+      ${state.hint && !state.revealed ? `<p class="hint"><b>Suggerimento.</b> ${s.hint}</p>` : ""}
+      <div class="actions">
+        ${!state.revealed ? `<button class="primary" data-act="reveal">${state.sel!==null?"Verifica la risposta":"Mostra la soluzione"}</button>
+        ${!state.hint?`<button class="ghost" data-act="hint">Suggerimento</button>`:""}
+        <button class="ghost" data-act="opts">${state.showOpts?"Nascondi risposte":"Mostra risposte"}</button>
+        <button class="ghost" data-act="concept">Rivedi la spiegazione</button>` : ""}
+      </div>
+      ${state.revealed ? `<div class="sol"><h3>Soluzione</h3>${verdict}<ol>${s.sol.map(x=>x.f?`<li class="f">${x.f}</li>`:`<li>${x.t}</li>`).join("")}</ol></div>
+      <div class="award"><span class="lbl">+${s.pts} a:</span>
+        ${state.teams.map((t,k)=>`<button class="tb ${d&&d.team===k?"won":""}" style="--tc:var(--t${k+1})" data-act="award" data-k="${k}"><span class="tdot"></span>${esc(t.name)}</button>`).join("")}
+        <button class="ghost sm ${d&&d.team===-1?"on":""}" data-act="award" data-k="-1">Nessuno</button>
+        <button class="primary" data-act="next" style="margin-left:auto">Avanti →</button>
+      </div>` : ""}
+    </div>
+  </div>`;
+  drawT();
+}
+
+function render(){ renderScores(); if(state.view==="board") renderBoard(); else if(byId(state.cur).kind==="c") renderConcept(); else renderQ(); }
+
+/* ---------- timer ---------- */
+function drawT(){
+  const el = document.getElementById("tmr"); if(!el) return;
+  const p = TM.left/TM.dur*100;
+  el.className = "ghost tmr" + (TM.left===0?" end":(TM.left<=10&&TM.run?" low":""));
+  el.innerHTML = (TM.left===0?"Tempo!":(TM.run?"❚❚ ":"▶ ")+TM.left+" s") + `<span class="bar" style="--p:${p}%"></span>`;
+}
+function tStop(){ clearInterval(TM.iv); TM.iv=null; TM.run=false; }
+function tReset(){ tStop(); TM.left=TM.dur; drawT(); }
+function tToggle(){
+  if(TM.run){ tStop(); }
+  else { if(TM.left<=0) TM.left=TM.dur; TM.run=true; TM.iv=setInterval(()=>{ TM.left--; if(TM.left<=0){ TM.left=0; tStop(); } drawT(); },1000); }
+  drawT();
+}
+
+/* ---------- azioni ---------- */
+function openItem(id){
+  const it = byId(id);
+  state.view="item"; state.cur=id; state.sel=null; state.revealed=false; state.hint=false;
+  state.flow = it.kind==="c";
+  if(it.kind==="c"){ state.seen[id]=true; save(); }
+  tReset(); render(); window.scrollTo(0,0);
+}
+function award(k){
+  const s = byId(state.cur), prev = state.done[s.id];
+  if(prev && prev.team===k) return;
+  if(prev && prev.team>=0 && state.teams[prev.team]) state.teams[prev.team].score -= s.pts;
+  if(k>=0) state.teams[k].score += s.pts;
+  state.done[s.id] = {team:k}; save(); render();
+}
+function next(){
+  const i = ITEMS.findIndex(x=>x.id===state.cur);
+  if(i < ITEMS.length-1) openItem(ITEMS[i+1].id); else { tStop(); state.view="board"; render(); }
+}
+function reveal(){ state.revealed=true; tStop(); renderQ(); }
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a!=="reset" && resetArm) resetArm=false;
+  switch(a){
+    case "open": openItem(b.dataset.id); break;
+    case "board": tStop(); state.view="board"; render(); break;
+    case "concept": openItem("c"+(byId(state.cur).mi+1)); break;
+    case "sel": if(!state.revealed){ const k=+b.dataset.k; state.sel = state.sel===k?null:k; renderQ(); } break;
+    case "reveal": reveal(); break;
+    case "hint": state.hint=true; renderQ(); break;
+    case "opts": state.showOpts=!state.showOpts; renderQ(); break;
+    case "flow": state.flow=!state.flow; { const sh=document.querySelector(".sheet"); if(sh) sh.classList.toggle("show-flow",state.flow); b.classList.toggle("on",state.flow); } break;
+    case "tog": case "choice": {
+      const it = byId(state.cur), v = labVals(it), id = b.dataset.ctl, prev = v[id];
+      v[id] = a==="tog" ? +b.dataset.v : b.dataset.v;
+      if(it.lab.onTog) it.lab.onTog(v,id,prev);
+      renderCtls(); updateLab();
+    } break;
+    case "ttog": tToggle(); break;
+    case "treset": tReset(); break;
+    case "tdur": if(!TM.run){ TM.dur = {30:60,60:90,90:120,120:30}[TM.dur]||60; TM.left=TM.dur; drawT(); } break;
+    case "award": award(+b.dataset.k); break;
+    case "next": next(); break;
+    case "sc": { const t=state.teams[+b.dataset.i]; t.score += +b.dataset.d; save(); renderScores(); } break;
+    case "addteam": if(state.teams.length<4){ state.teams.push({name:"Squadra "+"ABCD"[state.teams.length],score:0}); save(); render(); } break;
+    case "rmteam": { const i=+b.dataset.i; state.teams.splice(i,1);
+      Object.values(state.done).forEach(d=>{ if(d.team===i) d.team=-1; else if(d.team>i) d.team--; }); save(); render(); } break;
+    case "reset":
+      if(!resetArm){ resetArm=true; renderBoard(); }
+      else { resetArm=false; state.teams = state.teams.map(t=>({name:t.name,score:0})); state.done={}; state.seen={}; save(); render(); }
+      break;
+    case "fs": { try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(err){} } break;
+  }
+});
+document.addEventListener("fullscreenchange",()=>{ const b=document.getElementById("fsbtn"); if(b) b.textContent = document.fullscreenElement?"Esci da schermo intero":"Schermo intero"; });
+app.addEventListener("input", e=>{
+  if(e.target.matches(".te-in")){ const i=+e.target.dataset.i; state.teams[i].name = e.target.value.trim() || "Squadra "+"ABCD"[i]; save(); renderScores(); return; }
+  if(e.target.matches("input[type=range][data-ctl]")){
+    const it = byId(state.cur), v = labVals(it), id = e.target.dataset.ctl, c = it.lab.controls.find(x=>x.id===id);
+    v[id] = +e.target.value; document.getElementById("cv-"+id).textContent = c.fmt(v[id]); updateLab();
+  }
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("input,textarea") && e.target.type!=="range") return;
+  if(state.view!=="item") return;
+  const it = byId(state.cur), k = e.key.toLowerCase();
+  if(k==="escape"){ tStop(); state.view="board"; render(); return; }
+  if(k==="arrowright" && e.target.type!=="range"){ next(); return; }
+  if(k==="f"){ document.querySelector('[data-act="flow"]')?.click(); return; }
+  if(it.kind!=="e") return;
+  const map = {a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
+  if(k in map && !state.revealed && state.showOpts){ const v=map[k]; state.sel = state.sel===v?null:v; renderQ(); return; }
+  if(k===" "||k==="enter"){ if(e.target.closest("button")&&k==="enter") return; e.preventDefault(); if(!state.revealed) reveal(); return; }
+  if(k==="h"){ state.hint=true; renderQ(); }
+  else if(k==="t"){ tToggle(); }
+  else if(k==="r"){ state.showOpts=!state.showOpts; renderQ(); }
+});
+
+/* ---------- avvio ---------- */
+function start(data){
+  load();
+  if(data && data.state){ state = {...state, ...data.state}; }
+  if(state.view==="item" && !byId(state.cur)) state.view="board";
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({state:{...state}}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>

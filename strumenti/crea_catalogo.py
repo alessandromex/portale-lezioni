@@ -6,8 +6,10 @@ Struttura: lezioni/<Materia>/<Argomento>/<file>.html
     <meta name="portale-tipo" content="lezione">   (lezione, esercizio, verifica, presentazione, attività, progetto, guida, docente)
     <meta name="portale-classe" content="4A">
     <meta name="portale-descrizione" content="Una riga che descrive la pagina">
-- Collegamenti esterni (es. pagine di Claude o Drive): file collegamenti.txt nella cartella
-  dell'argomento, una riga per collegamento:  Titolo | indirizzo | tipo | classe
+- PDF: i file .pdf nella cartella vengono indicizzati da soli (titolo = nome del file).
+- collegamenti.txt nella cartella dell'argomento, una riga per voce:  Titolo | indirizzo | tipo | classe
+  L'indirizzo può essere un link (https://...) oppure il nome di un file della stessa cartella
+  (es. guida.pdf): così si danno titolo, tipo e classe anche ai PDF.
 Uso: python3 strumenti/crea_catalogo.py
 """
 import json
@@ -46,8 +48,35 @@ for materia in sorted(os.listdir(LEZIONI)):
         pa = os.path.join(pm, argomento)
         if not os.path.isdir(pa) or argomento.startswith((".", "_")):
             continue
-        for nome in sorted(os.listdir(pa)):
+        nomi = sorted(os.listdir(pa))
+        descritti = set()  # file locali già descritti in collegamenti.txt
+        if "collegamenti.txt" in nomi:
+            p = os.path.join(pa, "collegamenti.txt")
+            for riga in open(p, encoding="utf-8"):
+                riga = riga.strip()
+                if not riga or riga.startswith("#"):
+                    continue
+                parti = [x.strip() for x in riga.split("|")] + ["", "", ""]
+                if not parti[1]:
+                    continue
+                esterno = bool(re.match(r"https?://", parti[1], re.I))
+                url, data = parti[1], data_file(p)
+                if not esterno:
+                    locale = os.path.join(pa, parti[1])
+                    if not os.path.isfile(locale):
+                        print(f"ATTENZIONE: file non trovato {locale}")
+                        continue
+                    descritti.add(parti[1])
+                    url, data = "/".join(["lezioni", materia, argomento, parti[1]]), data_file(locale)
+                voci.append({
+                    "materia": materia, "argomento": argomento, "titolo": parti[0],
+                    "url": url, "tipo": parti[2] or "lezione", "classe": parti[3],
+                    "descrizione": "", "esterno": esterno, "data": data,
+                })
+        for nome in nomi:
             p = os.path.join(pa, nome)
+            if nome in descritti:
+                continue
             if nome.lower().endswith((".html", ".htm")):
                 html = open(p, encoding="utf-8", errors="ignore").read()
                 t = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
@@ -60,19 +89,14 @@ for materia in sorted(os.listdir(LEZIONI)):
                     "descrizione": meta(html, "portale-descrizione"),
                     "esterno": False, "data": data_file(p),
                 })
-            elif nome == "collegamenti.txt":
-                for riga in open(p, encoding="utf-8"):
-                    riga = riga.strip()
-                    if not riga or riga.startswith("#"):
-                        continue
-                    parti = [x.strip() for x in riga.split("|")] + ["", "", ""]
-                    if not parti[1]:
-                        continue
-                    voci.append({
-                        "materia": materia, "argomento": argomento, "titolo": parti[0],
-                        "url": parti[1], "tipo": parti[2] or "lezione", "classe": parti[3],
-                        "descrizione": "", "esterno": True, "data": data_file(p),
-                    })
+            elif nome.lower().endswith(".pdf"):
+                voci.append({
+                    "materia": materia, "argomento": argomento,
+                    "titolo": os.path.splitext(nome)[0].replace("-", " ").replace("_", " "),
+                    "url": "/".join(["lezioni", materia, argomento, nome]),
+                    "tipo": "lezione", "classe": "", "descrizione": "",
+                    "esterno": False, "data": data_file(p),
+                })
 
 with open(os.path.join(RADICE, "catalogo.json"), "w", encoding="utf-8") as fh:
     json.dump({"aggiornato": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M"), "voci": voci},

@@ -1,0 +1,264 @@
+<!doctype html><html><head>
+<meta name="portale-tipo" content="esercizio"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ripasso Segnale Perduto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mazzo di schede da ripasso, una materia alla volta; vista "carte" da proiettare, vista "elenco" per il docente */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#18212b; --muted:#56616e; --line:#d3d9e0; --chip:#e3e8ee;
+  --inf:#1f5fbf; --inf-soft:#e3ecfa;
+  --tps:#0f7a5c; --tps-soft:#dcf1ea;
+  --sr:#b0560e; --sr-soft:#f8e8d8;
+  --code-bg:#eef1f5;
+  --shadow:0 1px 2px rgba(20,30,45,.06),0 8px 24px rgba(20,30,45,.08);
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --acc:var(--inf); --acc-soft:var(--inf-soft);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --surface:#1b222b; --ink:#e6ebf0; --muted:#9aa6b3; --line:#2e3844; --chip:#26303b;
+  --inf:#7fb0ff; --inf-soft:#1d2d47; --tps:#5fd0ac; --tps-soft:#16352c; --sr:#f0a35f; --sr-soft:#3a2716;
+  --code-bg:#242d38; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --surface:#1b222b; --ink:#e6ebf0; --muted:#9aa6b3; --line:#2e3844; --chip:#26303b;
+  --inf:#7fb0ff; --inf-soft:#1d2d47; --tps:#5fd0ac; --tps-soft:#16352c; --sr:#f0a35f; --sr-soft:#3a2716;
+  --code-bg:#242d38; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+body[data-sub="tps"]{--acc:var(--tps);--acc-soft:var(--tps-soft)}
+body[data-sub="sr"]{--acc:var(--sr);--acc-soft:var(--sr-soft)}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;padding-inline:16px;padding-block:24px 48px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+header{display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,5vw,40px);line-height:1.08;margin:0;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1 var(--f-body);padding:11px 16px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+.tab .dot{width:10px;height:10px;border-radius:50%}
+.tab[data-k="inf"] .dot{background:var(--inf)} .tab[data-k="tps"] .dot{background:var(--tps)} .tab[data-k="sr"] .dot{background:var(--sr)}
+.tab[aria-selected="true"]{border-color:var(--acc);background:var(--acc-soft);box-shadow:inset 0 0 0 1px var(--acc)}
+.tab:focus-visible,.btn:focus-visible,.seg button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px/1 var(--f-body);padding:10px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--chip);color:var(--ink)}
+.progress{font-family:var(--f-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* --- vista carte --- */
+.stage{perspective:1600px}
+.card{display:grid;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.2,1);border-radius:16px}
+.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:26px 28px 24px;display:flex;flex-direction:column;gap:14px;min-height:340px;min-width:0}
+.face::before{content:"";position:absolute}
+.front{border-top:6px solid var(--acc)}
+.back{transform:rotateY(180deg);border-top:6px solid var(--acc);background:linear-gradient(var(--acc-soft),var(--surface) 90px)}
+.meta{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.concept{font-family:var(--f-mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:500}
+.num{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q{font-family:var(--f-display);font-weight:600;font-size:clamp(22px,3.4vw,29px);line-height:1.25;margin:auto 0;text-wrap:balance}
+.hint{font-size:13.5px;color:var(--muted);margin-top:auto}
+.a{margin:0;font-size:17.5px}
+.ctx{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:15px;color:var(--muted)}
+.ctx b{color:var(--ink);font-weight:700}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:.08em .35em;border-radius:5px;white-space:nowrap}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 15px/1 var(--f-body);padding:12px 18px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--surface)}
+.btn:hover{border-color:var(--acc)}
+.keys{text-align:center;font-size:13px;color:var(--muted)}
+kbd{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--surface)}
+
+/* --- vista elenco --- */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px}
+.item{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.item h3{font-family:var(--f-display);font-weight:600;font-size:18.5px;line-height:1.3;margin:0;text-wrap:balance}
+.item p{margin:0;font-size:15.5px}
+.item .ctx{font-size:14px;padding-top:8px;margin-top:2px}
+
+@media (max-width:520px){.face{padding:20px 18px;min-height:380px}.q{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Operazione Segnale Perduto · flashcard di ripasso</span>
+    <h1>I concetti dietro la missione</h1>
+    <p class="lead">Sessanta domande su quello che l'attività ha messo in gioco, 20 per materia. Clicca sulla scheda per girarla: sul retro trovi la risposta e il punto dell'attività in cui il concetto compare.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Materia">
+    <button class="tab" role="tab" data-k="inf" id="tab-inf"><span class="dot"></span>Informatica</button>
+    <button class="tab" role="tab" data-k="tps" id="tab-tps"><span class="dot"></span>TPSIT</button>
+    <button class="tab" role="tab" data-k="sr" id="tab-sr"><span class="dot"></span>Sistemi e Reti</button>
+  </nav>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Vista">
+      <button id="v-cards" aria-pressed="true">Una alla volta</button>
+      <button id="v-list" aria-pressed="false">Elenco completo</button>
+    </div>
+    <span class="progress" id="progress"></span>
+  </div>
+
+  <section id="cardsView">
+    <div class="stage">
+      <div class="card" id="card" tabindex="0" role="button" aria-label="Gira la scheda">
+        <div class="face front">
+          <div class="meta"><span class="concept" id="fConcept"></span><span class="num" id="fNum"></span></div>
+          <p class="q" id="fQ"></p>
+          <span class="hint">Clicca o premi spazio per vedere la risposta</span>
+        </div>
+        <div class="face back" aria-hidden="true">
+          <div class="meta"><span class="concept" id="bConcept"></span><span class="num" id="bNum"></span></div>
+          <p class="a" id="bA"></p>
+          <div class="ctx" id="bCtx"></div>
+        </div>
+      </div>
+    </div>
+    <div class="controls" style="margin-top:18px">
+      <button class="btn" id="prev">← Precedente</button>
+      <button class="btn primary" id="flip">Gira</button>
+      <button class="btn" id="next">Successiva →</button>
+      <button class="btn" id="shuffle">Mescola</button>
+    </div>
+    <p class="keys" style="margin-top:12px"><kbd>←</kbd> <kbd>→</kbd> per scorrere · <kbd>spazio</kbd> per girare</p>
+  </section>
+
+  <section id="listView" hidden>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script>
+const NAMES={inf:"Informatica",tps:"TPSIT",sr:"Sistemi e Reti"};
+const DATA={
+inf:[
+{c:"Funzioni",q:"Perché conviene scomporre un programma in funzioni?",a:"Ogni funzione risolve un sotto-problema con un compito preciso. Il codice diventa più leggibile, si può provare un pezzo alla volta, riusare le parti e dividere il lavoro tra più persone.",x:"Il problema è diviso in 8 funzioni, due per ciascun ruolo."},
+{c:"Prototipo",q:"Che cos'è il prototipo di una funzione e perché si scrive in cima al file?",a:"È la dichiarazione della funzione: tipo restituito, nome e tipi dei parametri, chiusa da <code>;</code>. Permette al compilatore di accettare una chiamata anche se la definizione completa compare più in basso.",x:"<code>int sommaCifre(int n);</code> compare in tutte le schede."},
+{c:"Passaggio per valore",q:"Se dentro <code>sommaCifre</code> modifico <code>n</code>, cambia anche la variabile del chiamante?",a:"No. Un <code>int</code> si passa per valore: la funzione lavora su una copia. Per questo il ciclo può \"consumare\" <code>n</code> dividendolo per 10 senza effetti all'esterno.",x:"<code>sommaCifre</code> e <code>invertiCifre</code> riducono <code>n</code> fino a 0."},
+{c:"Array come parametro",q:"Che cosa cambia quando si passa un array a una funzione?",a:"L'array non viene copiato: la funzione riceve l'indirizzo del primo elemento e lavora sugli stessi dati del chiamante. La lunghezza non viaggia con l'array e va passata a parte.",x:"<code>filtraPacchetti</code> riempie <code>validi[]</code> e il main vede il risultato; <code>n</code> ne indica la lunghezza."},
+{c:"const",q:"Che cosa garantisce il parametro <code>const int dati[]</code>?",a:"Che la funzione può leggere l'array ma non modificarlo: un'assegnazione a <code>dati[i]</code> dà errore di compilazione. Rende esplicita l'intenzione e protegge i dati del chiamante.",x:"<code>filtraPacchetti</code> e <code>calcolaChiave</code> leggono i numeri del file senza toccarli."},
+{c:"Operatori % e /",q:"Come si estrae e come si toglie l'ultima cifra di un intero?",a:"<code>n % 10</code> dà l'ultima cifra, <code>n / 10</code> (divisione intera) la toglie. Esempio: 4071 % 10 = 1 e 4071 / 10 = 407.",x:"È il cuore di <code>sommaCifre</code> e <code>invertiCifre</code>."},
+{c:"Accumulatore",q:"Che cos'è una variabile accumulatore?",a:"Una variabile inizializzata prima del ciclo (<code>somma = 0</code>) e aggiornata a ogni giro (<code>somma = somma + x</code>). L'errore tipico è dimenticare l'inizializzazione.",x:"Lo stesso schema è in <code>sommaCifre</code>, <code>calcolaChiave</code> e <code>codiceControllo</code>."},
+{c:"Inversione delle cifre",q:"Perché <code>invertiCifre(1200)</code> restituisce 21 e non 0021?",a:"La formula è <code>inv = inv * 10 + n % 10</code>. I primi due giri aggiungono 0 a un <code>inv</code> che vale ancora 0, quindi non lasciano traccia. Un intero non conserva zeri iniziali: 0021 e 21 sono lo stesso numero.",x:"Il pacchetto 1430 del mini-file diventa 341."},
+{c:"Test di primalità",q:"Perché in <code>isPrimo</code> basta provare i divisori finché <code>d * d &lt;= n</code>?",a:"Se n = a · b con a ≤ b, allora a ≤ √n. Se nessun numero fino a √n divide n, non esistono divisori più grandi e n è primo. Per 999989 bastano circa 1000 prove invece di un milione.",x:"999989 è il numero più grande nei file di input."},
+{c:"Casi limite",q:"Quali casi limite deve gestire <code>isPrimo</code>, e che cosa succede scrivendo <code>d * d &lt; n</code>?",a:"0 e 1 non sono primi, 2 lo è. Con <code>&lt;</code> al posto di <code>&lt;=</code> il divisore √n non viene mai provato, quindi i quadrati di primi (9, 25, 121…) risultano primi.",x:"Ogni file contiene alcuni 1, 2, 4 e una decina di quadrati di primi messi apposta."},
+{c:"Complessità",q:"Quanto costa <code>isPrimo</code> nel caso peggiore, rispetto a un ciclo fino a n/2?",a:"Il ciclo fino a √n è O(√n), quello fino a n/2 è O(n). Su 300 numeri da sei cifre sono circa 300 000 divisioni contro circa 150 milioni.",x:"<code>isPrimo</code> viene chiamata su tutti i 300 numeri del file."},
+{c:"Aritmetica modulare",q:"Che cosa significa \"modulo 27\" e perché la chiave è sempre tra 0 e 26?",a:"<code>x % 27</code> è il resto della divisione per 27, che per x ≥ 0 è sempre compreso tra 0 e 26. Riduce un numero qualsiasi, anche di milioni, a un intervallo fisso.",x:"Nel mini-file la somma dei primi è 419, e 419 % 27 = 14."},
+{c:"Resto negativo",q:"Quanto vale <code>(-12) % 27</code> in C++?",a:"−12: in C++ il resto ha lo stesso segno del dividendo. Per riportarlo tra 0 e 26 si aggiunge 27 quando è negativo, oppure si scrive <code>((x % m) + m) % m</code>.",x:"È il <code>+27</code> di <code>decodificaPacchetto</code>, necessario per il pacchetto 39998 (la O di CIAO)."},
+{c:"char e ASCII",q:"Perché <code>'A' + r - 1</code> produce una lettera?",a:"Un <code>char</code> è un piccolo intero, il suo codice ASCII, e le maiuscole sono consecutive: <code>'A'</code> = 65, quindi <code>'A' + 2</code> = 67 = <code>'C'</code>. Al contrario, <code>c - 'A' + 1</code> dà la posizione della lettera nell'alfabeto.",x:"<code>decodificaPacchetto</code> va da numero a lettera, <code>valoreLettera</code> da lettera a numero."},
+{c:"Stringhe C",q:"Perché dopo la decodifica serve <code>messaggio[nValidi] = '\\0'</code>?",a:"Una stringa in stile C è un array di <code>char</code> chiuso dal carattere nullo. <code>cout</code> stampa fino a <code>'\\0'</code>: senza terminatore continua a leggere memoria oltre il messaggio. Per questo l'array è lungo <code>MAX_DATI + 1</code>.",x:"È il TODO 3 del file di integrazione."},
+{c:"Off-by-one",q:"Le posizioni del codice di controllo partono da 1: in quale cella si trova il carattere in posizione i?",a:"In <code>msg[i-1]</code>, perché gli indici degli array partono da 0. Confondere posizione e indice è l'errore \"di uno\" (off-by-one), tra i più frequenti con cicli e array.",x:"Chi scrive <code>msg[i]</code> ottiene un codice sbagliato anche con il messaggio giusto."},
+{c:"Filtro di un array",q:"Come si copiano in un nuovo array solo gli elementi che rispettano una condizione?",a:"Con due indici: <code>i</code> scorre tutti gli elementi, <code>quanti</code> conta quelli copiati e indica la prossima cella libera (<code>validi[quanti] = p; quanti++;</code>). Alla fine <code>quanti</code> è la lunghezza del nuovo array.",x:"<code>filtraPacchetti</code> restituisce proprio <code>quanti</code>."},
+{c:"Condizioni composte",q:"In <code>p &gt;= 100 &amp;&amp; sommaCifre(p) % 5 == 3</code>, quando viene chiamata <code>sommaCifre</code>?",a:"Solo se <code>p &gt;= 100</code> è vera. L'operatore <code>&amp;&amp;</code> valuta in cortocircuito: se la prima condizione è falsa il risultato è già falso e la seconda non viene calcolata.",x:"I numeri sotto 100, come 21, vengono scartati senza calcolare la somma delle cifre."},
+{c:"Lettura da file",q:"Come legge i dati la funzione <code>leggiFile</code>?",a:"Apre il file con <code>ifstream</code>, controlla che l'apertura sia riuscita (<code>if (!fin)</code>), legge prima N e poi N numeri con <code>&gt;&gt;</code>, che salta spazi e a capo. Il file deve stare nella cartella da cui parte il programma.",x:"Ogni <code>gruppoN.txt</code> inizia con 300, poi dieci numeri per riga."},
+{c:"Overflow",q:"Perché nel programma basta il tipo <code>int</code>?",a:"Un <code>int</code> a 32 bit arriva a 2 147 483 647. Il valore più grande del programma è la somma dei primi, sotto i 26 milioni. Con file molto più grandi converrebbe ridurre a ogni passo: <code>somma = (somma + x) % 27</code>.",x:"La somma dei primi più alta è nel file del gruppo 4: 25 922 480."}
+],
+tps:[
+{c:"Progettazione top-down",q:"Che cos'è la progettazione top-down?",a:"Si parte dal problema completo e lo si scompone in sottoproblemi sempre più semplici, fino ad arrivare a funzioni facili da scrivere. Nel bottom-up si costruiscono prima i mattoni e poi si assemblano.",x:"Missione → chiave, filtro, decodifica, firma → funzioni di supporto."},
+{c:"Specifica",q:"Perché le quattro regole del protocollo sono una specifica dei requisiti?",a:"Dicono che cosa il programma deve calcolare, non come scriverlo. Una specifica deve essere precisa e verificabile: ogni ambiguità produce programmi diversi che sembrano tutti corretti.",x:"La frase \"tutti i numeri primi, anche quelli non validi\" toglie un'ambiguità sulla chiave."},
+{c:"Contratto di una funzione",q:"Che cos'è il contratto di una funzione?",a:"L'insieme di prototipo, precondizioni (che cosa deve valere sui dati in ingresso) e postcondizioni (che cosa la funzione garantisce in uscita). Chi la usa si fida del contratto senza conoscerne l'implementazione.",x:"Nel file di integrazione: \"NON modificarli: sono il contratto tra i membri del gruppo\"."},
+{c:"Precondizioni",q:"Qual è la precondizione di <code>sommaCifre</code> e cosa succede se non è rispettata?",a:"<code>n &gt;= 0</code>. Con n negativo il <code>while</code> non parte e la funzione restituisce 0: un risultato sbagliato senza nessun messaggio di errore. Le precondizioni vanno documentate, ed eventualmente controllate.",x:"Il commento della scheda B dice \"(n &gt;= 0)\"."},
+{c:"Information hiding",q:"Lo studente A deve sapere come B calcola la somma delle cifre?",a:"No, gli basta sapere che cosa restituisce. Nascondere l'implementazione permette di cambiarla (per esempio da ciclo a ricorsione) senza toccare il codice di chi la usa.",x:"A completa <code>filtraPacchetti</code> usando uno stub di <code>sommaCifre</code>."},
+{c:"Dipendenze tra moduli",q:"Come si rappresentano le dipendenze tra moduli, e che cosa ha di particolare quella dell'attività?",a:"Con un grafo: una freccia va da chi chiama a chi viene chiamato. Qui A → B → C → A forma un ciclo, quindi nessuno dei tre può finire da solo. Nei progetti reali i cicli si evitano perché complicano test e manutenzione; qui è voluto.",x:"D dipende da A ma nessuno dipende da D."},
+{c:"Stub",q:"Che cos'è uno stub?",a:"Una versione provvisoria e minima di un modulo non ancora pronto: rispetta il prototipo e restituisce un valore fisso o semplificato. Serve a compilare e provare il proprio codice, e va eliminato al momento dell'integrazione.",x:"Lo stub di B è <code>int invertiCifre(int n) { return n; }</code>."},
+{c:"Driver di test",q:"Che cos'è un driver di test e che differenza c'è con uno stub?",a:"Il driver chiama il modulo da provare con input noti e confronta i risultati con quelli attesi. Lo stub sostituisce chi viene chiamato, il driver sostituisce chi chiama.",x:"Il main di prova di ogni scheda è un driver."},
+{c:"Unità e integrazione",q:"Che differenza c'è tra test di unità e test di integrazione?",a:"Il test di unità prova una funzione isolata. Il test di integrazione prova le funzioni insieme e verifica che le interfacce combacino. Una funzione corretta da sola può comunque fallire una volta integrata.",x:"Unità: main di prova e <code>verifica_X.cpp</code>. Integrazione: <code>main_gruppo.cpp</code> sul file del gruppo."},
+{c:"Strategie di integrazione",q:"Integrazione big-bang o incrementale: quale conviene?",a:"Nel big-bang si uniscono tutti i moduli e si prova solo alla fine: se qualcosa non va è difficile capire dove. Nell'incrementale si aggiunge un modulo alla volta e si controlla ogni passo.",x:"Ordine consigliato: stampare la chiave, poi il numero di pacchetti validi, poi il messaggio, infine il codice."},
+{c:"Scelta dei casi di test",q:"Come si scelgono buoni casi di test?",a:"Si prende un rappresentante per ogni classe di equivalenza (primo, composto, quadrato di un primo) e si aggiungono i valori limite (0, 1, 2, 99, 100). Gran parte degli errori si nasconde ai confini.",x:"Le prove di <code>isPrimo</code> includono 0, 1, 2, 121 e 1000003."},
+{c:"Oracolo di test",q:"Che cos'è un oracolo di test?",a:"Il meccanismo che stabilisce qual è il risultato corretto per un input. Con un oracolo automatico si possono provare migliaia di input casuali confrontando le uscite con una versione di riferimento.",x:"I programmi <code>verifica_X.cpp</code> contengono le funzioni <code>ref_…</code> e le confrontano su 20 000 numeri casuali."},
+{c:"Debug sistematico",q:"Quali sono i passi di un debug fatto con metodo?",a:"Riprodurre l'errore, osservare il sintomo, formulare un'ipotesi su dove si trova, verificarla con una prova mirata, correggere e riprovare. Cambiare il codice a caso di solito aggiunge errori.",x:"La tabella della guida: chiave sbagliata → controllare <code>isPrimo</code> e <code>calcolaChiave</code>."},
+{c:"Compilazione e linking",q:"Quali fasi trasformano un file <code>.cpp</code> in un eseguibile?",a:"Il preprocessore espande le direttive come <code>#include</code>. Il compilatore controlla sintassi e tipi e produce il codice oggetto. Il linker collega ogni chiamata alla sua definizione, anche nelle librerie, e crea l'eseguibile.",x:"I prototipi servono al compilatore; le definizioni incollate servono al linker."},
+{c:"Errori di build",q:"Che errore si ottiene se nel file del gruppo restano sia lo stub sia la funzione vera? E se una funzione manca del tutto?",a:"Due definizioni nello stesso file danno un errore di compilazione (\"redefinition\"); in file separati darebbero \"multiple definition\" dal linker. Un prototipo senza definizione compila, ma il linker segnala \"undefined reference\".",x:"Il file di integrazione avvisa: \"NON copiare gli STUB e i main di prova\"."},
+{c:"Programma e processo",q:"Che differenza c'è tra programma e processo?",a:"Il programma è il file eseguibile su disco, un'entità passiva. Il processo è il programma in esecuzione, gestito dal sistema operativo, con la sua memoria (codice, dati, stack), i registri e le risorse aperte. Lanciando due volte lo stesso programma si ottengono due processi.",x:"Il processo apre <code>gruppoN.txt</code> come risorsa e lo chiude con <code>fin.close()</code>."},
+{c:"Stack delle chiamate",q:"Che cosa succede in memoria quando <code>main</code> chiama <code>filtraPacchetti</code>, che chiama <code>sommaCifre</code>?",a:"Ogni chiamata aggiunge sullo stack un record di attivazione con parametri, variabili locali e indirizzo di ritorno; al <code>return</code> il record viene rimosso. Per questo le variabili locali spariscono alla fine della funzione.",x:"Nel momento più profondo lo stack contiene tre record: main, filtraPacchetti, sommaCifre."},
+{c:"Parallelismo e sincronizzazione",q:"In che senso la fase di lavoro individuale è un'attività concorrente?",a:"Quattro attività indipendenti procedono nello stesso momento, come thread. L'integrazione è un punto di sincronizzazione (join o barriera): si può partire solo quando tutti hanno finito, quindi il gruppo va veloce quanto il suo membro più lento.",x:"Fase 2 in parallelo, fase 3 consegna, fase 4 lavoro comune."},
+{c:"Controllo di versione",q:"Come si gestirebbe il codice condiviso in un team reale?",a:"Con un sistema di controllo di versione come Git. Ogni modifica è un commit, ognuno lavora su un proprio branch e le parti si uniscono con un merge; si può sempre tornare a una versione precedente.",x:"Incollare le funzioni a mano in <code>main_gruppo.cpp</code> è un merge manuale."},
+{c:"Pseudocasualità",q:"Perché il generatore dei file di input usa un seme fisso?",a:"I generatori pseudocasuali producono sequenze deterministiche: con lo stesso seme si ottengono sempre gli stessi numeri. Così i file sono riproducibili e i risultati noti in anticipo; cambiando seme si ottengono file nuovi.",x:"<code>SEME = 2026</code> in <code>genera_file.py</code>."}
+],
+sr:[
+{c:"Pacchetto",q:"Che cos'è un pacchetto in una rete di computer?",a:"L'unità di dati trasmessa. Contiene un'intestazione (header) con le informazioni di controllo, come indirizzi, lunghezza, numero di sequenza e controllo d'errore, e il carico utile (payload).",x:"Ogni pacchetto valido porta un solo carattere del messaggio."},
+{c:"Rumore",q:"Che cos'è il rumore in un canale di trasmissione?",a:"L'insieme dei segnali indesiderati che si sommano al segnale utile (rumore termico, interferenze, diafonia) e possono alterarne il contenuto. Il rapporto segnale/rumore (SNR), espresso in dB, misura la qualità del canale.",x:"Nei file, centinaia di numeri di rumore nascondono da 34 a 54 pacchetti."},
+{c:"Efficienza",q:"Che cosa misura l'efficienza di una trasmissione?",a:"Il rapporto tra dati utili e dati trasmessi in totale. Nelle reti reali l'overhead nasce da intestazioni, controlli d'errore e ritrasmissioni.",x:"Gruppo 1: 34 pacchetti utili su 300 numeri, circa l'11%."},
+{c:"Sistemi di numerazione",q:"Come si converte un numero decimale in binario, e che cosa c'entra <code>n % 10</code>?",a:"Con divisioni successive per la base: i resti sono le cifre, dalla meno significativa alla più significativa. <code>sommaCifre</code> fa la stessa cosa in base 10; con <code>% 2</code> e <code>/ 2</code> si ottengono i bit.",x:"13 in binario: resti 1, 0, 1, 1 → 1101."},
+{c:"Codifica ASCII",q:"Che cos'è il codice ASCII?",a:"Una codifica a 7 bit (128 simboli) che associa un numero a ogni carattere: 'A' = 65, 'a' = 97, spazio = 32, '0' = 48. Per gli altri alfabeti e simboli si usano Unicode e UTF-8.",x:"Il protocollo usa un alfabeto ridotto: spazio = 0, A = 1 … Z = 26."},
+{c:"Bit necessari",q:"Quanti bit servono per codificare i 27 simboli del protocollo?",a:"5 bit, perché 2⁴ = 16 &lt; 27 ≤ 32 = 2⁵. In generale servono ⌈log₂ N⌉ bit per N simboli; qui restano 5 combinazioni inutilizzate.",x:"Un numero a sei cifre per trasportare 5 bit di informazione è molto ridondante."},
+{c:"Endianness",q:"Che cos'è l'ordine dei byte (endianness)?",a:"L'ordine in cui i byte di un numero sono memorizzati o trasmessi: big-endian mette prima il byte più significativo (è il \"network byte order\"), little-endian il meno significativo (CPU x86). Mittente e destinatario devono accordarsi, per esempio con <code>htons</code> e <code>ntohs</code>.",x:"Invertire le cifre è un'analogia: stessi simboli, ordine opposto, valore diverso."},
+{c:"Numeri di sequenza",q:"Come fa il destinatario a rimettere in ordine i pacchetti?",a:"Ogni pacchetto porta un numero di sequenza, come in TCP. In una rete a commutazione di pacchetto i pacchetti possono seguire percorsi diversi e arrivare fuori ordine, duplicati o non arrivare.",x:"Qui l'ordine è dato dalla posizione nel file: scambiando due pacchetti cambia il messaggio."},
+{c:"Rilevazione e correzione",q:"Che differenza c'è tra rilevazione e correzione degli errori?",a:"Con la rilevazione il ricevitore capisce che i dati sono alterati e li scarta o chiede di ritrasmetterli (ARQ). Con la correzione (FEC, per esempio il codice di Hamming) la ridondanza basta a ricostruire il dato originale, ma costa più bit.",x:"Il codice di controllo rileva un errore ma non dice quale carattere è sbagliato."},
+{c:"Bit di parità",q:"Come funziona il bit di parità e qual è il suo limite?",a:"Si aggiunge un bit che rende pari (o dispari) il numero di 1 nel blocco. Rileva un numero dispari di bit errati, ma non si accorge di due bit invertiti insieme.",x:"1011001 ha quattro 1: con parità pari il bit aggiunto è 0."},
+{c:"Checksum",q:"Che cos'è un checksum?",a:"Un valore calcolato dai dati e trasmesso insieme a loro. Il ricevitore lo ricalcola: se non coincide, c'è stato un errore. IPv4, TCP e UDP usano l'Internet checksum, una somma in complemento a uno di parole a 16 bit.",x:"Il codice di controllo è il checksum del messaggio decifrato."},
+{c:"Checksum pesato",q:"Perché nel codice di controllo ogni carattere viene moltiplicato per la sua posizione?",a:"Una somma semplice non cambia se due caratteri si scambiano di posto. Pesando ogni carattere con la posizione, lo scambio quasi sempre cambia il risultato. La stessa idea si usa nel codice ISBN, nell'algoritmo di Luhn delle carte e nel checksum di Fletcher.",x:"CIAO dà 126, ICAO dà 96."},
+{c:"CRC",q:"Che cos'è il CRC e dove si usa?",a:"Il Cyclic Redundancy Check tratta i bit come i coefficienti di un polinomio e trasmette il resto della divisione per un polinomio generatore. Rileva tutti gli errori a raffica più corti del CRC stesso. Si usa in Ethernet (CRC-32 nel campo FCS), nel Wi-Fi e nei file ZIP.",x:"È un \"modulo\" come quello delle regole, ma tra polinomi invece che tra interi."},
+{c:"Modello ISO/OSI",q:"A quali livelli del modello ISO/OSI corrispondono le operazioni dell'attività?",a:"Scartare i dati corrotti avviene al livello 2 (data link, campo FCS) e al livello 4 (checksum di TCP/UDP). La cifratura è al livello 6 (presentazione) nel modello OSI; in pratica TLS si colloca tra trasporto e applicazione. La lettura del messaggio è al livello 7.",x:"Filtro e codice di controllo sono controllo d'errore; chiave e decodifica sono cifratura."},
+{c:"Crittografia simmetrica",q:"Che cos'è la crittografia simmetrica?",a:"Mittente e destinatario usano la stessa chiave segreta per cifrare e decifrare. È veloce; il problema è scambiarsi la chiave in modo sicuro. L'algoritmo simmetrico più diffuso oggi è AES.",x:"Il mittente somma la chiave, il destinatario la sottrae."},
+{c:"Cifrario di Cesare",q:"A quale cifrario storico somiglia la decodifica del protocollo?",a:"Al cifrario di Cesare: ogni simbolo viene spostato di una quantità fissa, la chiave, in un alfabeto circolare. L'operazione modulo fa ripartire l'alfabeto dall'inizio. Cesare usava uno spostamento di 3 su 26 lettere.",x:"Qui l'alfabeto ha 27 simboli (spazio + A…Z) e lo spostamento va da 0 a 26."},
+{c:"Forza bruta",q:"Quanto è sicuro un cifrario di questo tipo?",a:"Pochissimo: con 27 chiavi possibili basta provarle tutte (attacco a forza bruta) e tenere quella che produce una frase sensata. Resta anche l'analisi delle frequenze: in italiano E, A e I sono le lettere più comuni. AES-128 ha 2¹²⁸ chiavi possibili.",x:"Un gruppo che sbaglia la chiave potrebbe trovarla provando tutti i 27 valori."},
+{c:"Principio di Kerckhoffs",q:"Che cosa dice il principio di Kerckhoffs, e quale debolezza mostra il protocollo?",a:"Un sistema crittografico deve restare sicuro anche se l'algoritmo è pubblico: solo la chiave deve essere segreta. Nel protocollo la chiave si ricava dai dati trasmessi, quindi chiunque conosca le regole può decifrare. Nella realtà la chiave non viaggia mai insieme al messaggio.",x:"La chiave è la somma dei primi presenti nello stesso file."},
+{c:"Primi e crittografia",q:"Perché i numeri primi sono importanti in crittografia?",a:"In RSA la chiave pubblica contiene n = p · q, con p e q primi di centinaia di cifre. Moltiplicarli è facile, mentre ricavare p e q da n è praticamente impossibile: la sicurezza si basa su questa asimmetria. Per primi così grandi la prova dei divisori è impraticabile e si usano test probabilistici come Miller-Rabin.",x:"<code>isPrimo</code> funziona bene fino al milione, non con numeri di 300 cifre."},
+{c:"Integrità e autenticità",q:"Il codice di controllo protegge da chi modifica il messaggio di proposito?",a:"No: chi altera il messaggio può ricalcolare anche il checksum. Contro le manomissioni servono funzioni hash crittografiche con chiave (HMAC) o firme digitali, che garantiscono integrità e autenticità. Il checksum protegge solo dagli errori casuali.",x:"Chi conosce la regola 4 può firmare qualsiasi messaggio falso."}
+]};
+
+let sub="inf", order=[], pos=0, view="cards";
+const $=id=>document.getElementById(id);
+const card=$("card");
+
+function setOrder(shuffle){
+  order=DATA[sub].map((_,i)=>i);
+  if(shuffle){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}}
+  pos=0;
+}
+function render(){
+  document.body.dataset.sub=sub;
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.k===sub?"true":"false"));
+  $("v-cards").setAttribute("aria-pressed",view==="cards");
+  $("v-list").setAttribute("aria-pressed",view==="list");
+  $("cardsView").hidden=view!=="cards";
+  $("listView").hidden=view!=="list";
+  const list=DATA[sub];
+  if(view==="cards"){
+    const i=order[pos], d=list[i], n=`${String(i+1).padStart(2,"0")} / ${list.length}`;
+    $("fConcept").textContent=$("bConcept").textContent=d.c;
+    $("fNum").textContent=$("bNum").textContent=n;
+    $("fQ").innerHTML=d.q;
+    $("bA").innerHTML=d.a;
+    $("bCtx").innerHTML="<b>Nell'attività:</b> "+d.x;
+    $("progress").textContent=`${NAMES[sub]} · scheda ${pos+1} di ${list.length}`;
+  }else{
+    $("list").innerHTML=list.map((d,i)=>`<article class="item"><div class="meta"><span class="concept">${d.c}</span><span class="num">${String(i+1).padStart(2,"0")}</span></div><h3>${d.q}</h3><p>${d.a}</p><div class="ctx"><b>Nell'attività:</b> ${d.x}</div></article>`).join("");
+    $("progress").textContent=`${NAMES[sub]} · ${list.length} schede`;
+  }
+}
+function unflip(){card.classList.remove("flipped");syncAria();}
+function flip(){card.classList.toggle("flipped");syncAria();}
+function syncAria(){const f=card.classList.contains("flipped");card.querySelector(".front").setAttribute("aria-hidden",f);card.querySelector(".back").setAttribute("aria-hidden",!f);}
+function go(d){pos=(pos+d+order.length)%order.length;unflip();render();}
+function setSub(k){sub=k;setOrder(false);unflip();render();try{history.replaceState(null,"","#"+({inf:"informatica",tps:"tpsit",sr:"sistemi"})[k]);}catch(e){}}
+
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setSub(t.dataset.k)));
+$("v-cards").addEventListener("click",()=>{view="cards";render();});
+$("v-list").addEventListener("click",()=>{view="list";render();});
+card.addEventListener("click",flip);
+$("flip").addEventListener("click",flip);
+$("prev").addEventListener("click",()=>go(-1));
+$("next").addEventListener("click",()=>go(1));
+$("shuffle").addEventListener("click",()=>{setOrder(true);unflip();render();});
+document.addEventListener("keydown",e=>{
+  if(view!=="cards"||e.target.closest("input,textarea"))return;
+  if(e.key==="ArrowRight"){go(1);e.preventDefault();}
+  else if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}
+  else if((e.key===" "||e.key==="Enter")&&!e.target.closest("button:not(#card)")){flip();e.preventDefault();}
+});
+const h=(location.hash||"").slice(1);
+sub=({informatica:"inf",tpsit:"tps",sistemi:"sr"})[h]||"inf";
+setOrder(false);render();
+</script>
+
+</body></html>

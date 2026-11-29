@@ -1,3 +1,3 @@
-# Titolo | indirizzo | tipo | classe
-Oscillatore armonico e moto circolare – 5 esercizi | https://claude.ai/artifact/YNtB6LqwSWD9duZmgwe5uj | esercizio | 
-Esercitazione di allenamento: parabola | https://claude.ai/artifact/E64cu3DptMtpbUPUZiHGCC | esercizio | 
+# Titolo | indirizzo (link o nome file) | tipo | classe
+Oscillatore armonico e moto circolare – 5 esercizi | oscillatore-armonico-moto-circolare.pdf | esercizio | 
+Esercitazione di allenamento: parabola | esercitazione-parabola.pdf | esercizio | 

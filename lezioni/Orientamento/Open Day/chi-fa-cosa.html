@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="attività">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chi fa cosa? · Informatica o Elettronica</title>
+<style>
+:root {
+  --bg: #0a1030; --bg2: #121a48; --panel: #17215a; --line: #2b3a86;
+  --text: #eef2ff; --muted: #9aa6d8;
+  --inf: #34d3ff; --ele: #ffc629; --both: #c39bff; --ok: #3ef08a; --hot: #ff6b4a;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0a1030; --text: #eef2ff; } }
+:root[data-theme="dark"] { --bg: #0a1030; --text: #eef2ff; }
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  height: 100%; margin: 0; overflow: hidden; color: var(--text);
+  background: radial-gradient(1200px 700px at 15% 10%, #1a2a7a 0%, transparent 60%),
+              radial-gradient(1000px 700px at 90% 100%, #3b1f6e 0%, transparent 55%), var(--bg);
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+#wrap { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage {
+  width: 1600px; height: 900px; position: relative; flex: none;
+  transform: scale(var(--s, 1)); transform-origin: center center;
+  background-image: linear-gradient(rgba(80,110,220,.08) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(80,110,220,.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+
+/* ---------- barra alta ---------- */
+.top { position: absolute; left: 30px; right: 30px; top: 18px; height: 56px; display: flex; align-items: center; gap: 20px; }
+.logo { font-size: 30px; font-weight: 900; letter-spacing: .5px; }
+.logo .i { color: var(--inf); } .logo .e { color: var(--ele); }
+.dots { flex: 1; display: flex; justify-content: center; gap: 8px; }
+.dot { width: 34px; height: 12px; border-radius: 6px; background: #26306a; transition: background .3s; }
+.dot.inf { background: var(--inf); } .dot.ele { background: var(--ele); }
+.dot.both { background: linear-gradient(90deg, var(--inf) 50%, var(--ele) 50%); }
+.dot.cur { background: #fff; box-shadow: 0 0 12px #fff; }
+.tbtn { background: #1a2459; color: var(--text); border: 2px solid #33428f; border-radius: 12px; font-size: 18px; font-weight: 700; padding: 8px 14px; }
+.tbtn:hover { border-color: #6d80d6; }
+
+/* ---------- colonne ---------- */
+.board { position: absolute; left: 30px; right: 30px; top: 92px; bottom: 26px; display: grid; grid-template-columns: 440px 1fr 440px; gap: 26px; }
+.col { display: flex; flex-direction: column; border-radius: 26px; padding: 14px 16px 16px; background: rgba(18,26,72,.72); border: 3px solid; }
+.col.inf { border-color: rgba(52,211,255,.55); }
+.col.ele { border-color: rgba(255,198,41,.55); }
+.head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 2px dashed var(--line); }
+.head svg { width: 140px; height: 140px; flex: none; }
+.head .nm { font-size: 15px; color: var(--muted); font-weight: 700; }
+.head .ttl { font-size: 31px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
+.inf .ttl { color: var(--inf); } .ele .ttl { color: var(--ele); }
+.head .cnt { margin-top: 8px; font-size: 17px; color: var(--muted); }
+.head .cnt b { color: var(--text); font-size: 22px; }
+.fig.jump { animation: jump .6s ease; }
+@keyframes jump { 0%,100% { transform: none; } 35% { transform: translateY(-16px) scale(1.06); } 60% { transform: translateY(0) scale(.98); } }
+.list { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 12px; }
+.list .empty { margin: auto; color: #56629e; font-size: 20px; text-align: center; }
+.chip { height: 49px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; background: #1d2868; border-left: 7px solid; font-size: 19px; font-weight: 700; }
+.inf .chip { border-left-color: var(--inf); } .ele .chip { border-left-color: var(--ele); }
+.chip .em { font-size: 26px; width: 32px; text-align: center; }
+.chip .tx { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip .bt { font-size: 13px; font-weight: 800; color: #1b0f3a; background: var(--both); border-radius: 8px; padding: 3px 8px; }
+.chip.ghost { visibility: hidden; }
+.chip.pop { animation: pop .45s ease; }
+@keyframes pop { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); } 100% { box-shadow: 0 0 0 16px rgba(255,255,255,0); } }
+.flyer { position: absolute; z-index: 20; pointer-events: none; transition: transform .75s cubic-bezier(.3,.8,.3,1); }
+
+/* ---------- centro ---------- */
+.mid { display: flex; flex-direction: column; align-items: center; }
+.q { font-size: 22px; color: var(--muted); font-weight: 700; margin: 6px 0 12px; }
+.q b { color: var(--text); }
+.card {
+  width: 100%; height: 330px; border-radius: 30px; position: relative;
+  background: linear-gradient(160deg, #24307a, #182160); border: 3px solid #4a5bb8;
+  box-shadow: 0 18px 0 #0d1440, 0 26px 50px rgba(0,0,0,.45);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px 36px;
+}
+.card .em { font-size: 112px; line-height: 1.1; }
+.card .tx { font-size: 38px; font-weight: 900; line-height: 1.15; margin-top: 10px; max-width: 520px; }
+.card .hard { position: absolute; top: 16px; right: 16px; background: var(--hot); color: #fff; font-weight: 900; font-size: 17px; padding: 6px 12px; border-radius: 10px; transform: rotate(4deg); }
+.card.enter { animation: enter .5s cubic-bezier(.2,1.4,.4,1); }
+@keyframes enter { from { transform: translateY(40px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.card.leave { transition: opacity .25s, transform .25s; opacity: 0; transform: scale(.9); }
+.vote { display: flex; gap: 12px; margin: 26px 0 18px; }
+.vote span { white-space: nowrap; font-size: 19px; font-weight: 800; padding: 9px 13px; border-radius: 14px; border: 3px solid; }
+.vote .v1 { color: var(--inf); border-color: var(--inf); }
+.vote .v2 { color: var(--both); border-color: var(--both); }
+.vote .v3 { color: var(--ele); border-color: var(--ele); }
+.ctrl { display: flex; gap: 14px; align-items: center; }
+.big {
+  font-size: 28px; font-weight: 900; color: #06281a; background: var(--ok); border: none; border-radius: 20px;
+  padding: 16px 30px; white-space: nowrap; box-shadow: 0 8px 0 #1a9a55; transition: transform .08s, box-shadow .08s;
+}
+.big:active { transform: translateY(6px); box-shadow: 0 2px 0 #1a9a55; }
+.big:disabled { filter: grayscale(.6) brightness(.7); cursor: default; }
+.ghostbtn { white-space: nowrap; font-size: 19px; font-weight: 700; color: var(--muted); background: transparent; border: 2px solid #3a4892; border-radius: 14px; padding: 14px 18px; }
+.why {
+  width: 100%; margin-top: auto; min-height: 118px; border-radius: 18px; padding: 14px 20px;
+  background: rgba(10,16,48,.8); border: 2px solid var(--line); font-size: 20px; line-height: 1.35; color: #d7ddff;
+  opacity: 0; transition: opacity .3s;
+}
+.why.show { opacity: 1; }
+.why .lab { display: block; font-size: 23px; font-weight: 900; margin-bottom: 4px; }
+.why.inf { border-color: var(--inf); } .why.inf .lab { color: var(--inf); }
+.why.ele { border-color: var(--ele); } .why.ele .lab { color: var(--ele); }
+.why.both { border-color: var(--both); } .why.both .lab { color: var(--both); }
+.fin { display: none; flex-direction: column; align-items: center; text-align: center; height: 330px; justify-content: center; }
+.fin h2 { font-size: 56px; margin: 0 0 12px; color: var(--ok); }
+.fin p { font-size: 27px; margin: 0 0 22px; line-height: 1.3; max-width: 540px; }
+.fin .st { display: flex; gap: 12px; margin-bottom: 26px; }
+.fin .st span { font-size: 24px; font-weight: 900; padding: 8px 14px; border-radius: 12px; background: #1d2868; }
+.done .card, .done .vote, .done .q { display: none; }
+.done .fin { display: flex; }
+.done #btn-reveal { display: none; }
+
+/* ---------- partenza ---------- */
+#start { position: absolute; inset: 0; z-index: 30; background: var(--bg); display: flex; align-items: center; justify-content: center; gap: 50px; }
+#start.hide { display: none; }
+#start svg { width: 300px; height: 300px; }
+.sbox { text-align: center; width: 720px; }
+.sbox h1 { font-size: 104px; margin: 0; line-height: 1; font-weight: 900; }
+.sbox h1 .a { color: var(--inf); } .sbox h1 .b { color: var(--ele); }
+.sbox .sub { font-size: 32px; margin: 18px 0 26px; }
+.sbox .rules { font-size: 22px; color: #c9d1ff; line-height: 1.5; margin-bottom: 34px; }
+.sbox .keys { margin-top: 26px; font-size: 16px; color: var(--muted); }
+kbd { background: #26306a; border-radius: 6px; padding: 2px 8px; border: 1px solid #45559f; }
+#confetti { position: absolute; inset: 0; pointer-events: none; z-index: 40; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+
+  <div class="top">
+    <div class="logo">CHI FA <span class="i">CO</span><span class="e">SA?</span></div>
+    <div class="dots" id="dots"></div>
+    <button class="tbtn" id="btn-audio" title="Audio">🔊</button>
+    <button class="tbtn" id="btn-full" title="Schermo intero (F)">⛶</button>
+    <button class="tbtn" id="btn-restart" title="Ricomincia">↺</button>
+  </div>
+
+  <div class="board" id="board">
+    <section class="col inf">
+      <div class="head">
+        <div class="fig" id="fig-inf"></div>
+        <div>
+          <div class="nm">Diplomato/a in</div>
+          <div class="ttl">💻 Informatica</div>
+          <div class="cnt"><b id="n-inf">0</b> attività</div>
+        </div>
+      </div>
+      <div class="list" id="list-inf"></div>
+    </section>
+
+    <section class="mid" id="mid">
+      <div class="q">Attività <b id="num">1</b> di <b id="tot">12</b>: chi la fa?</div>
+      <div class="card" id="card"><div class="em"></div><div class="tx"></div></div>
+      <div class="vote"><span class="v1">⬅ 💻 Informatica</span><span class="v2">🤝 Entrambi</span><span class="v3">Elettronica ⚡ ➡</span></div>
+      <div class="fin">
+        <h2>🎉 Tutte svelate!</h2>
+        <p>Informatica ed elettronica sono due strade diverse… che lavorano spesso <b>insieme</b>. 🤝</p>
+        <div class="st" id="stats"></div>
+        <button class="big" id="btn-again">↺ Gioca ancora</button>
+      </div>
+      <div class="ctrl">
+        <button class="ghostbtn" id="btn-back" title="Indietro (←)">⟲ Indietro</button>
+        <button class="big" id="btn-reveal">👁 Mostra la risposta</button>
+      </div>
+      <div class="why" id="why"></div>
+    </section>
+
+    <section class="col ele">
+      <div class="head">
+        <div class="fig" id="fig-ele"></div>
+        <div>
+          <div class="nm">Diplomato/a in</div>
+          <div class="ttl">⚡ Elettronica</div>
+          <div class="cnt"><b id="n-ele">0</b> attività</div>
+        </div>
+      </div>
+      <div class="list" id="list-ele"></div>
+    </section>
+  </div>
+
+  <div id="start">
+    <div class="sfig" id="sfig-inf"></div>
+    <div class="sbox">
+      <h1><span class="a">Chi fa</span> <span class="b">cosa?</span></h1>
+      <div class="sub">Informatica o elettronica? Indovina il lavoro!</div>
+      <div class="rules">Compare un'attività: la classe decide se la fa<br>
+        <b style="color:var(--inf)">💻 chi si diploma in Informatica</b>, <b style="color:var(--ele)">⚡ in Elettronica</b> o <b style="color:var(--both)">🤝 entrambi</b>.<br>
+        Poi il docente svela la risposta. Attenzione alle attività 🔥 difficili!</div>
+      <button class="big" id="btn-start">▶ Inizia</button>
+      <div class="keys"><kbd>Spazio</kbd> mostra la risposta · <kbd>←</kbd> indietro · <kbd>F</kbd> schermo intero</div>
+    </div>
+    <div class="sfig" id="sfig-ele"></div>
+  </div>
+
+  <canvas id="confetti" width="1600" height="900"></canvas>
+</div></div>
+
+<script>
+/* =========================================================
+   ATTIVITÀ — modifica qui testi, ordine e risposte
+   a: "inf" = Informatica, "ele" = Elettronica, "both" = Entrambi
+   hard: true = mostra il bollino 🔥 DIFFICILE
+   ========================================================= */
+const ATTIVITA = [
+  { e: "📱", t: "Creare un'app per smartphone", s: "App per smartphone", a: "inf",
+    why: "Progettare interfacce e scrivere il codice di un'app è programmazione pura." },
+  { e: "🔌", t: "Progettare il circuito di una scheda elettronica", s: "Circuiti e schede elettroniche", a: "ele",
+    why: "Scegliere componenti, disegnare lo schema e il circuito stampato: il cuore dell'elettronica." },
+  { e: "🤖", t: "Costruire e programmare un robot", s: "Robot", a: "both",
+    why: "Motori, sensori e schede sono elettronica; il programma che decide cosa fare è informatica." },
+  { e: "🧠", t: "Addestrare un'intelligenza artificiale", s: "Intelligenza artificiale", a: "inf",
+    why: "Raccogliere i dati, addestrare un modello e integrarlo in un programma è lavoro da informatico." },
+  { e: "🏭", t: "Programmare la macchina che comanda una linea di produzione in fabbrica", s: "Automazione in fabbrica (PLC)", a: "ele", hard: true,
+    why: "Sembra informatica, ma è automazione: il PLC è un controllore industriale che comanda motori, nastri e sensori. È un lavoro tipico del tecnico elettronico/elettrotecnico." },
+  { e: "🏦", t: "Proteggere i conti online di una banca dagli attacchi hacker", s: "Cybersecurity in banca", a: "inf", hard: true,
+    why: "Le banche assumono tanti esperti di cybersecurity: proteggono reti, server e dati dei clienti." },
+  { e: "🏠", t: "Rendere \"intelligente\" una casa: luci, tapparelle e allarme comandati dal telefono", s: "Domotica", a: "both",
+    why: "L'impianto, i sensori e gli attuatori sono elettronica; la rete, il server e l'app sono informatica." },
+  { e: "🏥", t: "Controllare e riparare gli apparecchi di un ospedale", s: "Apparecchi ospedalieri", a: "ele", hard: true,
+    why: "Elettrocardiografi, monitor e macchinari per le analisi sono dispositivi elettronici: in ospedale lavorano tecnici che li verificano e li mettono in sicurezza." },
+  { e: "🗄️", t: "Creare il database del registro elettronico di una scuola", s: "Database del registro", a: "inf",
+    why: "Organizzare dati di studenti, voti e assenze in un database e renderli accessibili via web è informatica." },
+  { e: "🎤", t: "Preparare luci e impianto audio per un concerto", s: "Luci e audio per concerti", a: "ele", hard: true,
+    why: "Amplificatori, mixer, impianti luce e alimentazione del palco sono elettronica: dietro ogni concerto c'è un tecnico!" },
+  { e: "🛸", t: "Montare un drone e programmarne il volo automatico", s: "Droni", a: "both",
+    why: "Batterie, motori, GPS e scheda di volo sono elettronica; il piano di volo e l'elaborazione delle immagini sono informatica." },
+  { e: "🚗", t: "Trovare il guasto di un'auto elettrica collegandola al computer", s: "Diagnosi auto elettrica", a: "both", hard: true,
+    why: "Un'auto moderna ha decine di centraline elettroniche collegate in rete: servono sia chi conosce l'elettronica di bordo sia chi sa leggere i dati e aggiornare il software." }
+];
+
+/* ---------- personaggi SVG ---------- */
+const FIG_INF = `<svg viewBox="0 0 200 200" aria-label="Diplomato in informatica">
+  <circle cx="100" cy="100" r="94" fill="rgba(52,211,255,.12)" stroke="rgba(52,211,255,.5)" stroke-width="3"/>
+  <path d="M40 196 C42 150 66 128 100 128 C134 128 158 150 160 196 Z" fill="#1f8fd1"/>
+  <path d="M82 130 Q100 158 118 130" fill="none" stroke="#0e5b8c" stroke-width="5"/>
+  <line x1="92" y1="146" x2="90" y2="170" stroke="#e6f6ff" stroke-width="3" stroke-linecap="round"/>
+  <line x1="108" y1="146" x2="110" y2="170" stroke="#e6f6ff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="91" y="110" width="18" height="22" rx="6" fill="#e3ad86"/>
+  <circle cx="100" cy="84" r="33" fill="#f2c7a0"/>
+  <path d="M66 86 C60 50 90 42 106 46 C130 50 140 70 134 88 C128 70 112 62 96 66 C82 68 72 76 66 86Z" fill="#2f2230"/>
+  <circle cx="87" cy="89" r="10" fill="rgba(255,255,255,.25)" stroke="#16204a" stroke-width="3.5"/>
+  <circle cx="113" cy="89" r="10" fill="rgba(255,255,255,.25)" stroke="#16204a" stroke-width="3.5"/>
+  <line x1="97" y1="89" x2="103" y2="89" stroke="#16204a" stroke-width="3.5"/>
+  <circle cx="87" cy="90" r="3" fill="#16204a"/><circle cx="113" cy="90" r="3" fill="#16204a"/>
+  <path d="M91 104 Q100 111 109 104" stroke="#8a4b2f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <rect x="50" y="146" width="100" height="54" rx="8" fill="#26305e" stroke="#9fb0e6" stroke-width="4"/>
+  <text x="100" y="182" text-anchor="middle" font-family="Consolas, monospace" font-size="27" font-weight="700" fill="#34d3ff">&lt;/&gt;</text>
+</svg>`;
+const FIG_ELE = `<svg viewBox="0 0 200 200" aria-label="Diplomato in elettronica">
+  <circle cx="100" cy="100" r="94" fill="rgba(255,198,41,.12)" stroke="rgba(255,198,41,.5)" stroke-width="3"/>
+  <path d="M40 196 C42 150 66 128 100 128 C134 128 158 150 160 196 Z" fill="#f08a1c"/>
+  <rect x="46" y="162" width="108" height="9" fill="#fff1b8" opacity=".9"/>
+  <polygon points="104,134 88,160 100,160 94,184 114,152 102,152 110,134" fill="#fff"/>
+  <rect x="91" y="110" width="18" height="22" rx="6" fill="#c98a5e"/>
+  <circle cx="100" cy="86" r="33" fill="#d9a178"/>
+  <circle cx="88" cy="92" r="4" fill="#1c1420"/><circle cx="112" cy="92" r="4" fill="#1c1420"/>
+  <path d="M90 105 Q100 113 110 105" stroke="#6b3620" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M64 80 C64 44 136 44 136 80 Z" fill="#ffc629"/>
+  <rect x="94" y="46" width="12" height="34" rx="5" fill="#f2b400"/>
+  <rect x="56" y="76" width="88" height="11" rx="5" fill="#e0a300"/>
+  <rect x="120" y="136" width="46" height="60" rx="9" fill="#ffd84a" stroke="#7a5a00" stroke-width="3"/>
+  <rect x="127" y="143" width="32" height="17" rx="3" fill="#1c2b1c"/>
+  <text x="143" y="156" text-anchor="middle" font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#7cff9a">12V</text>
+  <circle cx="143" cy="178" r="10" fill="#333" stroke="#111" stroke-width="2"/>
+  <line x1="143" y1="178" x2="149" y2="172" stroke="#fff" stroke-width="2.5"/>
+</svg>`;
+
+/* ---------- utilità ---------- */
+const $ = id => document.getElementById(id);
+const N = ATTIVITA.length;
+let idx = 0, busy = false;
+
+const Sound = {
+  on: true, ctx: null,
+  tone(f, t, d, type = "sine", v = .15) {
+    if (!this.on) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.value = f; o.connect(g); g.connect(c.destination);
+      const s = c.currentTime + t;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + d);
+      o.start(s); o.stop(s + d + .05);
+    } catch (e) {}
+  },
+  reveal(a) {
+    const base = a === "ele" ? 392 : a === "inf" ? 523 : 440;
+    [0, .09, .18].forEach((t, i) => this.tone(base * [1, 1.25, 1.5][i], t, .3, "triangle"));
+    if (a === "both") this.tone(base * 2, .3, .4, "triangle");
+  },
+  card() { this.tone(660, 0, .12, "sine", .08); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, i * .12, .45, "triangle")); }
+};
+
+function fit() {
+  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+  $("stage").style.setProperty("--s", s);
+  $("stage").dataset.s = s;
+}
+function rel(el) {
+  const s = +$("stage").dataset.s || 1, r = el.getBoundingClientRect(), sr = $("stage").getBoundingClientRect();
+  return { x: (r.left - sr.left) / s, y: (r.top - sr.top) / s, w: r.width / s, h: r.height / s };
+}
+function targetsOf(a) { return a === "both" ? ["inf", "ele"] : [a]; }
+
+function makeChip(act) {
+  const c = document.createElement("div");
+  c.className = "chip";
+  c.innerHTML = `<span class="em">${act.e}</span><span class="tx"></span>${act.a === "both" ? '<span class="bt">🤝 entrambi</span>' : ""}`;
+  c.querySelector(".tx").textContent = act.s;
+  return c;
+}
+
+function renderDots() {
+  $("dots").innerHTML = ATTIVITA.map((a, i) => `<div class="dot ${i < idx ? a.a : ""} ${i === idx ? "cur" : ""}"></div>`).join("");
+}
+function renderLists() {
+  ["inf", "ele"].forEach(k => {
+    const l = $("list-" + k); l.innerHTML = "";
+    let n = 0;
+    ATTIVITA.slice(0, idx).forEach(a => { if (targetsOf(a.a).includes(k)) { l.appendChild(makeChip(a)); n++; } });
+    if (!n) l.innerHTML = '<div class="empty">Ancora nessuna attività…</div>';
+    $("n-" + k).textContent = n;
+  });
+}
+function showCard(animate) {
+  const mid = $("mid"), card = $("card");
+  if (idx >= N) { mid.classList.add("done"); showStats(); return; }
+  mid.classList.remove("done");
+  const a = ATTIVITA[idx];
+  card.className = "card";
+  card.innerHTML = `<div class="em">${a.e}</div><div class="tx"></div>${a.hard ? '<div class="hard">🔥 DIFFICILE</div>' : ""}`;
+  card.querySelector(".tx").textContent = a.t;
+  $("num").textContent = idx + 1;
+  if (animate) { void card.offsetWidth; card.classList.add("enter"); Sound.card(); }
+}
+function showWhy(a) {
+  const w = $("why");
+  const lab = { inf: "💻 Informatica", ele: "⚡ Elettronica", both: "🤝 Entrambi!" }[a.a];
+  w.className = "why show " + a.a;
+  w.innerHTML = `<span class="lab">${a.e} ${lab}</span><span class="t"></span>`;
+  w.querySelector(".t").textContent = a.why;
+}
+function showStats() {
+  const c = { inf: 0, ele: 0, both: 0 };
+  ATTIVITA.forEach(a => c[a.a]++);
+  $("stats").innerHTML = `<span style="color:var(--inf)">💻 ${c.inf}</span><span style="color:var(--both)">🤝 ${c.both}</span><span style="color:var(--ele)">⚡ ${c.ele}</span>`;
+}
+
+/* ---------- azioni ---------- */
+function reveal() {
+  if (busy || idx >= N) return;
+  busy = true;
+  $("btn-reveal").disabled = true;
+  const a = ATTIVITA[idx], card = $("card"), from = rel(card), stage = $("stage");
+  targetsOf(a.a).forEach(k => {
+    const list = $("list-" + k);
+    const em = list.querySelector(".empty"); if (em) em.remove();
+    const chip = makeChip(a); chip.classList.add("ghost"); list.appendChild(chip);
+    const to = rel(chip);
+    const fly = makeChip(a); fly.classList.add("flyer");
+    Object.assign(fly.style, { left: to.x + "px", top: to.y + "px", width: to.w + "px" });
+    fly.classList.add(k === "inf" ? "inf-f" : "ele-f");
+    fly.style.borderLeftColor = k === "inf" ? "var(--inf)" : "var(--ele)";
+    const dx = from.x + from.w / 2 - (to.x + to.w / 2), dy = from.y + from.h / 2 - (to.y + to.h / 2);
+    fly.style.transform = `translate(${dx}px, ${dy}px) scale(1.25)`;
+    stage.appendChild(fly);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fly.style.transform = "none"; }));
+    setTimeout(() => {
+      fly.remove(); chip.classList.remove("ghost"); chip.classList.add("pop");
+      const f = $("fig-" + k); f.classList.remove("jump"); void f.offsetWidth; f.classList.add("jump");
+      $("n-" + k).textContent = +$("n-" + k).textContent + 1;
+    }, 780);
+  });
+  card.classList.add("leave");
+  showWhy(a);
+  Sound.reveal(a.a);
+  idx++;
+  renderDots();
+  setTimeout(() => {
+    showCard(true);
+    busy = false;
+    $("btn-reveal").disabled = false;
+    if (idx >= N) { Sound.win(); confetti(); }
+  }, 950);
+}
+function back() {
+  if (busy || idx === 0) return;
+  idx--;
+  $("why").className = "why";
+  renderLists(); renderDots(); showCard(true);
+}
+function restart() {
+  if (busy) return;
+  idx = 0;
+  $("why").className = "why";
+  renderLists(); renderDots(); showCard(false);
+  $("start").classList.remove("hide");
+}
+function toggleFull() {
+  try {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  } catch (e) {}
+}
+
+/* ---------- coriandoli ---------- */
+function confetti() {
+  const cv = $("confetti"), ctx = cv.getContext("2d");
+  const cols = ["#34d3ff", "#ffc629", "#c39bff", "#3ef08a", "#ffffff", "#ff6b4a"];
+  const P = Array.from({ length: 150 }, () => ({
+    x: Math.random() * 1600, y: -20 - Math.random() * 500, vx: (Math.random() - .5) * 3,
+    vy: 3 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+    w: 8 + Math.random() * 8, h: 5 + Math.random() * 5, c: cols[(Math.random() * cols.length) | 0]
+  }));
+  const t0 = performance.now();
+  (function frame(t) {
+    ctx.clearRect(0, 0, 1600, 900);
+    P.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    if (t - t0 < 4500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, 1600, 900);
+  })(t0);
+}
+
+/* ---------- avvio ---------- */
+$("fig-inf").innerHTML = FIG_INF; $("fig-ele").innerHTML = FIG_ELE;
+$("sfig-inf").innerHTML = FIG_INF; $("sfig-ele").innerHTML = FIG_ELE;
+$("tot").textContent = N;
+$("btn-start").addEventListener("click", () => { $("start").classList.add("hide"); Sound.card(); showCard(true); });
+$("btn-reveal").addEventListener("click", reveal);
+$("btn-back").addEventListener("click", back);
+$("btn-again").addEventListener("click", restart);
+$("btn-restart").addEventListener("click", restart);
+$("btn-full").addEventListener("click", toggleFull);
+$("btn-audio").addEventListener("click", () => { Sound.on = !Sound.on; $("btn-audio").textContent = Sound.on ? "🔊" : "🔇"; });
+document.addEventListener("keydown", e => {
+  if (e.key === "f" || e.key === "F") { toggleFull(); return; }
+  if (!$("start").classList.contains("hide")) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("btn-start").click(); }
+    return;
+  }
+  if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { e.preventDefault(); reveal(); }
+  if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); back(); }
+});
+window.addEventListener("resize", fit);
+fit(); renderLists(); renderDots(); showCard(false);
+</script>
+</body>
+</html>

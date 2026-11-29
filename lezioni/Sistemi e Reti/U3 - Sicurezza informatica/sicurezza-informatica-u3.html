@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="5A">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicurezza informatica, U3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: una slide alla volta a schermo intero, contenuto max 1120px, barra comandi in basso. */
+  --paper: #f2f4f6;
+  --panel: #ffffff;
+  --ink: #141d26;
+  --muted: #566573;
+  --line: #d5dce3;
+  --accent: #a3123a;
+  --ok: #1d7a43;
+  --ko: #b3261e;
+  --code-bg: #101820;
+  --code-ink: #e3eaf0;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+    --accent: #ff7a98; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+  --accent: #ff7a98; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45;
+  display: flex; flex-direction: column;
+}
+.progress { height: 4px; background: var(--line); flex: none; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+main { flex: 1; overflow: auto; position: relative; }
+.slide { display: none; min-height: 100%; padding: clamp(18px, 3.5vw, 48px) clamp(16px, 4vw, 56px) 32px; }
+.slide.active { display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-family: var(--font-mono); font-size: .72em; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.1; }
+h1 { font-size: clamp(2.1em, 5vw, 3.4em); font-weight: 800; }
+h2 { font-size: clamp(1.45em, 2.9vw, 2.1em); font-weight: 800; }
+h3 { margin: 0 0 6px; font-size: 1.02em; }
+p { margin: 0; max-width: 68ch; }
+.lead { font-size: 1.12em; color: var(--muted); }
+.small { font-size: .85em; color: var(--muted); }
+ul.tight, ol.tight { margin: 0; padding-left: 1.15em; display: grid; gap: 6px; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+.ok { color: var(--ok); font-weight: 700; }
+.ko { color: var(--ko); font-weight: 700; }
+.acc { color: var(--accent); font-weight: 700; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card.l-ok { border-left: 5px solid var(--ok); }
+.card.l-ko { border-left: 5px solid var(--ko); }
+.card.l-acc { border-left: 5px solid var(--accent); }
+.big { font-family: var(--font-display); font-size: 2.2em; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--font-mono); font-size: .7em; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+table.grid { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table.grid th, table.grid td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+table.grid td:first-child { font-weight: 700; }
+table.grid tr:last-child td { border-bottom: 0; }
+.timeline { display: grid; gap: 8px; }
+.tl-row { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.tl-row .min { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.flow .step { flex: 1 1 140px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+.flow .step .n { font-family: var(--font-mono); color: var(--accent); font-size: .72em; font-weight: 600; }
+.flow .step b { font-size: .98em; }
+.flow .step span.d { font-size: .85em; color: var(--muted); }
+.quiz { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.quiz button {
+  font: inherit; text-align: left; cursor: pointer; background: var(--panel); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 100px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.quiz button:hover { border-color: var(--accent); }
+.quiz .ans { font-family: var(--font-mono); font-size: .8em; color: var(--muted); }
+.quiz button.shown { border-color: var(--accent); }
+.quiz button.shown .ans { color: var(--accent); font-weight: 600; }
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+label { font-size: .85em; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type="text"] { width: 100%; font: inherit; font-family: var(--font-mono); padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.btn { font-family: var(--font-mono); font-size: .8em; cursor: pointer; border-radius: 6px; padding: 7px 11px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+nav.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px clamp(12px, 3vw, 28px); border-top: 1px solid var(--line); background: var(--panel); font-size: 15px; }
+nav.bar .group { display: flex; gap: 8px; align-items: center; }
+nav.bar button { font: inherit; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+nav.bar button:hover { border-color: var(--accent); color: var(--accent); }
+#counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; text-align: center; }
+#notes { display: none; flex: none; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-top: 1px solid var(--line); padding: 10px clamp(12px, 3vw, 28px); font-size: 15px; }
+body.show-notes #notes { display: block; }
+#notes b { color: var(--accent); }
+button:focus-visible, input:focus-visible, .clue:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) { .tl-row { grid-template-columns: 70px 1fr; } nav.bar .hide-sm { display: none; } }
+
+.mail { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mail-h { padding: 12px 16px; border-bottom: 1px solid var(--line); display: grid; gap: 4px; background: color-mix(in srgb, var(--line) 35%, var(--panel)); }
+.mail-b { padding: 14px 16px; display: grid; gap: 10px; }
+.clue { cursor: pointer; border-bottom: 2px dashed var(--muted); border-radius: 3px; padding: 0 2px; }
+.clue:hover { border-bottom-color: var(--accent); }
+.clue.found { background: color-mix(in srgb, var(--ko) 18%, transparent); border-bottom: 2px solid var(--ko); }
+
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="prog"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide" data-note="Apertura (1'). Dopo la verifica su U1 e U2 si apre il Tema 2. Oggi è una panoramica: i laboratori dell'unità (Nmap, YARA, SQL Injection) vanno in laboratorio con l'ITP.">
+  <div class="wrap" style="padding-top:6vh">
+    <div class="kicker">Sistemi e Reti · 5A · Tema 2 · lezione 1 di 2</div>
+    <h1>La sicurezza informatica</h1>
+    <p class="lead">Che cosa proteggiamo, da chi, come attaccano e come ci si difende.</p>
+    <div class="cols-3" style="margin-top:12px">
+      <div class="card l-acc"><h3>Durata</h3><p>40 minuti</p></div>
+      <div class="card l-acc"><h3>Sul libro</h3><p>Gateway vol. 3, Unità 3, pp. 113–158</p></div>
+      <div class="card l-acc"><h3>Prossima lezione</h3><p>Unità 4: crittografia e autenticazione</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-note="Scaletta da mostrare per pochi secondi. Se il tempo stringe, la slide sugli attacchi di rete (10) si può sintetizzare a voce.">
+  <div class="wrap">
+    <div class="kicker">Scaletta</div>
+    <h2>Come usiamo i 40 minuti</h2>
+    <div class="timeline">
+      <div class="tl-row"><span class="min">0–4'</span><span>Un lunedì mattina senza registro elettronico</span></div>
+      <div class="tl-row"><span class="min">4–12'</span><span>Che cosa proteggiamo: riservatezza, integrità, disponibilità (§ 2, p. 115)</span></div>
+      <div class="tl-row"><span class="min">12–20'</span><span>Il lato oscuro: vulnerabilità, exploit, malware (§ 3, p. 116)</span></div>
+      <div class="tl-row"><span class="min">20–30'</span><span>Come si svolge un attacco, phishing e attacchi di rete (§ 4, p. 126)</span></div>
+      <div class="tl-row"><span class="min">30–37'</span><span>La difesa: NIST, SOC, honeypot (§ 5, p. 130)</span></div>
+      <div class="tl-row"><span class="min">37–40'</span><span>Riepilogo e tre domande di uscita</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-note="0–4'. Racconta lo scenario e raccogli le risposte a voce senza correggere: servono per agganciare i concetti delle slide successive (disponibilità, backup, vettore d'attacco).">
+  <div class="wrap">
+    <div class="kicker">Aggancio</div>
+    <h2>Lunedì, ore 8:00</h2>
+    <div class="card l-ko">
+      <p>I PC della segreteria si accendono, ma al posto del desktop compare una schermata nera: <span class="mono">«I tuoi file sono stati cifrati. Paga entro 72 ore per riaverli.»</span> Il registro elettronico non si apre, i documenti degli studenti non sono più leggibili.</p>
+    </div>
+    <div class="cols-3">
+      <div class="card"><h3>1. Che cosa è stato colpito?</h3><p>I dati? Il servizio? Tutti e due?</p></div>
+      <div class="card"><h3>2. Da dove è entrato?</h3><p>Una mail, una chiavetta, un PC non aggiornato?</p></div>
+      <div class="card"><h3>3. Pagare o no?</h3><p>Che cosa avrebbe evitato il problema in partenza?</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-note="4–9'. La triade CID (in inglese CIA). Fai trovare a loro un esempio di scuola per ciascuna proprietà prima di mostrare i tre riquadri. Autenticità e non ripudio servono per la prossima lezione (firma digitale).">
+  <div class="wrap">
+    <div class="kicker">Che cosa proteggiamo</div>
+    <h2>Le tre proprietà della sicurezza</h2>
+    <p>Un sistema è sicuro quando garantisce tre proprietà dei dati, note come <b>triade CIA</b> (Confidentiality, Integrity, Availability).</p>
+    <div class="cols-3">
+      <div class="card l-acc"><div class="big">R</div><h3>Riservatezza</h3><p>Solo chi è autorizzato legge i dati. <span class="small">Le tue assenze le vedono i tuoi genitori, non tutta la scuola.</span></p></div>
+      <div class="card l-acc"><div class="big">I</div><h3>Integrità</h3><p>I dati non vengono modificati senza autorizzazione. <span class="small">Nessuno può trasformare un 4 in un 8.</span></p></div>
+      <div class="card l-acc"><div class="big">D</div><h3>Disponibilità</h3><p>I dati e i servizi ci sono quando servono. <span class="small">Il registro funziona alle 8:00 del lunedì.</span></p></div>
+    </div>
+    <p>A queste si aggiungono <b>autenticità</b> (so chi ha prodotto il dato) e <b>non ripudio</b> (chi l'ha prodotto non può negarlo).</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-note="9–12'. Leggi una carta, fai votare R, I, D o autenticità, poi cliccala. Il ransomware della slide 3 colpisce soprattutto la disponibilità (e spesso, se i dati vengono anche rubati, la riservatezza).">
+  <div class="wrap">
+    <div class="kicker">Prova veloce</div>
+    <h2>Quale proprietà è stata violata?</h2>
+    <p>Clicca su una carta per vedere la risposta.</p>
+    <div class="quiz">
+      <button type="button" data-a="DISPONIBILITÀ"><span>Un ransomware cifra i file della segreteria</span><span class="ans">?</span></button>
+      <button type="button" data-a="RISERVATEZZA"><span>Qualcuno legge le chat private del gruppo di classe</span><span class="ans">?</span></button>
+      <button type="button" data-a="INTEGRITÀ"><span>Un voto nel registro cambia da 4 a 8</span><span class="ans">?</span></button>
+      <button type="button" data-a="DISPONIBILITÀ"><span>Il sito delle iscrizioni è irraggiungibile per milioni di richieste finte</span><span class="ans">?</span></button>
+      <button type="button" data-a="AUTENTICITÀ"><span>Arriva una mail «dal Dirigente» scritta da un altro</span><span class="ans">?</span></button>
+      <button type="button" data-a="RISERVATEZZA"><span>Il database con le password dei clienti finisce online</span><span class="ans">?</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-note="12–15'. Analogia della casa: la finestra rotta è la vulnerabilità, il ladro è la minaccia, il modo in cui entra è l'exploit. Rischio = probabilità × impatto: un rischio non si azzera, si riduce.">
+  <div class="wrap">
+    <div class="kicker">Il lato oscuro · le parole</div>
+    <h2>Vulnerabilità, minaccia, exploit, rischio</h2>
+    <div class="flow">
+      <div class="step"><span class="n">VULNERABILITÀ</span><b>Il punto debole</b><span class="d">Un errore nel software, una password debole, una porta aperta. Casa: la finestra che non si chiude.</span></div>
+      <div class="step"><span class="n">MINACCIA</span><b>Chi o cosa può sfruttarla</b><span class="d">Un attaccante, un malware, anche un errore umano. Casa: il ladro.</span></div>
+      <div class="step"><span class="n">EXPLOIT</span><b>Il modo di sfruttarla</b><span class="d">Il codice o la tecnica che usa la vulnerabilità. Casa: come il ladro apre la finestra.</span></div>
+      <div class="step"><span class="n">RISCHIO</span><b>Probabilità × impatto</b><span class="d">Quanto è probabile l'attacco e quanto danno fa. Si riduce, non si azzera.</span></div>
+    </div>
+    <div class="cols">
+      <div class="card l-ko"><h3>Zero-day</h3><p>Vulnerabilità non ancora conosciuta dal produttore: non esiste ancora una correzione (patch).</p></div>
+      <div class="card l-acc"><h3>CVE</h3><p>Le vulnerabilità note ricevono un codice pubblico, per esempio <span class="mono">CVE-2017-0144</span>, che tutti usano per riconoscerle e correggerle.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-note="15–20'. Non serve imparare tutta la tabella: chiedi la differenza tra virus e worm (il worm non ha bisogno di un file ospite né di un'azione dell'utente). WannaCry (maggio 2017) è nel laboratorio del libro: worm + ransomware che sfruttava una vulnerabilità di Windows già corretta due mesi prima.">
+  <div class="wrap">
+    <div class="kicker">Il lato oscuro · il malware</div>
+    <h2>Lo zoo del malware</h2>
+    <div class="table-scroll">
+    <table class="grid">
+      <thead><tr><th>Tipo</th><th>Come si diffonde o agisce</th><th>Esempio concreto</th></tr></thead>
+      <tbody>
+        <tr><td>Virus</td><td>Si attacca a un file e parte quando l'utente lo apre</td><td>Un programma «craccato» scaricato da un sito qualunque</td></tr>
+        <tr><td>Worm</td><td>Si copia da solo da un computer all'altro attraverso la rete</td><td>WannaCry (2017) infetta da solo i PC Windows non aggiornati</td></tr>
+        <tr><td>Trojan</td><td>Si presenta come un programma utile e nasconde codice malevolo</td><td>Una «app per avere più follower» che ruba l'account</td></tr>
+        <tr><td>Ransomware</td><td>Cifra i dati e chiede un riscatto</td><td>Lo scenario del lunedì mattina</td></tr>
+        <tr><td>Spyware e keylogger</td><td>Osservano in silenzio e registrano quello che scrivi</td><td>Password copiate mentre le digiti</td></tr>
+        <tr><td>Botnet</td><td>Migliaia di dispositivi infetti comandati a distanza</td><td>Telecamere IP usate per un attacco DDoS</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-note="20–24'. Racconta lo scenario del lunedì passo per passo usando le 7 fasi. Messaggio: ogni fase è un punto in cui l'attacco si può fermare. Il libro descrive le strategie nel § 4: confronta con le fasi del testo.">
+  <div class="wrap">
+    <div class="kicker">Come si svolge un attacco</div>
+    <h2>Le fasi di un attacco: la Cyber Kill Chain</h2>
+    <p class="small">Modello in 7 fasi proposto da Lockheed Martin. Sotto ogni fase, che cosa succede nello scenario del lunedì.</p>
+    <div class="flow">
+      <div class="step"><span class="n">1</span><b>Ricognizione</b><span class="d">Cerca sul sito i nomi e le mail della segreteria</span></div>
+      <div class="step"><span class="n">2</span><b>Armamento</b><span class="d">Prepara un allegato con il malware</span></div>
+      <div class="step"><span class="n">3</span><b>Consegna</b><span class="d">Invia la mail di phishing</span></div>
+      <div class="step"><span class="n">4</span><b>Sfruttamento</b><span class="d">L'allegato aperto sfrutta una vulnerabilità</span></div>
+      <div class="step"><span class="n">5</span><b>Installazione</b><span class="d">Il malware resta sul PC anche dopo il riavvio</span></div>
+      <div class="step"><span class="n">6</span><b>Comando e controllo</b><span class="d">Il PC infetto riceve ordini da un server esterno</span></div>
+      <div class="step"><span class="n">7</span><b>Obiettivo</b><span class="d">Si diffonde in rete, cifra i file, chiede il riscatto</span></div>
+    </div>
+    <p>Ogni fase è un punto dove l'attacco si può <b>fermare</b>: chi difende cerca di interrompere la catena il prima possibile.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-note="24–28'. Ingegneria sociale: si attacca la persona, non il computer. Fai cercare gli indizi alla classe; clicca le parti sottolineate quando vengono trovate. Gli indizi sono 6. Mail inventata, a scopo didattico.">
+  <div class="wrap">
+    <div class="kicker">Ingegneria sociale</div>
+    <h2>Trova gli indizi di phishing</h2>
+    <p>Clicca sulle parti sospette. Indizi trovati: <b class="acc" id="clueCount">0 / 6</b></p>
+    <div class="mail" id="mail">
+      <div class="mail-h">
+        <div><span class="small">Da:</span> Segreteria Didattica <span class="clue" tabindex="0" data-why="Il dominio non è quello della scuola: chiunque può comprarne uno simile.">&lt;avvisi@registro-scuola-verifica.com&gt;</span></div>
+        <div><span class="small">Oggetto:</span> <span class="clue" tabindex="0" data-why="Urgenza e minaccia: servono a farti agire senza pensare.">URGENTE: il tuo account sarà sospeso entro 24 ore</span></div>
+      </div>
+      <div class="mail-b">
+        <p><span class="clue" tabindex="0" data-why="Saluto generico: chi ti conosce davvero usa il tuo nome.">Gentile utente,</span></p>
+        <p>abbiamo rilevato un accesso anomalo al tuo profilo. Per evitare la sospensione e la perdita di voti e assenze, <span class="clue" tabindex="0" data-why="Nessun servizio serio ti chiede la password via mail.">conferma subito nome utente e password</span> al seguente indirizzo:</p>
+        <p><span class="clue mono" tabindex="0" data-why="Il testo del link è diverso dall'indirizzo vero: http://registro-scuola.login-verifica.ru/x (passa il mouse sopra il link prima di cliccare).">https://registro.scuola.it/login</span></p>
+        <p>In allegato trovi il modulo da compilare: <span class="clue mono" tabindex="0" data-why="Doppia estensione: in realtà è un programma (.exe) che si finge un PDF.">Modulo_verifica.pdf.exe</span></p>
+        <p>Cordiali saluti,<br>La Segreteria</p>
+      </div>
+    </div>
+    <div class="card l-acc" id="why" aria-live="polite"><p class="small">Qui compare la spiegazione dell'indizio cliccato.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-note="28–30'. Panoramica veloce: questi attacchi tornano nelle Unità 4, 5 e 6 (crittografia, firewall, VPN). La SQL Injection si prova in laboratorio (p. 153).">
+  <div class="wrap">
+    <div class="kicker">Attacchi di rete</div>
+    <h2>Quattro attacchi da riconoscere</h2>
+    <div class="cols">
+      <div class="card l-ko"><h3>DoS e DDoS</h3><p>Il server viene sommerso di richieste finché non risponde più. Nel DDoS le richieste arrivano da una botnet. <span class="small">Colpisce la disponibilità.</span></p></div>
+      <div class="card l-ko"><h3>Man in the middle</h3><p>L'attaccante si mette tra te e il server e legge o modifica il traffico, per esempio su un Wi-Fi pubblico finto. <span class="small">Si contrasta con la crittografia (U4).</span></p></div>
+      <div class="card l-ko"><h3>Password: forza bruta e dizionario</h3><p>Il programma prova milioni di password, partendo da quelle più usate. <span class="small">Si contrasta con password lunghe e autenticazione a più fattori.</span></p></div>
+      <div class="card l-ko"><h3>SQL Injection</h3><p>Nel campo di login si scrive codice SQL invece del nome utente, per ingannare il database. <span class="small">Laboratorio a p. 153.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-note="30–34'. Collega ogni funzione allo scenario della scuola. La versione 2.0 del framework (2024) aggiunge Govern; il libro presenta il modello NIST nel § 5: verifica quale versione riporta.">
+  <div class="wrap">
+    <div class="kicker">La difesa</div>
+    <h2>Difendersi con un metodo: il framework NIST</h2>
+    <p>Il NIST (ente statunitense per gli standard) organizza la difesa in funzioni che si ripetono nel tempo.</p>
+    <div class="flow">
+      <div class="step"><span class="n">IDENTIFICA</span><b>Che cosa ho da proteggere</b><span class="d">Elenco di PC, server, dati, servizi</span></div>
+      <div class="step"><span class="n">PROTEGGI</span><b>Riduco il rischio</b><span class="d">Aggiornamenti, password, firewall, formazione</span></div>
+      <div class="step"><span class="n">RILEVA</span><b>Mi accorgo dell'attacco</b><span class="d">Antivirus, log, allarmi</span></div>
+      <div class="step"><span class="n">RISPONDI</span><b>Limito i danni</b><span class="d">Isolo il PC infetto, avviso chi deve sapere</span></div>
+      <div class="step"><span class="n">RIPRISTINA</span><b>Torno a funzionare</b><span class="d">Recupero i dati dal backup</span></div>
+    </div>
+    <p class="small">Nella versione 2.0 (2024) si aggiunge una sesta funzione, <b>Governa</b>: chi decide le regole di sicurezza e chi ne risponde.</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-note="34–37'. SOC e honeypot sono strumenti delle aziende; la slide finale con le buone pratiche riporta il discorso su di loro. Backup 3-2-1: risposta alla domanda «pagare o no?» della slide 3.">
+  <div class="wrap">
+    <div class="kicker">La difesa</div>
+    <h2>Chi difende e con che cosa</h2>
+    <div class="cols">
+      <div class="card l-acc"><h3>SOC (Security Operation Center)</h3><p>Una squadra che controlla la rete 24 ore su 24, legge allarmi e log e interviene quando qualcosa non va.</p></div>
+      <div class="card l-acc"><h3>Honeypot</h3><p>Un computer «esca», volutamente vulnerabile e senza dati veri. Attira l'attaccante, lo fa perdere tempo e mostra le sue tecniche.</p></div>
+    </div>
+    <div class="card l-ok">
+      <h3>Che cosa puoi fare tu, già da oggi</h3>
+      <ul class="tight">
+        <li><b>Aggiornamenti</b> installati subito: WannaCry colpiva solo chi non aveva installato la patch.</li>
+        <li><b>Password diverse</b> per ogni servizio, con un password manager, e <b>autenticazione a due fattori</b>.</li>
+        <li><b>Backup 3-2-1</b>: 3 copie dei dati, su 2 supporti diversi, 1 fuori sede. Con il backup non devi pagare il riscatto.</li>
+        <li>Prima di cliccare un link, <b>controlla l'indirizzo vero</b>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-note="37–40'. Domande di uscita: risposta su un foglietto o a voce, 1 minuto ciascuna. Risposte: 1) disponibilità (e riservatezza se i dati sono anche rubati); 2) il worm si diffonde da solo in rete, il virus ha bisogno di un file e di un'azione dell'utente; 3) qualsiasi tra mittente, urgenza, saluto, richiesta di password, link, allegato.">
+  <div class="wrap">
+    <div class="kicker">Riepilogo</div>
+    <h2>Tre domande prima di uscire</h2>
+    <div class="cols-3">
+      <div class="card l-acc"><div class="big">1</div><p>Quale proprietà della triade viola un ransomware? Perché?</p></div>
+      <div class="card l-acc"><div class="big">2</div><p>Che differenza c'è tra un virus e un worm?</p></div>
+      <div class="card l-acc"><div class="big">3</div><p>Scrivi due indizi che ti fanno riconoscere una mail di phishing.</p></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>Per casa</h3><p>Leggere la Sintesi a p. 154 e svolgere la Verifica delle conoscenze a p. 156.</p></div>
+      <div class="card"><h3>Prossima lezione</h3><p>Unità 4: come la crittografia protegge riservatezza, integrità e autenticità.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="notes" aria-live="polite"></div>
+<nav class="bar" aria-label="Navigazione slide">
+  <div class="group">
+    <button type="button" id="prev" aria-label="Slide precedente">◀ Indietro</button>
+    <span id="counter"></span>
+    <button type="button" id="next" aria-label="Slide successiva">Avanti ▶</button>
+  </div>
+  <div class="group">
+    <button type="button" id="toggleNotes">Note docente (N)</button>
+    <button type="button" id="fs" class="hide-sm">Schermo intero (F)</button>
+  </div>
+</nav>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0, deck = document.getElementById("deck"), notes = document.getElementById("notes");
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === cur); });
+    document.getElementById("counter").textContent = (cur + 1) + " / " + slides.length;
+    document.getElementById("prog").style.width = ((cur + 1) / slides.length * 100) + "%";
+    notes.innerHTML = "<b>Nota (slide " + (cur + 1) + "):</b> " + (slides[cur].dataset.note || "");
+    deck.scrollTop = 0;
+    var h = "#s" + (cur + 1);
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) {} }
+  }
+  function fromHash() { var m = /^#s(\d+)$/.exec(location.hash); show(m ? parseInt(m[1], 10) - 1 : 0); }
+  function fullscreen() {
+    try {
+      if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else { document.exitFullscreen(); }
+    } catch (e) {}
+  }
+  document.getElementById("prev").addEventListener("click", function () { show(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(cur + 1); });
+  document.getElementById("toggleNotes").addEventListener("click", function () { document.body.classList.toggle("show-notes"); });
+  document.getElementById("fs").addEventListener("click", fullscreen);
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && t !== "BUTTON")) { e.preventDefault(); show(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") document.body.classList.toggle("show-notes");
+    else if (e.key === "f" || e.key === "F") fullscreen();
+  });
+  window.addEventListener("hashchange", fromHash);
+  document.querySelectorAll(".quiz button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.classList.toggle("shown");
+      b.querySelector(".ans").textContent = b.classList.contains("shown") ? b.dataset.a : "?";
+    });
+  });
+  fromHash();
+})();
+</script>
+
+<script>
+(function () {
+  var clues = document.querySelectorAll("#mail .clue"), why = document.getElementById("why"), cnt = document.getElementById("clueCount");
+  function pick(c) {
+    c.classList.add("found");
+    why.innerHTML = "<p>" + c.dataset.why + "</p>";
+    cnt.textContent = document.querySelectorAll("#mail .clue.found").length + " / " + clues.length;
+  }
+  clues.forEach(function (c) {
+    c.addEventListener("click", function () { pick(c); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); pick(c); } });
+  });
+})();
+</script>
+
+</body>
+</html>

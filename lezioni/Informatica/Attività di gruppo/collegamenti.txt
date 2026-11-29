@@ -1,4 +1,4 @@
-# Titolo | indirizzo | tipo | classe
-Operazione Segnale Perduto – attività in C++ | https://claude.ai/artifact/51idLW5nHtPfhB9RyViFsF | attività | 
-Prova orale – Operazione Segnale Perduto | https://claude.ai/artifact/FvMWsNMcMJoPmzqsjcJgw9 | verifica | 
-Ripasso Segnale Perduto – 60 flashcard | https://claude.ai/artifact/CTSHTR9srvV1q1Fxi1NiAX | esercizio | 
+# Titolo | indirizzo (link o nome file) | tipo | classe
+Operazione Segnale Perduto – guida al docente | segnale-perduto-guida-docente.pdf | docente | 
+Operazione Segnale Perduto – schede studenti | segnale-perduto-schede-studenti.pdf | attività | 
+Prova orale – Operazione Segnale Perduto | segnale-perduto-prova-orale.pdf | verifica | 

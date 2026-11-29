@@ -70,7 +70,7 @@ function card(v){
     <div class="tags"><span class="tag tipo ${esc(v.tipo)}">${esc(v.tipo)}</span>
     ${v.classe?`<span class="tag">${esc(v.classe)}</span>`:""}
     ${materia?"":`<span class="tag">${esc(v.materia)}</span>`}
-    ${v.esterno?`<span class="ext">↗ link esterno</span>`:""}</div></a>`;
+    ${v.esterno?`<span class="ext">↗ link esterno</span>`:/\.pdf$/i.test(v.url)?`<span class="ext">PDF</span>`:""}</div></a>`;
 }
 function filtra(){
   const q=$("q").value.trim().toLowerCase(), c=$("fclasse").value, t=$("ftipo").value;

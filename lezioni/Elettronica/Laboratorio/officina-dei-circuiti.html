@@ -1,0 +1,657 @@
+<!doctype html><html><head>
+<meta name="portale-tipo" content="attività"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Officina dei Circuiti</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: tabellone a carte (schemi d'officina) → scheda situazione a due colonne: tavola elettrica a sinistra, domanda e risposte a destra. Pensato per LIM 16:9. */
+:root{
+  --bg:#E8ECEE; --sheet:#FBFCFC; --ink:#14212B; --muted:#56636E; --line:#C7D0D6; --grid:#E2E8EB;
+  --accent:#E39B0B; --accent-ink:#8C5400; --accent-bg:#FCEFD2; --glow:#FFC23D; --lamp-on:#FFEBB0; --lamp-dim:#F6E7C2;
+  --ok:#1E8449; --ok-bg:#DCF1E4; --bad:#C2352B; --bad-bg:#F8DFDB;
+  --t1:#D2462F; --t2:#2B6CC4; --t3:#2F8F4E; --t4:#8A4FC0;
+  --f-disp:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E151B; --sheet:#141E26; --ink:#E6ECF0; --muted:#97A5B0; --line:#2B3944; --grid:#1B2730;
+  --accent:#F0AE2E; --accent-ink:#F6C25C; --accent-bg:#3A2C10; --glow:#FFC23D; --lamp-on:#6A5214; --lamp-dim:#3B3218;
+  --ok:#45C47F; --ok-bg:#12321F; --bad:#F06A5E; --bad-bg:#3A1714;
+  --t1:#F06A50; --t2:#5B97EC; --t3:#4FBF74; --t4:#B184E6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --sheet:#141E26; --ink:#E6ECF0; --muted:#97A5B0; --line:#2B3944; --grid:#1B2730;
+  --accent:#F0AE2E; --accent-ink:#F6C25C; --accent-bg:#3A2C10; --glow:#FFC23D; --lamp-on:#6A5214; --lamp-dim:#3B3218;
+  --ok:#45C47F; --ok-bg:#12321F; --bad:#F06A5E; --bad-bg:#3A1714;
+  --t1:#F06A50; --t2:#5B97EC; --t3:#4FBF74; --t4:#B184E6; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(16px,0.85vw + 6px,21px);line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--sheet);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font-family:var(--f-disp);font-weight:800;font-size:1.55em;letter-spacing:.01em;text-transform:uppercase;line-height:1}
+.brand b i{font-style:normal;color:var(--accent)}
+.brand small{font-family:var(--f-mono);font-size:.68em;opacity:.75;letter-spacing:.04em}
+.scores{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.team{display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--sheet) 10%,transparent);border:1px solid color-mix(in srgb,var(--sheet) 22%,transparent);border-radius:999px;padding:4px 6px 4px 12px}
+.tdot{width:12px;height:12px;border-radius:50%;background:var(--tc);flex:none}
+.tname{font-weight:700;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tscore{font-family:var(--f-mono);font-weight:600;font-size:1.15em;min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.tbtn{width:30px;height:30px;border-radius:50%;border:0;background:color-mix(in srgb,var(--sheet) 16%,transparent);color:var(--sheet);font-weight:700;line-height:1}
+.tbtn:hover{background:color-mix(in srgb,var(--sheet) 28%,transparent)}
+.iconbtn{border:1px solid color-mix(in srgb,var(--sheet) 30%,transparent);background:transparent;color:var(--sheet);border-radius:8px;padding:6px 12px;font-size:.85em}
+
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 28px;max-width:1800px;margin:0 auto}
+
+/* Board */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;margin-bottom:20px}
+.eyebrow{font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 4px}
+h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(2em,3.4vw,3.2em);line-height:1;margin:0 0 6px;text-wrap:balance;text-transform:uppercase}
+.lead{margin:0;color:var(--muted);max-width:62ch}
+.teams-edit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.te-row{display:flex;align-items:center;gap:6px;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
+.te-in{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;width:9.5em;padding:4px 2px}
+.ghost{border:1px solid var(--line);background:var(--sheet);border-radius:10px;padding:8px 14px;font-weight:700}
+.ghost:hover{border-color:var(--ink)}
+.sm{font-size:.82em;padding:6px 10px}
+.danger{color:var(--bad)}
+.x{border:0;background:transparent;color:var(--muted);font-size:1.2em;padding:0 6px}
+
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;text-align:left;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;position:relative;transition:transform .15s ease,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--ink)}
+.c-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.c-n{font-family:var(--f-mono);font-size:.78em;color:var(--muted)}
+.c-cat{font-family:var(--f-mono);font-size:.68em;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--muted)}
+.c-title{font-family:var(--f-disp);font-weight:700;font-size:1.3em;line-height:1.05;text-transform:uppercase}
+.c-thumb{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding-block:4px;opacity:.85}
+.c-thumb svg{display:block;width:100%;height:auto}
+.c-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.c-pts{font-family:var(--f-disp);font-weight:800;font-size:1.7em;line-height:1;color:var(--accent-ink)}
+.c-pts small{font-size:.5em;font-weight:600;color:var(--muted);margin-left:2px}
+.c-done{font-size:.78em;font-weight:700;display:flex;gap:6px;align-items:center}
+.card.done{background:color-mix(in srgb,var(--sheet) 55%,var(--bg))}
+.card.done .c-thumb,.card.done .c-title{opacity:.5}
+.card.done::after{content:"";position:absolute;inset:0 auto 0 0;width:5px;border-radius:6px 0 0 6px;background:var(--tc,var(--muted))}
+.foot{color:var(--muted);font-size:.8em;margin-top:18px}
+kbd{font-family:var(--f-mono);font-size:.9em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--sheet)}
+
+/* Question */
+.qtop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.qmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--f-mono);font-size:.8em;color:var(--muted)}
+.qmeta .pts{font-family:var(--f-disp);font-size:1.6em;font-weight:800;color:var(--accent-ink)}
+.tools{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tmr{font-family:var(--f-mono);font-weight:600;min-width:8.5ch;font-variant-numeric:tabular-nums;position:relative;overflow:hidden}
+.tmr .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);width:var(--p,100%);transition:width 1s linear}
+.tmr.low{color:var(--bad);border-color:var(--bad)}
+.tmr.end{background:var(--bad);color:var(--sheet);border-color:var(--bad);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+.ghost.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink)}
+
+.qgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.sheet{margin:0;background-color:var(--sheet);border:1.5px solid var(--ink);border-radius:2px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+.sheet svg{display:block;width:100%;height:auto}
+.cartiglio{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;border-top:1.5px solid var(--ink);font-family:var(--f-mono);font-size:.72em;background:var(--sheet)}
+.cartiglio span{padding:6px 10px;min-width:0}
+.cartiglio span+span{border-left:1px solid var(--ink)}
+.cartiglio b{font-weight:600}
+.hyp{font-size:.78em;color:var(--muted);margin:8px 2px 0}
+
+.qside{display:flex;flex-direction:column;gap:14px;min-width:0}
+.qside h2{font-family:var(--f-disp);font-weight:800;font-size:clamp(1.7em,2.6vw,2.4em);line-height:1;margin:0;text-transform:uppercase;text-wrap:balance}
+.ctx{margin:0}
+.ask{margin:0;font-weight:700;font-size:1.28em;line-height:1.25;border-left:5px solid var(--accent);padding-left:12px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;background:var(--sheet);border:2px solid var(--line);border-radius:10px;padding:10px 14px;font-size:1.05em;line-height:1.25}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .k{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:6px;background:var(--bg);font-family:var(--f-mono);font-weight:600}
+.opt.sel{border-color:var(--accent);background:var(--accent-bg)}
+.opt.sel .k{background:var(--accent);color:var(--sheet)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .k{background:var(--ok);color:var(--sheet)}
+.opt.ko{border-color:var(--bad);background:var(--bad-bg)}
+.opt.ko .k{background:var(--bad);color:var(--sheet)}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.55}
+.chip{display:inline-block;width:20px;height:26px;border-radius:4px 4px 2px 2px;border:1.5px solid var(--ink);vertical-align:middle;margin-right:4px;position:relative}
+.chip::after{content:"";position:absolute;left:4px;right:4px;bottom:-1px;height:7px;border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+.hidden-opts{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--muted)}
+.hidden-opts button{margin-top:8px}
+.hint{background:var(--accent-bg);border-radius:10px;padding:12px 14px;margin:0}
+.hint b{color:var(--accent-ink)}
+.sol{background:var(--sheet);border:2px solid var(--ink);border-radius:10px;padding:14px 16px}
+.sol h3{margin:0 0 8px;font-family:var(--f-disp);text-transform:uppercase;font-size:1.3em;line-height:1}
+.verdict{font-weight:700;margin:0 0 8px}
+.verdict.good{color:var(--ok)} .verdict.badv{color:var(--bad)}
+.sol ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.sol li.f{font-family:var(--f-mono);font-size:.92em;background:var(--bg);border-radius:6px;padding:4px 8px;list-style-position:inside;margin-left:-1.3em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.primary{border:0;background:var(--ink);color:var(--sheet);border-radius:10px;padding:12px 20px;font-weight:700;font-size:1.05em}
+.primary:hover{background:color-mix(in srgb,var(--ink) 85%,var(--accent))}
+.award{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
+.award .lbl{font-weight:700;margin-right:4px}
+.tb{display:flex;align-items:center;gap:8px;border:2px solid var(--tc);background:var(--sheet);border-radius:999px;padding:8px 14px;font-weight:700}
+.tb.won{background:var(--tc);color:var(--sheet)}
+.tb .tdot{background:var(--tc)}
+.tb.won .tdot{background:var(--sheet)}
+
+/* SVG schematic */
+.w{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.thin{stroke-width:1.4}
+.flow{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:3 15;opacity:0;animation:flow .8s linear infinite}
+.show-flow .flow{opacity:1}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.er{fill:var(--sheet)}
+.plate{stroke:var(--ink);stroke-width:3}
+.plate.s{stroke-width:7}
+.pm{font:700 18px var(--f-mono);fill:var(--ink)}
+.lampb{fill:var(--sheet);stroke:var(--ink);stroke-width:2.4}
+.lampb.on{fill:var(--lamp-on)} .lampb.dim{fill:var(--lamp-dim)}
+.cross{fill:none;stroke:var(--ink);stroke-width:2}
+.brk{fill:none;stroke:var(--bad);stroke-width:2.6;stroke-linecap:round}
+.glow{fill:url(#glw);opacity:0}
+.glow.on{opacity:1} .glow.dim{opacity:.32}
+.fuse{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.fuse.q{stroke:var(--accent);stroke-width:3.5;fill:var(--accent-bg)}
+.term{fill:var(--sheet);stroke:var(--ink);stroke-width:2}
+.dot{fill:var(--ink)}
+.meter{fill:var(--sheet);stroke:var(--ink);stroke-width:2.4}
+.ml{font:700 18px var(--f-mono);fill:var(--ink)}
+.mval{font:600 16px var(--f-mono);fill:var(--ink)}
+.mval.q,.lb.q{fill:var(--accent-ink);font-weight:700}
+.res{fill:var(--sheet);stroke:var(--ink);stroke-width:2.2}
+.lb{font:600 16px var(--f-disp);fill:var(--ink);letter-spacing:.02em}
+.sub{font:400 13.5px var(--f-mono);fill:var(--muted)}
+.sub.bad{fill:var(--bad);font-weight:600}
+.box{fill:none;stroke:var(--muted);stroke-width:1.6;stroke-dasharray:7 5}
+.tag rect{fill:var(--sheet);stroke:var(--muted);stroke-width:1.4}
+.tag text{font:600 13px var(--f-mono);fill:var(--ink)}
+.tag.q rect{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.4}
+.tag.q text{fill:var(--accent-ink);font-weight:700}
+.q-pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+@media (max-width:1100px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.qgrid{grid-template-columns:1fr}.intro{grid-template-columns:1fr}.teams-edit{justify-content:flex-start}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.cartiglio{grid-template-columns:auto minmax(0,1fr)}.cartiglio span:nth-child(3){border-left:0}.cartiglio span:nth-child(n+3){border-top:1px solid var(--ink)}}
+@media (max-width:520px){.board{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.scores{margin-left:0}.tools{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.flow,.q-pulse,.tmr.end{animation:none}.card{transition:none}}
+</style>
+
+<header class="top">
+  <div class="brand"><b>Officina <i>dei</i> Circuiti</b><small>MECCATRONICA · 4ª · IMPIANTO ELETTRICO AUTO · PROF. MESSINA ALESSANDRO</small></div>
+  <div class="scores" id="scores" aria-label="Punteggi"></div>
+  <button class="iconbtn" data-act="fs" id="fsbtn">Schermo intero</button>
+</header>
+<main id="app"></main>
+
+<script>
+/* ---------- Simboli per gli schemi ---------- */
+const pts = p => p.map(a => a.join(",")).join(" ");
+const C = {
+  w: p => `<polyline class="w" points="${pts(p)}"/>`,
+  f: p => `<polyline class="flow" points="${pts(p)}"/>`,
+  dot: (x, y) => `<circle class="dot" cx="${x}" cy="${y}" r="4.5"/>`,
+  t: (s, x, y, a = "start", c = "lb") => `<text class="${c}" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`,
+  gnd: (x, y) => `<path class="w" d="M${x-15} ${y}h30M${x-9} ${y+6}h18M${x-4} ${y+12}h8"/>`,
+  bat: (x, y, l1, l2) => `<rect class="er" x="${x-30}" y="${y-12}" width="60" height="24"/>
+    <line class="plate" x1="${x-26}" y1="${y-7}" x2="${x+26}" y2="${y-7}"/>
+    <line class="plate s" x1="${x-13}" y1="${y+7}" x2="${x+13}" y2="${y+7}"/>
+    <text class="pm" x="${x-44}" y="${y-4}">+</text>
+    ${l1 ? `<text class="lb" x="${x+38}" y="${y-2}">${l1}</text>` : ""}
+    ${l2 ? `<text class="sub" x="${x+38}" y="${y+17}">${l2}</text>` : ""}`,
+  lamp: (x, y, o = {}) => {
+    const r = o.r || 19, st = o.st || "off", k = r * 0.68;
+    let s = `<circle class="glow ${st}" cx="${x}" cy="${y}" r="${r*2.3}"/><circle class="lampb ${st}" cx="${x}" cy="${y}" r="${r}"/>`;
+    if (st === "broken") s += `<path class="brk" d="M${x-k} ${y-k}L${x-k*0.2} ${y-k*0.2}M${x+k*0.25} ${y+k*0.25}L${x+k} ${y+k}M${x+k} ${y-k}L${x+k*0.2} ${y-k*0.2}M${x-k*0.25} ${y+k*0.25}L${x-k} ${y+k}"/>`;
+    else s += `<path class="cross" d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}"/>`;
+    const side = o.side || "r";
+    let lx, ly, a;
+    if (side === "r") { lx = x + r + 10; ly = y - 2; a = "start"; }
+    else if (side === "l") { lx = x - r - 10; ly = y - 2; a = "end"; }
+    else { lx = x; ly = y + r + 22; a = "middle"; }
+    if (o.label) s += C.t(o.label, lx, ly, a, "lb");
+    if (o.sub) s += C.t(o.sub, lx, ly + 18, a, "sub" + (o.subc ? " " + o.subc : ""));
+    return s;
+  },
+  fuse: (x, y, o = {}) => `<rect class="fuse ${o.q ? "q q-pulse" : ""}" x="${x-22}" y="${y-9}" width="44" height="18" rx="3" ${o.color ? `style="fill:${o.color}"` : ""}/>
+    <line class="w thin" x1="${x-22}" y1="${y}" x2="${x+22}" y2="${y}"/>
+    ${o.label !== "" ? C.t(o.label || "F", x, o.below ? y + 31 : y - 17, "middle", "lb" + (o.q ? " q" : "")) : ""}`,
+  sw: (x, y, o = {}) => `<rect class="er" x="${x-24}" y="${y-5}" width="48" height="10"/>
+    <line class="w" x1="${x-20}" y1="${y}" x2="${o.closed ? x+20 : x+14}" y2="${o.closed ? y-4 : y-20}"/>
+    <circle class="term" cx="${x-20}" cy="${y}" r="3.6"/><circle class="term" cx="${x+20}" cy="${y}" r="3.6"/>
+    ${o.lbl ? C.t(o.lbl, x, y + 27, "middle", "sub") : ""}`,
+  meter: (x, y, o = {}) => {
+    let s = `<circle class="meter" cx="${x}" cy="${y}" r="17"/><text class="ml" x="${x}" y="${y+6}" text-anchor="middle">${o.t}</text>`;
+    if (o.val) {
+      const vp = o.vp || "t", q = o.val.includes("?") ? " q" : "";
+      const P = { t: [x, y - 26, "middle"], l: [x - 26, y + 6, "end"], r: [x + 26, y + 6, "start"] }[vp];
+      s += C.t(o.val, P[0], P[1], P[2], "mval" + q);
+    }
+    return s;
+  },
+  res: (x, y, o = {}) => o.v
+    ? `<rect class="res" x="${x-8}" y="${y-22}" width="16" height="44"/>`
+    : `<rect class="res" x="${x-22}" y="${y-8}" width="44" height="16"/>`,
+  motor: (x, y) => `<circle class="lampb" cx="${x}" cy="${y}" r="24"/><text class="ml" x="${x}" y="${y+7}" text-anchor="middle" style="font-size:22px">M</text>`,
+  tag: (x, y, t, q) => { const w = t.length * 9 + 14; return `<g class="tag ${q ? "q" : ""}"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="4"/><text x="${x}" y="${y+5}" text-anchor="middle">${t}</text></g>`; },
+  box: (x, y, w, h) => `<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`
+};
+const svgWrap = (inner, label) => `<svg viewBox="0 0 680 320" role="img" aria-label="${label}"><defs><radialGradient id="glw"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient></defs>${inner}</svg>`;
+
+/* Circuito base: due lampade in parallelo */
+function L1(o = {}) {
+  const L = o.L || "on", R = o.R || "on";
+  let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[520,70],[520,250]]) + C.w([[410,70],[410,250]]);
+  if (o.extraWires) s += o.extraWires;
+  const live = x => x === "on" || x === "dim";
+  if (live(L) || live(R)) s += C.f([[70,160],[70,70],[410,70]]);
+  if (live(L)) s += C.f([[410,70],[410,250]]);
+  if (live(R)) s += C.f([[410,70],[520,70],[520,250]]);
+  s += C.gnd(70,250) + C.gnd(410,250) + C.gnd(520,250);
+  s += C.bat(70,160,"Batteria","12 V");
+  s += C.fuse(150,70,{label:o.fuseLabel, q:o.fuseQ, below:o.fuseBelow});
+  s += C.sw(235,70,{closed:true, lbl:"comando luci"});
+  if (o.meterVal) s += C.meter(320,70,{t:"A", val:o.meterVal});
+  s += C.dot(410,70);
+  s += C.lamp(410,160,{st:L, label:"SX", sub:R==="broken"||L==="broken" ? (L==="broken"?"interrotta":"55 W") : "55 W", subc:L==="broken"?"bad":""});
+  s += C.lamp(520,160,{st:R, label:"DX", sub:R==="broken" ? "interrotta" : "55 W", subc:R==="broken"?"bad":""});
+  return s + (o.extra || "");
+}
+
+/* ---------- Le situazioni ---------- */
+const F = s => ({f:s}), T = s => ({t:s});
+const SC = [
+ { id:"anab", cat:"Calcolo", pts:100, title:"Gli anabbaglianti", tav:"Circuito anabbaglianti · 56b",
+   ctx:"Schema semplificato degli anabbaglianti: batteria da 12 V, fusibile F, comando luci chiuso e due lampade H4 da 55 W collegate in parallelo.",
+   q:"Quanta corrente misura l'amperometro A?",
+   opts:["4,58 A","9,17 A","110 A","0,22 A"], ok:1,
+   hint:"Le lampade sono in parallelo: le potenze si sommano. Poi usa P = V · I.",
+   sol:[F("P totale = 55 W + 55 W = 110 W"), F("I = P / V = 110 W / 12 V ≈ 9,17 A"), T("Ogni lampada assorbe circa 4,58 A. L'amperometro è sul tratto comune, quindi misura la somma delle due correnti (1° principio di Kirchhoff).")],
+   svg:() => L1({meterVal:"? A"}) },
+
+ { id:"filamento", cat:"Calcolo", pts:200, title:"Dentro il filamento", tav:"Lampada singola · misura",
+   ctx:"Una sola lampada anabbagliante da 55 W alimentata a 12 V, a regime (filamento caldo). Il voltmetro ai suoi capi segna 12 V.",
+   q:"Qual è la resistenza del filamento?",
+   opts:["0,22 Ω","2,62 Ω","4,58 Ω","660 Ω"], ok:1,
+   hint:"Combina P = V · I con la legge di Ohm V = R · I. Ottieni una formula con V e P soltanto.",
+   sol:[F("P = V² / R   →   R = V² / P"), F("R = 12² / 55 = 144 / 55 ≈ 2,62 Ω"), T("Verifica: I = V / R = 12 / 2,62 ≈ 4,58 A, la stessa corrente di una lampada nella situazione 1."), T("A freddo il filamento di tungsteno ha una resistenza oltre 10 volte più bassa: per questo le lampade si bruciano quasi sempre nell'istante in cui si accendono.")],
+   svg:() => {
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[480,70],[480,250]]);
+     s += C.w([[480,110],[580,110],[580,143]]) + C.w([[580,177],[580,210],[480,210]]);
+     s += C.f([[70,160],[70,70],[480,70],[480,250]]);
+     s += C.gnd(70,250) + C.gnd(480,250) + C.bat(70,160,"Batteria","12 V");
+     s += C.fuse(150,70) + C.sw(235,70,{closed:true,lbl:"comando luci"});
+     s += C.dot(480,110) + C.dot(480,210);
+     s += C.lamp(480,160,{st:"on",label:"55 W",sub:"R = ?",side:"l"});
+     s += C.meter(580,160,{t:"V",val:"12 V",vp:"r"});
+     return s;
+   } },
+
+ { id:"fusibile", cat:"Componenti", pts:200, title:"Il fusibile giusto", tav:"Circuito anabbaglianti · protezione",
+   ctx:"Nel circuito degli anabbaglianti scorrono circa 9,2 A. Nel portafusibili F devi montare un fusibile a lama (mini).",
+   q:"Quale fusibile scegli?",
+   opts:[{t:"5 A",chip:"#C9A46A"},{t:"10 A",chip:"#D23B30"},{t:"15 A",chip:"#2F6FD0"},{t:"30 A",chip:"#3A9A4B"}], ok:2,
+   hint:"Il fusibile deve reggere la corrente normale con un po' di margine, ma deve anche proteggere il cavo.",
+   sol:[T("5 A e 10 A sono sotto o troppo vicini a 9,2 A: si brucerebbero, anche per la corrente di spunto all'accensione (filamento freddo = resistenza bassa = corrente alta)."), T("30 A non protegge: in caso di corto il cavo degli anabbaglianti si scalderebbe prima che il fusibile intervenga."), F("Regola pratica: I fusibile ≈ 1,25 ÷ 1,5 × I normale → 9,2 × 1,5 ≈ 14 A → 15 A"), T("Colori standard dei fusibili a lama: 5 A beige, 10 A rosso, 15 A blu, 20 A giallo, 30 A verde.")],
+   svg:() => L1({meterVal:"9,2 A", fuseLabel:"F = ?", fuseQ:true}) },
+
+ { id:"bruciata", cat:"Diagnosi", pts:100, title:"Una lampada bruciata", tav:"Circuito anabbaglianti · guasto",
+   ctx:"Il filamento della lampada destra si è interrotto. Il resto del circuito è integro e il comando luci è chiuso.",
+   q:"Cosa succede alla lampada sinistra e alla corrente misurata da A?",
+   opts:["Si spegne anche la sinistra: la corrente va a 0 A","La sinistra resta accesa uguale: la corrente scende a circa 4,6 A","La sinistra diventa più luminosa: la corrente resta 9,2 A","La sinistra si accende più debole: la corrente scende a 2,3 A"], ok:1,
+   hint:"In un collegamento in parallelo, che tensione riceve ogni ramo?",
+   sol:[T("In parallelo ogni lampada è collegata direttamente ai 12 V: se un ramo si apre, l'altro continua a funzionare come prima."), F("I = 55 W / 12 V ≈ 4,58 A (solo il ramo sinistro)"), T("Per questo i fari, e quasi tutte le utenze dell'auto, sono in parallelo. Molte centraline riconoscono proprio questo calo di corrente e accendono la spia «lampada guasta».")],
+   svg:() => L1({R:"broken", meterVal:"? A"}) },
+
+ { id:"morsetti", cat:"Norme", pts:100, title:"Il numero misterioso", tav:"Morsetti DIN 72552",
+   ctx:"Negli schemi elettrici auto i collegamenti sono identificati dai numeri dei morsetti (norma DIN 72552). Nello schema compaiono 30, 15 e 56b. Due punti sono segnati con «?».",
+   q:"Quale numero va al posto di «?» e cosa indica?",
+   opts:["30: positivo diretto della batteria","15: positivo sotto chiave","31: massa (negativo, carrozzeria)","56a: abbaglianti"], ok:2,
+   hint:"È il collegamento comune a tutte le utenze, verso la carrozzeria.",
+   sol:[T("31 = massa: il ritorno al negativo della batteria, attraverso la carrozzeria."), T("30 = positivo diretto della batteria, sempre presente. 15 = positivo sotto chiave, presente solo a quadro acceso."), T("56 = luci: 56a abbaglianti, 56b anabbaglianti. 58 = luci di posizione. Sul relè: 85-86 bobina, 30-87 contatto.")],
+   svg:() => {
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[540,70],[540,250]]);
+     s += C.f([[70,160],[70,70],[540,70],[540,250]]);
+     s += C.gnd(70,250) + C.gnd(540,250) + C.bat(70,160,"Batteria","12 V");
+     s += C.sw(200,70,{closed:true,lbl:"chiave (quadro)"}) + C.sw(370,70,{closed:true,lbl:"comando luci"});
+     s += C.lamp(540,160,{st:"on",label:"anabbagliante",sub:"55 W",side:"l"});
+     s += C.tag(125,46,"30") + C.tag(285,46,"15") + C.tag(455,46,"56b");
+     s += C.tag(112,256,"?",true) + C.tag(582,256,"?",true);
+     return s;
+   } },
+
+ { id:"rele", cat:"Componenti", pts:200, title:"Il relè dei fari", tav:"Comando fari con relè",
+   ctx:"Il comando luci sul cruscotto non alimenta direttamente i fari: eccita la bobina di un relè (morsetti 85-86, resistenza 80 Ω). Il contatto del relè (30-87) porta la corrente forte alle lampade.",
+   q:"Quanta corrente passa nell'interruttore del cruscotto?",
+   opts:["0,15 A","6,67 A","9,17 A","960 A"], ok:0,
+   hint:"L'interruttore alimenta solo la bobina, che è collegata tra 12 V e massa.",
+   sol:[F("I = V / R = 12 V / 80 Ω = 0,15 A"), T("L'interruttore gestisce 0,15 A, il contatto del relè ne commuta circa 9,2: più di 60 volte tanto."), T("Vantaggi: verso il cruscotto bastano cavi sottili, l'interruttore è piccolo e non si consuma, e i cavi di potenza restano corti, con meno caduta di tensione sui fari.")],
+   svg:() => {
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[600,70],[600,260]]) + C.w([[500,70],[500,260]]);
+     s += C.w([[240,70],[240,150],[370,150],[370,158]]) + C.w([[370,202],[370,270]]);
+     s += C.f([[70,160],[70,70],[500,70]]) + C.f([[500,70],[500,260]]) + C.f([[500,70],[600,70],[600,260]]) + C.f([[240,70],[240,150],[370,150],[370,270]]);
+     s += C.gnd(70,250) + C.gnd(500,260) + C.gnd(600,260) + C.gnd(370,270);
+     s += C.bat(70,160,"Batteria","12 V") + C.fuse(150,70);
+     s += C.dot(240,70) + C.dot(500,70);
+     s += C.box(330,40,120,200) + C.t("relè",338,58,"start","sub");
+     s += C.sw(390,70,{closed:true});
+     s += `<rect class="res" x="360" y="158" width="20" height="44"/><line class="w thin" x1="360" y1="202" x2="380" y2="158"/>`;
+     s += `<line class="box" x1="390" y1="80" x2="380" y2="166" style="stroke-width:1.2"/>`;
+     s += C.tag(354,98,"30") + C.tag(426,98,"87") + C.tag(402,146,"86") + C.tag(402,214,"85");
+     s += C.t("80 Ω",388,186,"start","mval");
+     s += C.sw(295,150,{closed:true,lbl:"cruscotto"});
+     s += C.meter(240,110,{t:"A",val:"? A",vp:"l"});
+     s += C.lamp(500,165,{st:"on",label:"55 W"}) + C.lamp(600,165,{st:"on",label:"55 W"});
+     return s;
+   } },
+
+ { id:"posizione", cat:"Calcolo", pts:200, title:"Luci dimenticate", tav:"Luci di posizione · 58",
+   ctx:"Sera: parcheggi e dimentichi accese le luci di posizione. Sono 4 lampade di posizione da 5 W e 2 luci targa da 5 W. La batteria è da 60 Ah, carica.",
+   q:"In teoria, dopo quante ore la batteria sarebbe completamente scarica?",
+   opts:["2 h","12 h","24 h","360 h"], ok:2,
+   hint:"Trova la corrente totale. Poi: tempo = capacità (Ah) / corrente (A).",
+   sol:[F("P = 6 × 5 W = 30 W   →   I = 30 W / 12 V = 2,5 A"), F("t = 60 Ah / 2,5 A = 24 h"), T("In pratica il motore non riparte già con la batteria scarica a metà circa: dopo 10-12 ore potresti restare a piedi. Per questo molte auto hanno l'avviso acustico «luci accese».")],
+   svg:() => {
+     const xs = [300,364,428,492,556,620];
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[620,70]]);
+     xs.forEach(x => s += C.w([[x,70],[x,250]]));
+     s += C.f([[70,160],[70,70],[620,70]]); xs.forEach(x => s += C.f([[x,70],[x,250]]));
+     s += C.gnd(70,250); xs.forEach(x => s += C.gnd(x,250));
+     s += C.bat(70,160,"Batteria","60 Ah · 12 V") + C.fuse(140,70) + C.sw(215,70,{closed:true,lbl:"luci posizione"});
+     xs.slice(0,5).forEach(x => s += C.dot(x,70));
+     xs.forEach((x,i) => s += C.lamp(x,160,{st:"on",r:13}));
+     s += C.t("4 posizione · 5 W",396,300,"middle","sub") + C.t("2 targa · 5 W",588,300,"middle","sub");
+     s += `<line class="box" x1="290" y1="282" x2="502" y2="282"/><line class="box" x1="546" y1="282" x2="630" y2="282"/>`;
+     return s;
+   } },
+
+ { id:"serie", cat:"Calcolo", pts:300, title:"Stop montati male", tav:"Luci stop · 54",
+   ctx:"Un meccanico distratto ha collegato in serie le due lampade stop da 21 W (12 V). Premendo il pedale del freno si accendono, ma deboli.",
+   q:"Quanta potenza dissipa ciascuna lampada? (Considera la resistenza costante.)",
+   opts:["21 W","10,5 W","5,25 W","42 W"], ok:2,
+   hint:"In serie la tensione si divide: ogni lampada riceve 6 V. Con R costante, la potenza è proporzionale a V².",
+   sol:[F("R = V² / P = 144 / 21 ≈ 6,86 Ω per lampada"), F("R tot = 2 × 6,86 = 13,7 Ω   →   I = 12 / 13,7 ≈ 0,875 A"), F("P = R · I² = 6,86 × 0,875² ≈ 5,25 W   (un quarto di 21 W)"), T("Metà tensione = un quarto della potenza. In realtà il filamento, più freddo, ha resistenza minore e la potenza è un po' più alta, ma le luci restano troppo deboli: è un difetto di sicurezza.")],
+   svg:() => {
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[600,70],[600,250]]);
+     s += C.f([[70,160],[70,70],[600,70],[600,250]]);
+     s += C.gnd(70,250) + C.gnd(600,250) + C.bat(70,160,"Batteria","12 V");
+     s += C.fuse(140,70) + C.sw(225,70,{closed:true,lbl:"pedale freno"});
+     s += C.lamp(360,70,{st:"dim",label:"21 W",sub:"stop SX",side:"b"}) + C.lamp(480,70,{st:"dim",label:"21 W",sub:"stop DX",side:"b"});
+     return s;
+   } },
+
+ { id:"cavo", cat:"Calcolo", pts:300, title:"Il cavo troppo lungo", tav:"Faro supplementare",
+   ctx:"Su un fuoristrada si monta un faro aggiuntivo che assorbe 10 A. Il cavo è lungo e sottile: tra andata e ritorno ha una resistenza di 0,08 Ω.",
+   q:"Che tensione misura il voltmetro ai capi del faro?",
+   opts:["12,8 V","11,2 V","4,0 V","11,92 V"], ok:1,
+   hint:"Sul cavo cade una tensione ΔV = R · I, che non arriva al faro.",
+   sol:[F("ΔV = R cavo · I = 0,08 Ω × 10 A = 0,8 V"), F("V faro = 12 − 0,8 = 11,2 V"), F("Potenza persa nel cavo: P = R · I² = 0,08 × 10² = 8 W di calore"), T("Il faro fa meno luce e il cavo scalda. Rimedio: cavo di sezione maggiore e relè montato vicino al faro.")],
+   svg:() => {
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[520,70],[520,250]]);
+     s += C.w([[520,110],[610,110],[610,143]]) + C.w([[610,177],[610,210],[520,210]]);
+     s += C.f([[70,160],[70,70],[520,70],[520,250]]);
+     s += C.gnd(70,250) + C.gnd(520,250) + C.bat(70,160,"Batteria","12 V");
+     s += C.fuse(140,70) + C.sw(215,70,{closed:true,lbl:"interruttore"});
+     s += C.res(345,70) + C.t("R cavo = 0,08 Ω",345,48,"middle","lb") + C.t("andata + ritorno",345,98,"middle","sub");
+     s += C.dot(520,110) + C.dot(520,210);
+     s += C.lamp(520,160,{st:"on",label:"faro",sub:"10 A",side:"l"});
+     s += C.meter(610,160,{t:"V",val:"? V",vp:"r"});
+     return s;
+   } },
+
+ { id:"avviamento", cat:"Calcolo", pts:300, title:"Giro la chiave", tav:"Avviamento · 50",
+   ctx:"Una batteria reale si schematizza come un generatore ideale E = 12,6 V in serie a una resistenza interna Ri = 0,02 Ω. Giri la chiave: il motorino d'avviamento assorbe 150 A.",
+   q:"Quanto segna il voltmetro ai morsetti della batteria durante l'avviamento?",
+   opts:["12,6 V","9,6 V","3,0 V","15,6 V"], ok:1,
+   hint:"La resistenza interna «ruba» una parte della tensione: ΔV = Ri · I.",
+   sol:[F("ΔV = Ri · I = 0,02 Ω × 150 A = 3 V"), F("V = E − Ri · I = 12,6 − 3 = 9,6 V"), T("Ecco perché luci e cruscotto calano mentre avvii. Con il freddo o con una batteria vecchia Ri aumenta: la tensione scende ancora di più e il motore fatica a partire.")],
+   svg:() => {
+     let s = C.w([[110,250],[110,70],[560,70],[560,250]]) + C.w([[300,70],[300,250]]);
+     s += C.f([[110,190],[110,70],[560,70],[560,250]]);
+     s += C.gnd(110,250) + C.gnd(560,250) + C.gnd(300,250);
+     s += C.box(48,88,180,152) + C.t("batteria",220,232,"end","sub");
+     s += C.res(110,124,{v:true}) + C.t("Ri = 0,02 Ω",130,129,"start","lb");
+     s += C.bat(110,190,"E = 12,6 V","");
+     s += C.dot(300,70) + C.meter(300,160,{t:"V",val:"? V",vp:"r"});
+     s += C.sw(420,70,{closed:true,lbl:"chiave · 50"});
+     s += C.motor(560,160) + C.t("motorino",594,158,"start","lb") + C.t("150 A",594,176,"start","sub");
+     return s;
+   } },
+
+ { id:"tester", cat:"Diagnosi", pts:300, title:"Il tester sul fusibile", tav:"Ricerca guasti · fusibile",
+   ctx:"Gli anabbaglianti non si accendono. Comando luci chiuso, batteria carica. Metti il voltmetro con un puntale per lato del fusibile e leggi 12 V.",
+   q:"Che cosa ti dice questa misura?",
+   opts:["Il fusibile è interrotto","Il fusibile è integro: il guasto è nelle lampade","La batteria è scarica","È tutto regolare: ai capi di un fusibile ci sono sempre 12 V"], ok:0,
+   hint:"Un fusibile integro è come un pezzo di filo. Che tensione c'è ai capi di un filo?",
+   sol:[T("Un fusibile integro ha resistenza quasi nulla: ai suoi capi si misurano circa 0 V."), T("Se è interrotto, un puntale tocca il +12 V della batteria e l'altro, attraverso le lampade spente, arriva a massa: il tester legge tutta la tensione, 12 V."), T("Regola d'officina: tensione piena ai capi di un componente in serie = componente aperto. Prima di sostituire il fusibile cerca il perché: un cortocircuito più avanti?")],
+   svg:() => L1({L:"off", R:"off", meterVal:"0 A", fuseLabel:"F", fuseBelow:true,
+     extra: C.w([[125,70],[125,26],[133,26]]) + C.w([[167,26],[175,26],[175,70]]) + C.dot(125,70) + C.dot(175,70) + C.meter(150,26,{t:"V"}) + C.t("12 V",186,31,"start","mval q")}) },
+
+ { id:"massa", cat:"Diagnosi", pts:200, title:"Luce debole", tav:"Ricerca guasti · massa 31",
+   ctx:"La lampada è accesa ma molto debole. Misuri con il voltmetro tra il morsetto di massa della lampada e la carrozzeria: il tester segna 3 V.",
+   q:"Qual è la causa più probabile?",
+   opts:["Un collegamento di massa ossidato, con resistenza troppo alta","Una lampada di potenza troppo alta","Un fusibile di valore sbagliato","La batteria è sovraccarica"], ok:0,
+   hint:"Tra due punti che dovrebbero essere «la stessa massa», la tensione dovrebbe essere quasi zero.",
+   sol:[T("Un buon collegamento di massa ha resistenza quasi nulla: tra lampada e carrozzeria si dovrebbero leggere pochi decimi di volt."), T("3 V vuol dire che lì c'è una resistenza in serie: un capocorda ossidato o una vite allentata. Alla lampada restano circa 9 V."), F("Con R lampada ≈ 2,62 Ω e 9 V:  P = 9² / 2,62 ≈ 31 W invece di 55 W"), T("Rimedio: smontare, pulire fino al metallo vivo, serrare e proteggere con grasso o spray.")],
+   svg:() => {
+     let s = C.w([[70,70],[70,250]]) + C.w([[70,70],[480,70],[480,250]]);
+     s += C.w([[480,205],[590,205],[590,213]]) + C.w([[590,247],[590,268]]);
+     s += C.f([[70,160],[70,70],[480,70],[480,250]]);
+     s += C.gnd(70,250) + C.gnd(480,250) + C.gnd(590,268) + C.bat(70,160,"Batteria","12 V");
+     s += C.fuse(150,70) + C.sw(235,70,{closed:true,lbl:"comando luci"});
+     s += C.lamp(480,140,{st:"dim",label:"55 W",sub:"luce debole"});
+     s += C.dot(480,205) + C.meter(590,230,{t:"V",val:"3 V",vp:"r"});
+     s += C.t("massa lampada",480,290,"middle","sub") + C.t("carrozzeria",590,306,"middle","sub");
+     return s;
+   } }
+];
+
+/* ---------- Stato ---------- */
+const KEY = "officina-circuiti-v1";
+const freshTeams = () => [{name:"Squadra A",score:0},{name:"Squadra B",score:0}];
+let state = {teams:freshTeams(), done:{}, view:"board", cur:null, sel:null, revealed:false, hint:false, showOpts:true, flow:false};
+let resetArm = false;
+const T0 = {dur:60,left:60,run:false,iv:null};
+let TM = {...T0};
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({teams:state.teams, done:state.done})); }catch(e){} }
+function load(){ try{ const d = JSON.parse(localStorage.getItem(KEY)||"null"); if(d && Array.isArray(d.teams) && d.teams.length>=2){ state.teams=d.teams; state.done=d.done||{}; } }catch(e){} }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const app = document.getElementById("app");
+const scoresEl = document.getElementById("scores");
+
+function renderScores(){
+  scoresEl.innerHTML = state.teams.map((t,i)=>`<div class="team" style="--tc:var(--t${i+1})"><span class="tdot"></span><span class="tname">${esc(t.name)}</span>
+    <button class="tbtn" data-act="sc" data-i="${i}" data-d="-50" aria-label="Togli 50 punti a ${esc(t.name)}">−</button>
+    <span class="tscore">${t.score}</span>
+    <button class="tbtn" data-act="sc" data-i="${i}" data-d="50" aria-label="Aggiungi 50 punti a ${esc(t.name)}">+</button></div>`).join("");
+}
+
+function renderBoard(){
+  const tl = state.teams.length;
+  app.innerHTML = `
+  <section class="intro">
+    <div>
+      <p class="eyebrow">Ripasso · elettrotecnica sull'impianto elettrico dell'auto</p>
+      <h1>Scegli una situazione</h1>
+      <p class="lead"><b>Docente: prof. Messina Alessandro.</b> 12 schemi d'officina da risolvere a squadre. Aprite una carta, leggete lo schema, discutete e date la risposta. Più punti, più è difficile.</p>
+    </div>
+    <div class="teams-edit">
+      ${state.teams.map((t,i)=>`<div class="te-row" style="--tc:var(--t${i+1})"><span class="tdot"></span><input class="te-in" id="team-name-${i}" data-i="${i}" value="${esc(t.name)}" aria-label="Nome squadra ${i+1}">${tl>2?`<button class="x" data-act="rmteam" data-i="${i}" aria-label="Rimuovi ${esc(t.name)}">×</button>`:""}</div>`).join("")}
+      ${tl<4?`<button class="ghost sm" data-act="addteam">+ Squadra</button>`:""}
+      <button class="ghost sm danger" data-act="reset">${resetArm?"Tocca di nuovo per azzerare":"Nuova partita"}</button>
+    </div>
+  </section>
+  <div class="board">
+    ${SC.map((s,i)=>{ const d = state.done[s.id]; const tc = d && d.team>=0 ? `var(--t${d.team+1})` : "var(--muted)";
+      return `<button class="card ${d?"done":""}" style="--tc:${tc}" data-act="open" data-id="${s.id}">
+        <span class="c-head"><span class="c-n">TAV. ${String(i+1).padStart(2,"0")}</span><span class="c-cat">${s.cat}</span></span>
+        <span class="c-title">${s.title}</span>
+        <span class="c-thumb">${svgWrap(s.svg(), s.tav)}</span>
+        <span class="c-foot"><span class="c-pts">${s.pts}<small>punti</small></span>
+        ${d?`<span class="c-done"><span class="tdot" style="--tc:${tc}"></span>${d.team>=0?esc(state.teams[d.team]?.name||""):"nessuno"}</span>`:""}</span>
+      </button>`; }).join("")}
+  </div>
+  <p class="foot">Ipotesi comuni: batteria 12 V (salvo diversa indicazione), lampade trattate come resistenze costanti. Tasti nella scheda: <kbd>A</kbd>–<kbd>D</kbd> risposta · <kbd>Spazio</kbd> verifica · <kbd>H</kbd> suggerimento · <kbd>T</kbd> timer · <kbd>F</kbd> mostra corrente · <kbd>R</kbd> nascondi risposte · <kbd>Esc</kbd> tabellone.</p>`;
+}
+
+function renderQ(){
+  const i = SC.findIndex(s=>s.id===state.cur), s = SC[i], d = state.done[s.id];
+  const L = "ABCD";
+  const optsHtml = state.showOpts ? `<div class="opts">${s.opts.map((o,k)=>{
+      const txt = typeof o==="string" ? o : `<span class="chip" style="background:${o.chip}"></span>${o.t}`;
+      let cls = "opt";
+      if(state.revealed){ if(k===s.ok) cls+=" ok"; else if(k===state.sel) cls+=" ko"; else cls+=" dim"; }
+      else if(k===state.sel) cls+=" sel";
+      return `<button class="${cls}" data-act="sel" data-k="${k}" ${state.revealed?"disabled":""}><span class="k">${L[k]}</span><span>${txt}</span></button>`; }).join("")}</div>`
+    : `<div class="hidden-opts">Risposte nascoste: calcolate o ragionate prima a voce.<br><button class="ghost sm" data-act="opts">Mostra le risposte</button></div>`;
+  let verdict = "";
+  if(state.revealed && state.sel!==null) verdict = state.sel===s.ok ? `<p class="verdict good">Risposta corretta!</p>` : `<p class="verdict badv">Non è la ${L[state.sel]}: la risposta giusta è la ${L[s.ok]}.</p>`;
+  else if(state.revealed) verdict = `<p class="verdict">Risposta giusta: ${L[s.ok]}.</p>`;
+  app.innerHTML = `
+  <div class="qtop">
+    <button class="ghost" data-act="board">← Tabellone</button>
+    <div class="qmeta"><span>TAV. ${String(i+1).padStart(2,"0")} / ${SC.length}</span><span class="c-cat">${s.cat}</span><span class="pts">${s.pts} punti</span></div>
+    <div class="tools">
+      <button class="ghost tmr" id="tmr" data-act="ttog"></button>
+      <button class="ghost sm" data-act="tdur" title="Cambia durata">durata</button>
+      <button class="ghost sm" data-act="treset" aria-label="Azzera timer">↺</button>
+      <button class="ghost sm ${state.flow?"on":""}" data-act="flow">Corrente</button>
+    </div>
+  </div>
+  <div class="qgrid">
+    <div>
+      <figure class="sheet ${state.flow?"show-flow":""}">
+        ${svgWrap(s.svg(), s.tav)}
+        <figcaption class="cartiglio"><span><b>TAV. ${String(i+1).padStart(2,"0")}</b></span><span>${s.tav}</span><span>12 V · DIN 72552</span><span>Docente: <b>Messina Alessandro</b></span></figcaption>
+      </figure>
+      <p class="hyp">Schema semplificato a scopo didattico. Il pulsante «Corrente» mostra il verso convenzionale della corrente (dal + verso la massa).</p>
+    </div>
+    <div class="qside">
+      <h2>${s.title}</h2>
+      <p class="ctx">${s.ctx}</p>
+      <p class="ask">${s.q}</p>
+      ${optsHtml}
+      ${state.hint && !state.revealed ? `<p class="hint"><b>Suggerimento.</b> ${s.hint}</p>` : ""}
+      <div class="actions">
+        ${!state.revealed ? `<button class="primary" data-act="reveal">${state.sel!==null?"Verifica la risposta":"Mostra la soluzione"}</button>
+        ${!state.hint?`<button class="ghost" data-act="hint">Suggerimento</button>`:""}
+        <button class="ghost" data-act="opts">${state.showOpts?"Nascondi risposte":"Mostra risposte"}</button>` : ""}
+      </div>
+      ${state.revealed ? `<div class="sol"><h3>Soluzione</h3>${verdict}<ol>${s.sol.map(x=>x.f?`<li class="f">${x.f}</li>`:`<li>${x.t}</li>`).join("")}</ol></div>
+      <div class="award"><span class="lbl">+${s.pts} a:</span>
+        ${state.teams.map((t,k)=>`<button class="tb ${d&&d.team===k?"won":""}" style="--tc:var(--t${k+1})" data-act="award" data-k="${k}"><span class="tdot"></span>${esc(t.name)}</button>`).join("")}
+        <button class="ghost sm ${d&&d.team===-1?"on":""}" data-act="award" data-k="-1">Nessuno</button>
+        <button class="primary" data-act="next" style="margin-left:auto">Prossima →</button>
+      </div>` : ""}
+    </div>
+  </div>`;
+  drawT();
+}
+
+function render(){ renderScores(); state.view==="board" ? renderBoard() : renderQ(); }
+
+/* ---------- Timer ---------- */
+function drawT(){
+  const el = document.getElementById("tmr"); if(!el) return;
+  const p = TM.left/TM.dur*100;
+  el.className = "ghost tmr" + (TM.left===0?" end":(TM.left<=10&&TM.run?" low":""));
+  el.innerHTML = (TM.left===0?"Tempo!":(TM.run?"❚❚ ":"▶ ")+TM.left+" s") + `<span class="bar" style="--p:${p}%"></span>`;
+}
+function tStop(){ clearInterval(TM.iv); TM.iv=null; TM.run=false; }
+function tReset(){ tStop(); TM.left=TM.dur; drawT(); }
+function tToggle(){
+  if(TM.run){ tStop(); }
+  else { if(TM.left<=0) TM.left=TM.dur; TM.run=true; TM.iv=setInterval(()=>{ TM.left--; if(TM.left<=0){ TM.left=0; tStop(); } drawT(); },1000); }
+  drawT();
+}
+
+/* ---------- Azioni ---------- */
+function openQ(id){ state.view="q"; state.cur=id; state.sel=null; state.revealed=false; state.hint=false; state.flow=false; tReset(); render(); window.scrollTo(0,0); }
+function award(k){
+  const s = SC.find(x=>x.id===state.cur), prev = state.done[s.id];
+  if(prev && prev.team===k) return;
+  if(prev && prev.team>=0 && state.teams[prev.team]) state.teams[prev.team].score -= s.pts;
+  if(k>=0) state.teams[k].score += s.pts;
+  state.done[s.id] = {team:k}; save(); render();
+}
+function next(){
+  const i = SC.findIndex(s=>s.id===state.cur);
+  for(let j=1;j<=SC.length;j++){ const s = SC[(i+j)%SC.length]; if(!state.done[s.id]) return openQ(s.id); }
+  state.view="board"; render();
+}
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a!=="reset" && resetArm){ resetArm=false; }
+  switch(a){
+    case "open": openQ(b.dataset.id); break;
+    case "board": tStop(); state.view="board"; render(); break;
+    case "sel": if(!state.revealed){ const k=+b.dataset.k; state.sel = state.sel===k?null:k; renderQ(); } break;
+    case "reveal": state.revealed=true; tStop(); renderQ(); break;
+    case "hint": state.hint=true; renderQ(); break;
+    case "opts": state.showOpts=!state.showOpts; renderQ(); break;
+    case "flow": state.flow=!state.flow; renderQ(); break;
+    case "ttog": tToggle(); break;
+    case "treset": tReset(); break;
+    case "tdur": if(!TM.run){ TM.dur = {30:60,60:90,90:120,120:30}[TM.dur]||60; TM.left=TM.dur; drawT(); } break;
+    case "award": award(+b.dataset.k); break;
+    case "next": next(); break;
+    case "sc": { const t=state.teams[+b.dataset.i]; t.score += +b.dataset.d; save(); renderScores(); } break;
+    case "addteam": if(state.teams.length<4){ state.teams.push({name:"Squadra "+"ABCD"[state.teams.length],score:0}); save(); render(); } break;
+    case "rmteam": { const i=+b.dataset.i; state.teams.splice(i,1);
+      Object.values(state.done).forEach(d=>{ if(d.team===i) d.team=-1; else if(d.team>i) d.team--; }); save(); render(); } break;
+    case "reset":
+      if(!resetArm){ resetArm=true; renderBoard(); }
+      else { resetArm=false; state.teams = state.teams.map(t=>({name:t.name,score:0})); state.done={}; save(); render(); }
+      break;
+    case "fs": {
+      try{
+        if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+        else document.documentElement.requestFullscreen().catch(()=>{});
+      }catch(err){}
+    } break;
+  }
+});
+document.addEventListener("fullscreenchange",()=>{ const b=document.getElementById("fsbtn"); if(b) b.textContent = document.fullscreenElement?"Esci da schermo intero":"Schermo intero"; });
+app.addEventListener("input", e=>{
+  if(e.target.matches(".te-in")){ const i=+e.target.dataset.i; state.teams[i].name = e.target.value.trim() || "Squadra "+"ABCD"[i]; save(); renderScores(); }
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("input,textarea")) return;
+  if(state.view!=="q") return;
+  const k = e.key.toLowerCase(), s = SC.find(x=>x.id===state.cur);
+  const map = {a:0,b:1,c:2,d:3,"1":0,"2":1,"3":2,"4":3};
+  if(k in map && !state.revealed && state.showOpts){ const v=map[k]; state.sel = state.sel===v?null:v; renderQ(); return; }
+  if(k===" "||k==="enter"){ if(e.target.closest("button")&&k==="enter") return; e.preventDefault(); if(!state.revealed){ state.revealed=true; tStop(); renderQ(); } return; }
+  if(k==="h"){ state.hint=true; renderQ(); }
+  else if(k==="t"){ tToggle(); }
+  else if(k==="r"){ state.showOpts=!state.showOpts; renderQ(); }
+  else if(k==="f"){ state.flow=!state.flow; renderQ(); }
+  else if(k==="escape"){ tStop(); state.view="board"; render(); }
+});
+
+/* ---------- Avvio ---------- */
+function start(data){
+  load();
+  if(data && data.state){ state = {...state, ...data.state}; }
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({state:{...state}}));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>

@@ -1,3 +1,3 @@
-# Titolo | indirizzo | tipo | classe
+# Titolo | indirizzo (link o nome file) | tipo | classe
 LLM: dalla teoria alla pratica | https://claude.ai/artifact/LaCwmRneYJyKpyFV5XTNJU | presentazione | 
-LLM: teoria e laboratorio – percorso didattico | https://claude.ai/artifact/2Kvv9uvisVZBHsVLs4ZXUk | docente | 
+LLM: teoria e laboratorio – percorso didattico | llm-percorso-didattico.pdf | docente | 

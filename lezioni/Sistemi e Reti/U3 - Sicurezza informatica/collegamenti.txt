@@ -1,3 +1,2 @@
-# Titolo | indirizzo | tipo | classe
+# Titolo | indirizzo (link o nome file) | tipo | classe
 U3 La sicurezza informatica (slide) | https://claude.ai/artifact/7TotNtBDqD3buf44QAcG1m | presentazione | 5A
-Sicurezza informatica, U3 | https://claude.ai/artifact/3PFqicKkGXsrsWx6Cia5B5 | lezione | 5A

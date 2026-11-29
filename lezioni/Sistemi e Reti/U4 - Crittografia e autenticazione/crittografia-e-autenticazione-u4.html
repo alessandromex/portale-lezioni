@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="5A">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crittografia e autenticazione, U4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: una slide alla volta a schermo intero, contenuto max 1120px, barra comandi in basso. */
+  --paper: #f2f4f6;
+  --panel: #ffffff;
+  --ink: #141d26;
+  --muted: #566573;
+  --line: #d5dce3;
+  --accent: #2f3fc4;
+  --ok: #1d7a43;
+  --ko: #b3261e;
+  --code-bg: #101820;
+  --code-ink: #e3eaf0;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+    --accent: #8f9cff; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+  --accent: #8f9cff; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45;
+  display: flex; flex-direction: column;
+}
+.progress { height: 4px; background: var(--line); flex: none; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+main { flex: 1; overflow: auto; position: relative; }
+.slide { display: none; min-height: 100%; padding: clamp(18px, 3.5vw, 48px) clamp(16px, 4vw, 56px) 32px; }
+.slide.active { display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-family: var(--font-mono); font-size: .72em; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.1; }
+h1 { font-size: clamp(2.1em, 5vw, 3.4em); font-weight: 800; }
+h2 { font-size: clamp(1.45em, 2.9vw, 2.1em); font-weight: 800; }
+h3 { margin: 0 0 6px; font-size: 1.02em; }
+p { margin: 0; max-width: 68ch; }
+.lead { font-size: 1.12em; color: var(--muted); }
+.small { font-size: .85em; color: var(--muted); }
+ul.tight, ol.tight { margin: 0; padding-left: 1.15em; display: grid; gap: 6px; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+.ok { color: var(--ok); font-weight: 700; }
+.ko { color: var(--ko); font-weight: 700; }
+.acc { color: var(--accent); font-weight: 700; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card.l-ok { border-left: 5px solid var(--ok); }
+.card.l-ko { border-left: 5px solid var(--ko); }
+.card.l-acc { border-left: 5px solid var(--accent); }
+.big { font-family: var(--font-display); font-size: 2.2em; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--font-mono); font-size: .7em; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+table.grid { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table.grid th, table.grid td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+table.grid td:first-child { font-weight: 700; }
+table.grid tr:last-child td { border-bottom: 0; }
+.timeline { display: grid; gap: 8px; }
+.tl-row { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.tl-row .min { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.flow .step { flex: 1 1 140px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+.flow .step .n { font-family: var(--font-mono); color: var(--accent); font-size: .72em; font-weight: 600; }
+.flow .step b { font-size: .98em; }
+.flow .step span.d { font-size: .85em; color: var(--muted); }
+.quiz { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.quiz button {
+  font: inherit; text-align: left; cursor: pointer; background: var(--panel); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 100px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.quiz button:hover { border-color: var(--accent); }
+.quiz .ans { font-family: var(--font-mono); font-size: .8em; color: var(--muted); }
+.quiz button.shown { border-color: var(--accent); }
+.quiz button.shown .ans { color: var(--accent); font-weight: 600; }
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+label { font-size: .85em; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type="text"] { width: 100%; font: inherit; font-family: var(--font-mono); padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.btn { font-family: var(--font-mono); font-size: .8em; cursor: pointer; border-radius: 6px; padding: 7px 11px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+nav.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px clamp(12px, 3vw, 28px); border-top: 1px solid var(--line); background: var(--panel); font-size: 15px; }
+nav.bar .group { display: flex; gap: 8px; align-items: center; }
+nav.bar button { font: inherit; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+nav.bar button:hover { border-color: var(--accent); color: var(--accent); }
+#counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; text-align: center; }
+#notes { display: none; flex: none; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-top: 1px solid var(--line); padding: 10px clamp(12px, 3vw, 28px); font-size: 15px; }
+body.show-notes #notes { display: block; }
+#notes b { color: var(--accent); }
+button:focus-visible, input:focus-visible, .clue:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) { .tl-row { grid-template-columns: 70px 1fr; } nav.bar .hide-sm { display: none; } }
+
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="prog"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide" data-note="Apertura (1'). Riprendi la triade della lezione precedente: oggi vediamo gli strumenti che proteggono riservatezza, integrità e autenticità. I laboratori dell'unità (tra cui SSH sui router Cisco, p. 190) vanno in laboratorio.">
+  <div class="wrap" style="padding-top:6vh">
+    <div class="kicker">Sistemi e Reti · 5A · Tema 2 · lezione 2 di 2</div>
+    <h1>Crittografia e autenticazione</h1>
+    <p class="lead">Come si nasconde un messaggio, come si controlla che nessuno lo abbia cambiato e come si dimostra chi sei.</p>
+    <div class="cols-3" style="margin-top:12px">
+      <div class="card l-acc"><h3>Durata</h3><p>40 minuti</p></div>
+      <div class="card l-acc"><h3>Sul libro</h3><p>Gateway vol. 3, Unità 4, pp. 159–198</p></div>
+      <div class="card l-acc"><h3>Serve sapere</h3><p>Triade R-I-D, man in the middle (Unità 3)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-note="L'unità è densa: in 40 minuti si fanno i concetti. Se il tempo stringe, la slide AAA (14) si rimanda al laboratorio Wi-Fi Enterprise dell'Unità 7.">
+  <div class="wrap">
+    <div class="kicker">Scaletta</div>
+    <h2>Come usiamo i 40 minuti</h2>
+    <div class="timeline">
+      <div class="tl-row"><span class="min">0–3'</span><span>Chi può leggere la tua password sul Wi-Fi della scuola?</span></div>
+      <div class="tl-row"><span class="min">3–10'</span><span>Le parole della crittografia e il cifrario di Cesare (§ 2, p. 160)</span></div>
+      <div class="tl-row"><span class="min">10–19'</span><span>Chiave simmetrica, chiave asimmetrica, HTTPS</span></div>
+      <div class="tl-row"><span class="min">19–25'</span><span>Le funzioni di hash (§ 6, p. 177)</span></div>
+      <div class="tl-row"><span class="min">25–31'</span><span>Firma digitale e certificati (§ 4–5, pp. 172–175)</span></div>
+      <div class="tl-row"><span class="min">31–37'</span><span>Autenticazione a più fattori e server AAA (§ 3 e 7, pp. 166 e 178)</span></div>
+      <div class="tl-row"><span class="min">37–40'</span><span>Riepilogo e tre domande di uscita</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-note="0–3'. Raccogli le ipotesi. Risposta: se la connessione fosse in chiaro, chiunque sulla stessa rete potrebbe leggerla (man in the middle). Il lucchetto di HTTPS indica che il traffico è cifrato: entro fine lezione sapranno spiegare come.">
+  <div class="wrap">
+    <div class="kicker">Aggancio</div>
+    <h2>Scrivi la password del registro con il Wi-Fi della scuola</h2>
+    <div class="cols">
+      <div class="card l-ko"><h3>Il problema</h3><p>La password viaggia tra il tuo telefono, l'access point, i router e il server. Sulla stessa rete ci sono altre 500 persone.</p></div>
+      <div class="card l-acc"><h3>Le domande</h3>
+        <ul class="tight">
+          <li>Chi può leggere quello che invii?</li>
+          <li>Come fai a sapere che il sito è davvero quello del registro?</li>
+          <li>Che cosa ti garantisce il lucchetto vicino all'indirizzo?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-note="3–5'. Le cinque parole vanno fatte scrivere sul quaderno. Principio di Kerckhoffs (1883): l'algoritmo può essere pubblico, il segreto è solo la chiave. Per questo AES e RSA sono pubblici.">
+  <div class="wrap">
+    <div class="kicker">Le parole</div>
+    <h2>Come funziona la cifratura</h2>
+    <div class="flow">
+      <div class="step"><span class="n">TESTO IN CHIARO</span><b>ATTACCO ALLE OTTO</b><span class="d">Il messaggio leggibile</span></div>
+      <div class="step"><span class="n">CIFRATURA</span><b>Algoritmo + chiave</b><span class="d">Trasforma il messaggio</span></div>
+      <div class="step"><span class="n">TESTO CIFRATO</span><b class="mono">DWWDFFR DOOH RWWR</b><span class="d">Illeggibile senza la chiave</span></div>
+      <div class="step"><span class="n">DECIFRATURA</span><b>Algoritmo + chiave</b><span class="d">Riporta al testo in chiaro</span></div>
+    </div>
+    <div class="card l-acc">
+      <h3>Principio di Kerckhoffs</h3>
+      <p>Un sistema crittografico deve restare sicuro anche se il nemico conosce l'algoritmo: l'unico segreto è la <b>chiave</b>. Per questo gli algoritmi usati oggi sono pubblici.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-note="5–10'. Fai cifrare una frase alla classe con chiave 3, poi premi «Prova tutte le chiavi»: in un secondo si trova il messaggio. Domanda: perché è così debole? Solo 25 chiavi possibili. AES a 128 bit ne ha 2^128, circa 3,4 × 10^38. Il libro racconta la storia da Cesare a Enigma a p. 179.">
+  <div class="wrap">
+    <div class="kicker">Proviamo</div>
+    <h2>Il cifrario di Cesare</h2>
+    <p>Ogni lettera viene spostata in avanti di <b>k</b> posizioni nell'alfabeto. La chiave è il numero k.</p>
+    <div class="cols">
+      <div class="card" style="display:grid;gap:12px">
+        <div><label for="cIn">Testo in chiaro</label><input type="text" id="cIn" value="ATTACCO ALLE OTTO"></div>
+        <div><label for="cK">Chiave k = <b id="cKv">3</b></label><input type="range" id="cK" min="1" max="25" value="3"></div>
+        <div><label>Testo cifrato</label><pre class="code" id="cOut"></pre></div>
+      </div>
+      <div class="card" style="display:grid;gap:10px">
+        <h3>Attacco a forza bruta</h3>
+        <p class="small">L'attaccante conosce l'algoritmo e prova tutte le chiavi.</p>
+        <div><button type="button" class="btn" id="cBrute">Prova tutte le chiavi</button></div>
+        <pre class="code" id="cList" style="max-height:15em;overflow:auto">Premi il pulsante.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-note="10–14'. Muovi il cursore: con 25 persone servono 300 chiavi simmetriche e solo 50 asimmetriche. Il problema della simmetrica non è la sicurezza (AES è sicuro) ma come consegnare la chiave senza che venga intercettata.">
+  <div class="wrap">
+    <div class="kicker">Due famiglie</div>
+    <h2>Chiave simmetrica e chiave asimmetrica</h2>
+    <div class="cols">
+      <div class="card l-acc"><h3>Simmetrica</h3><p>Una sola chiave, la stessa per cifrare e decifrare. Esempio: <b>AES</b>. È molto veloce.</p><p class="small" style="margin-top:6px">Problema: come la consegno all'altro senza che qualcuno la intercetti?</p></div>
+      <div class="card l-acc"><h3>Asimmetrica</h3><p>Ognuno ha una coppia: chiave <b>pubblica</b>, che dà a tutti, e chiave <b>privata</b>, che non dà a nessuno. Esempio: <b>RSA</b>. È più lenta.</p><p class="small" style="margin-top:6px">Quello che cifri con la pubblica di Sara lo apre solo la privata di Sara.</p></div>
+    </div>
+    <div class="card">
+      <label for="nK">Persone che devono scriversi in segreto, a coppie: <b id="nKv">25</b></label>
+      <input type="range" id="nK" min="2" max="100" value="25">
+      <div class="cols-3" style="margin-top:10px">
+        <div><div class="big" id="symK">300</div><p class="small">chiavi simmetriche: n(n−1)/2, una per ogni coppia</p></div>
+        <div><div class="big" id="asymK">50</div><p class="small">chiavi asimmetriche: 2n, una coppia a testa</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-note="14–19'. Analogia: Sara distribuisce lucchetti aperti (chiave pubblica); chiunque può chiudere una scatola, solo lei ha la chiave per aprirla (privata). HTTPS (TLS) usa la parte asimmetrica solo all'inizio per accordarsi su una chiave di sessione simmetrica, poi cifra tutto con quella perché è veloce. TLS e HTTPS sono approfonditi nell'Unità 6.">
+  <div class="wrap">
+    <div class="kicker">Il meglio dei due mondi</div>
+    <h2>Che cosa succede quando vedi il lucchetto</h2>
+    <div class="card l-acc"><p><b>Analogia:</b> Sara regala a tutti dei lucchetti aperti. Chiunque può chiudere una scatola con il lucchetto di Sara, ma solo Sara ha la chiave per riaprirla. Il lucchetto è la chiave pubblica, la chiave è quella privata.</p></div>
+    <div class="flow">
+      <div class="step"><span class="n">1 · ASIMMETRICA</span><b>Il server mostra il certificato</b><span class="d">Con dentro la sua chiave pubblica</span></div>
+      <div class="step"><span class="n">2 · ASIMMETRICA</span><b>Browser e server si accordano</b><span class="d">Su una chiave di sessione segreta</span></div>
+      <div class="step"><span class="n">3 · SIMMETRICA</span><b>Tutto il traffico è cifrato</b><span class="d">Con la chiave di sessione, che è veloce</span></div>
+      <div class="step"><span class="n">4 · FINE</span><b>La chiave di sessione si butta</b><span class="d">La prossima connessione ne avrà una nuova</span></div>
+    </div>
+    <p>Questa si chiama <b>crittografia ibrida</b>: l'asimmetrica risolve il problema della consegna, la simmetrica fa il lavoro pesante.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-note="19–25'. Fai cambiare una sola lettera nel secondo campo (6 → 8): l'impronta cambia quasi tutta (effetto valanga). L'hash non è una cifratura: non esiste una chiave e non si torna indietro. MD5 e SHA-1 sono considerati non più sicuri perché sono state trovate collisioni.">
+  <div class="wrap">
+    <div class="kicker">Integrità</div>
+    <h2>La funzione di hash: l'impronta digitale dei dati</h2>
+    <div class="cols">
+      <div class="card" style="display:grid;gap:10px">
+        <div><label for="h1">Testo A</label><input type="text" id="h1" value="Voto di Luca: 6"></div>
+        <pre class="code" id="h1o"></pre>
+        <div><label for="h2">Testo B</label><input type="text" id="h2" value="Voto di Luca: 8"></div>
+        <pre class="code" id="h2o"></pre>
+        <p class="small">SHA-256, calcolato in questa pagina. Caratteri diversi tra le due impronte: <b class="acc" id="hDiff">0</b> su 64.</p>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div class="card l-acc"><h3>Proprietà</h3>
+          <ul class="tight">
+            <li>Lunghezza <b>fissa</b>: 256 bit (64 cifre esadecimali), che il testo sia una parola o un film.</li>
+            <li><b>A senso unico</b>: dall'impronta non si risale al testo.</li>
+            <li><b>Effetto valanga</b>: un carattere diverso cambia tutta l'impronta.</li>
+            <li>Due testi diversi con la stessa impronta (<b>collisione</b>) devono essere praticamente impossibili da trovare.</li>
+          </ul>
+        </div>
+        <div class="card l-ok"><h3>A che cosa serve</h3><p>Controllare che un file scaricato non sia stato modificato. Salvare le password: il server conserva solo l'hash, non la password.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-note="25–28'. Segui il disegno da sinistra a destra. Chiedi: la firma digitale rende il documento segreto? No: garantisce autenticità, integrità e non ripudio, non la riservatezza. La firma digitale qualificata ha lo stesso valore legale della firma autografa.">
+  <div class="wrap">
+    <div class="kicker">Autenticità e non ripudio</div>
+    <h2>Come funziona la firma digitale</h2>
+    <div class="flow">
+      <div class="step"><span class="n">MITTENTE · 1</span><b>Calcola l'hash del documento</b><span class="d">L'impronta del file</span></div>
+      <div class="step"><span class="n">MITTENTE · 2</span><b>Cifra l'hash con la sua chiave privata</b><span class="d">Questa è la firma</span></div>
+      <div class="step"><span class="n">DESTINATARIO · 3</span><b>Decifra la firma con la chiave pubblica del mittente</b><span class="d">Ottiene l'hash originale</span></div>
+      <div class="step"><span class="n">DESTINATARIO · 4</span><b>Ricalcola l'hash e confronta</b><span class="d">Uguali: firma valida</span></div>
+    </div>
+    <div class="cols-3">
+      <div class="card l-ok"><h3>Autenticità</h3><p>Solo il mittente ha la sua chiave privata.</p></div>
+      <div class="card l-ok"><h3>Integrità</h3><p>Se il documento cambia, l'hash non torna.</p></div>
+      <div class="card l-ok"><h3>Non ripudio</h3><p>Il mittente non può dire «non l'ho firmato io».</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-note="28–31'. Il problema aperto: chi garantisce che la chiave pubblica sia davvero della banca e non dell'attaccante (man in the middle)? Risposta: un'autorità di certificazione che firma il certificato. Fai aprire il lucchetto del browser su un sito e leggere chi ha emesso il certificato.">
+  <div class="wrap">
+    <div class="kicker">Fiducia</div>
+    <h2>I certificati digitali</h2>
+    <p>La chiave pubblica di un sito è davvero sua o di un impostore? Lo garantisce una terza parte fidata.</p>
+    <div class="cols">
+      <div class="card l-acc"><h3>Certificato digitale</h3><p>Un documento elettronico che lega una chiave pubblica a un'identità (un sito, una persona). Contiene nome, chiave pubblica, scadenza ed è <b>firmato da una CA</b>.</p></div>
+      <div class="card l-acc"><h3>CA, Certification Authority</h3><p>Ente che verifica l'identità e firma i certificati. Il browser conosce già le chiavi pubbliche delle CA principali: per questo si fida dei certificati che firmano.</p></div>
+    </div>
+    <div class="card l-ok"><h3>Provalo subito</h3><p>Clicca sul lucchetto nel browser, apri i dettagli del certificato e cerca chi lo ha emesso e quando scade.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-note="31–34'. Clicca le carte dopo il voto della classe. Due fattori dello STESSO tipo (password + PIN) non sono autenticazione a due fattori: servono tipi diversi.">
+  <div class="wrap">
+    <div class="kicker">Autenticazione</div>
+    <h2>Dimostrare chi sei: i tre fattori</h2>
+    <div class="cols-3">
+      <div class="card l-acc"><h3>Qualcosa che sai</h3><p>Password, PIN, risposta segreta.</p></div>
+      <div class="card l-acc"><h3>Qualcosa che hai</h3><p>Telefono con codice OTP, chiavetta, badge, carta d'identità elettronica.</p></div>
+      <div class="card l-acc"><h3>Qualcosa che sei</h3><p>Impronta digitale, volto, voce.</p></div>
+    </div>
+    <p><b>Autenticazione a più fattori (MFA)</b>: servono almeno due fattori di <b>tipo diverso</b>. Se rubano la password, senza il telefono non entrano.</p>
+    <div class="quiz">
+      <button type="button" data-a="SAI + HAI · MFA"><span>Password + codice dall'app sul telefono</span><span class="ans">?</span></button>
+      <button type="button" data-a="SAI + SAI · NON È MFA"><span>Password + domanda segreta</span><span class="ans">?</span></button>
+      <button type="button" data-a="HAI + SAI · MFA"><span>Bancomat + PIN</span><span class="ans">?</span></button>
+      <button type="button" data-a="SEI (+ HAI) · MFA"><span>Sblocco con il volto sul tuo telefono</span><span class="ans">?</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-note="34–37'. Il Wi-Fi Enterprise della scuola è l'esempio perfetto: si entra con le proprie credenziali, si ha accesso solo ad alcune risorse, tutto viene registrato. RADIUS è approfondito a p. 295 e nel laboratorio WPA2 Enterprise dell'Unità 7.">
+  <div class="wrap">
+    <div class="kicker">Server AAA</div>
+    <h2>Chi sei, che cosa puoi fare, che cosa hai fatto</h2>
+    <div class="flow">
+      <div class="step"><span class="n">A · AUTHENTICATION</span><b>Chi sei?</b><span class="d">Accedi al Wi-Fi della scuola con nome utente e password</span></div>
+      <div class="step"><span class="n">A · AUTHORIZATION</span><b>Che cosa puoi fare?</b><span class="d">Uno studente non raggiunge i server della segreteria</span></div>
+      <div class="step"><span class="n">A · ACCOUNTING</span><b>Che cosa hai fatto?</b><span class="d">Vengono registrati orari di accesso e traffico</span></div>
+    </div>
+    <div class="card l-acc"><p>Un <b>server AAA</b> svolge le tre funzioni per tutta la rete, in un unico punto. I protocolli più usati sono <b>RADIUS</b> e <b>TACACS+</b>.</p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-note="37–40'. Risposte: 1) la consegna sicura della chiave; 2) no, l'hash non ha chiave e non si inverte; 3) chiave privata del mittente per firmare, chiave pubblica del mittente per verificare.">
+  <div class="wrap">
+    <div class="kicker">Riepilogo</div>
+    <h2>Tre domande prima di uscire</h2>
+    <div class="cols-3">
+      <div class="card l-acc"><div class="big">1</div><p>Qual è il problema principale della crittografia simmetrica? Come lo risolve HTTPS?</p></div>
+      <div class="card l-acc"><div class="big">2</div><p>Si può «decifrare» un hash per ritrovare la password? Perché?</p></div>
+      <div class="card l-acc"><div class="big">3</div><p>Nella firma digitale, quale chiave usa il mittente e quale il destinatario?</p></div>
+    </div>
+    <div class="cols">
+      <div class="card"><h3>Per casa</h3><p>Verifica delle conoscenze a p. 196. Facoltativo: l'approfondimento «Da Giulio Cesare a Enigma», p. 179.</p></div>
+      <div class="card"><h3>In laboratorio</h3><p>Accesso SSH a un router Cisco (p. 190): la crittografia applicata alla gestione degli apparati di rete.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="notes" aria-live="polite"></div>
+<nav class="bar" aria-label="Navigazione slide">
+  <div class="group">
+    <button type="button" id="prev" aria-label="Slide precedente">◀ Indietro</button>
+    <span id="counter"></span>
+    <button type="button" id="next" aria-label="Slide successiva">Avanti ▶</button>
+  </div>
+  <div class="group">
+    <button type="button" id="toggleNotes">Note docente (N)</button>
+    <button type="button" id="fs" class="hide-sm">Schermo intero (F)</button>
+  </div>
+</nav>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0, deck = document.getElementById("deck"), notes = document.getElementById("notes");
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === cur); });
+    document.getElementById("counter").textContent = (cur + 1) + " / " + slides.length;
+    document.getElementById("prog").style.width = ((cur + 1) / slides.length * 100) + "%";
+    notes.innerHTML = "<b>Nota (slide " + (cur + 1) + "):</b> " + (slides[cur].dataset.note || "");
+    deck.scrollTop = 0;
+    var h = "#s" + (cur + 1);
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) {} }
+  }
+  function fromHash() { var m = /^#s(\d+)$/.exec(location.hash); show(m ? parseInt(m[1], 10) - 1 : 0); }
+  function fullscreen() {
+    try {
+      if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else { document.exitFullscreen(); }
+    } catch (e) {}
+  }
+  document.getElementById("prev").addEventListener("click", function () { show(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(cur + 1); });
+  document.getElementById("toggleNotes").addEventListener("click", function () { document.body.classList.toggle("show-notes"); });
+  document.getElementById("fs").addEventListener("click", fullscreen);
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && t !== "BUTTON")) { e.preventDefault(); show(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") document.body.classList.toggle("show-notes");
+    else if (e.key === "f" || e.key === "F") fullscreen();
+  });
+  window.addEventListener("hashchange", fromHash);
+  document.querySelectorAll(".quiz button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.classList.toggle("shown");
+      b.querySelector(".ans").textContent = b.classList.contains("shown") ? b.dataset.a : "?";
+    });
+  });
+  fromHash();
+})();
+</script>
+
+<script>
+(function () {
+  /* ---- Cesare ---- */
+  var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  function caesar(s, k) {
+    return s.toUpperCase().replace(/[A-Z]/g, function (c) { return A[(A.indexOf(c) + k + 26) % 26]; });
+  }
+  var cIn = document.getElementById("cIn"), cK = document.getElementById("cK"), cOut = document.getElementById("cOut");
+  function upd() { document.getElementById("cKv").textContent = cK.value; cOut.textContent = caesar(cIn.value, +cK.value); }
+  cIn.addEventListener("input", upd); cK.addEventListener("input", upd); upd();
+  document.getElementById("cBrute").addEventListener("click", function () {
+    var c = cOut.textContent, out = [];
+    for (var k = 1; k <= 25; k++) out.push("k=" + (k < 10 ? " " : "") + k + "  " + caesar(c, -k));
+    document.getElementById("cList").textContent = out.join("\n");
+  });
+
+  /* ---- Numero di chiavi ---- */
+  var nK = document.getElementById("nK");
+  function keys() { var n = +nK.value; document.getElementById("nKv").textContent = n;
+    document.getElementById("symK").textContent = (n * (n - 1) / 2).toLocaleString("it-IT");
+    document.getElementById("asymK").textContent = (2 * n).toLocaleString("it-IT"); }
+  nK.addEventListener("input", keys); keys();
+
+  /* ---- SHA-256 (implementazione didattica, nessuna libreria) ---- */
+  var K = [], H0 = [];
+  (function () {
+    var primes = [], n = 2;
+    while (primes.length < 64) { var p = true; for (var i = 0; i < primes.length && primes[i] * primes[i] <= n; i++) if (n % primes[i] === 0) { p = false; break; } if (p) primes.push(n); n++; }
+    function frac(x) { return ((x - Math.floor(x)) * 4294967296) >>> 0; }
+    for (var j = 0; j < 64; j++) { K.push(frac(Math.cbrt(primes[j]))); if (j < 8) H0.push(frac(Math.sqrt(primes[j]))); }
+  })();
+  function ror(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256(str) {
+    var bytes = new TextEncoder().encode(str), l = bytes.length;
+    var total = Math.ceil((l + 9) / 64) * 64, m = new Uint8Array(total);
+    m.set(bytes); m[l] = 0x80;
+    var dv = new DataView(m.buffer), bits = l * 8;
+    dv.setUint32(total - 8, Math.floor(bits / 4294967296)); dv.setUint32(total - 4, bits >>> 0);
+    var H = H0.slice(), W = new Uint32Array(64);
+    for (var i = 0; i < total; i += 64) {
+      for (var t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4);
+      for (t = 16; t < 64; t++) {
+        var x = W[t - 15], y = W[t - 2];
+        W[t] = (W[t - 16] + (ror(x, 7) ^ ror(x, 18) ^ (x >>> 3)) + W[t - 7] + (ror(y, 17) ^ ror(y, 19) ^ (y >>> 10))) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var t1 = (h + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + W[t]) >>> 0;
+        var t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H = [H[0] + a, H[1] + b, H[2] + c, H[3] + d, H[4] + e, H[5] + f, H[6] + g, H[7] + h].map(function (v) { return v >>> 0; });
+    }
+    return H.map(function (v) { return ("0000000" + v.toString(16)).slice(-8); }).join("");
+  }
+  var h1 = document.getElementById("h1"), h2 = document.getElementById("h2");
+  function hupd() {
+    var a = sha256(h1.value), b = sha256(h2.value), d = 0;
+    for (var i = 0; i < 64; i++) if (a[i] !== b[i]) d++;
+    document.getElementById("h1o").textContent = a;
+    document.getElementById("h2o").textContent = b;
+    document.getElementById("hDiff").textContent = d;
+  }
+  h1.addEventListener("input", hupd); h2.addEventListener("input", hupd); hupd();
+})();
+</script>
+
+</body>
+</html>

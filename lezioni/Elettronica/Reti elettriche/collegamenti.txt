@@ -1,2 +1,2 @@
-# Titolo | indirizzo | tipo | classe
-Verifica di recupero – esercizi di preparazione | https://claude.ai/artifact/MZNkLanmUjyLwHYj8Vd24b | esercizio | 
+# Titolo | indirizzo (link o nome file) | tipo | classe
+Verifica di recupero – esercizi di preparazione | recupero-esercizi-preparazione.pdf | esercizio | 

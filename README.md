@@ -19,7 +19,12 @@ Nella cartella dell'argomento apri o crea `collegamenti.txt` e aggiungi una riga
 
     Titolo | indirizzo | tipo | classe
 
-### 3. Chiedendolo a Claude
+### 3. Un PDF
+Carica il `.pdf` nella cartella dell'argomento: compare da solo (titolo = nome del file).
+Per dargli titolo, tipo e classe aggiungi in `collegamenti.txt` una riga con il nome del file
+al posto dell'indirizzo, es. `Guida al laboratorio | guida-lab.pdf | guida | 5A`.
+
+### 4. Chiedendolo a Claude
 "Pubblica questa lezione nel portale, materia TPSIT, argomento U3".
 
 ## Informazioni facoltative dentro la pagina

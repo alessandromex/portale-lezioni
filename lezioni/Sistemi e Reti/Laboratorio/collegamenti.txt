@@ -1,3 +1,3 @@
-# Titolo | indirizzo | tipo | classe
-Installare Cisco Packet Tracer – Windows e Mac | https://claude.ai/artifact/K9ZBbyLvpEpXYWHdsFFcju | guida | 5A
-Esercitazione: LAN con router e server XAMPP | https://claude.ai/artifact/AporNxvvYVP2LnvPJ6T6Gw | esercizio | 5A
+# Titolo | indirizzo (link o nome file) | tipo | classe
+Installare Cisco Packet Tracer – Windows e Mac | installare-packet-tracer.pdf | guida | 5A
+Esercitazione: LAN con router e server XAMPP | lan-router-xampp.pdf | esercizio | 5A

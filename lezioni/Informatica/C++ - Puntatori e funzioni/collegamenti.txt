@@ -1,2 +1,2 @@
-# Titolo | indirizzo | tipo | classe
-Funzioni in C++: ripasso e test | https://claude.ai/artifact/ChNawe6YvAyrwtQvfNAmNt | esercizio | 4A
+# Titolo | indirizzo (link o nome file) | tipo | classe
+Funzioni in C++: ripasso e test | funzioni-ripasso-e-test.pdf | esercizio | 4A
