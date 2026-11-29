@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="progetto">
+<meta name="portale-classe" content="">
+<meta name="portale-descrizione" content="Progetto di un cabinato arcade in cartone per un portatile.">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bartop arcade in cartone per portatile – progetto</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#23201b;--muted:#6b645a;--line:#ddd5c7;--acc:#c0532b;--acc2:#2b6cb0;--kraft:#d8b98a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+header{background:#23201b;color:#fff;padding:26px 18px}
+header .w{max-width:1000px;margin:auto}
+header h1{margin:0 0 4px;font-size:1.7rem}
+header p{margin:0;opacity:.8}
+nav{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--line)}
+nav .w{max-width:1000px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:6px 10px}
+nav a{white-space:nowrap;color:var(--acc);text-decoration:none;padding:5px 9px;border-radius:6px;font-size:.92rem}
+nav a:hover{background:#f6e7df}
+main{max-width:1000px;margin:auto;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:16px 0}
+h2{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:8px 0}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f3ede3}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.box{border-left:5px solid var(--acc2);background:#eaf1fa;padding:9px 13px;border-radius:6px;margin:10px 0}
+.warn{border-left-color:#c58b12;background:#fdf4e1}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+label{font-size:.88rem;color:var(--muted);display:block}
+input,select{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{background:#f6e7df}
+ol li{margin-bottom:6px}
+.svgwrap{background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:6px}
+svg text{font-family:system-ui,sans-serif}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+footer{max-width:1000px;margin:auto;padding:8px 16px 40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Bartop arcade anni '80 in cartone, con un portatile dentro</h1>
+<p>Progetto completo: misure dei pezzi calcolate sul tuo portatile, sagome, materiali e procedura di montaggio</p>
+</div></header>
+<nav><div class="w">
+<a href="#idea">Idea</a><a href="#misure">Il tuo portatile</a><a href="#fianco">Fianco</a><a href="#pezzi">Distinta pezzi</a><a href="#plancia">Plancia comandi</a><a href="#materiali">Materiali</a><a href="#procedura">Procedura</a><a href="#elettronica">Comandi e software</a><a href="#consigli">Consigli</a>
+</div></nav>
+<main>
+
+<section id="idea">
+<h2>Come funziona il progetto</h2>
+<p>Il portatile resta <b>aperto</b> dentro il mobile. La base appoggia su un <b>ripiano rialzato</b>; lo schermo si vede attraverso una <b>cornice</b> inclinata, come nei cabinati anni '80. Davanti c'è la <b>plancia</b> con joystick e pulsanti arcade, collegati al portatile con un piccolo kit USB. La tastiera del portatile viene coperta da un <b>coperchio removibile</b>, che si solleva quando serve usarla.</p>
+<div class="grid2">
+<div>
+<ul>
+<li><b>Fianchi sagomati</b> a profilo bartop, in doppio strato di cartone.</li>
+<li><b>Ripiano</b> interno per il portatile, alto quanto basta per dare profondità ai pulsanti.</li>
+<li><b>Cornice schermo</b> con finestra su misura del display.</li>
+<li><b>Marquee</b> in alto, retroilluminabile con una striscia LED USB.</li>
+<li><b>Retro apribile</b> con fori di ventilazione per inserire e raffreddare il portatile.</li>
+</ul>
+</div>
+<div class="box warn"><b>Calore:</b> il portatile chiuso in una scatola si scalda. Il progetto lascia aperte le griglie del portatile e prevede fori sul retro e sul fianco. Non usarlo per ore con giochi pesanti e mai con il portatile in carica sotto coperte di cartone senza ventilazione.</div>
+</div>
+</section>
+
+<section id="misure">
+<h2>1. Inserisci le misure del tuo portatile</h2>
+<p>Misura il portatile <b>chiuso</b> (larghezza, profondità, spessore) e poi <b>aperto</b>: l'altezza dello schermo dalla cerniera al bordo superiore e la zona visibile del display. Tutte le misure in <b>cm</b>. Le tabelle e i disegni si aggiornano da soli.</p>
+<div class="presets">
+<button data-p="13">Portatile 13,3"</button><button data-p="14">14"</button><button data-p="15" >15,6"</button><button data-p="17">17,3"</button>
+</div>
+<div class="form">
+<div><label>Larghezza portatile W</label><input id="W" type="number" step="0.5" value="36"></div>
+<div><label>Profondità base D</label><input id="D" type="number" step="0.5" value="24.5"></div>
+<div><label>Spessore base T</label><input id="T" type="number" step="0.1" value="2.2"></div>
+<div><label>Altezza schermo (dalla cerniera) H</label><input id="H" type="number" step="0.5" value="23.5"></div>
+<div><label>Display visibile – larghezza</label><input id="SW" type="number" step="0.5" value="34.5"></div>
+<div><label>Display visibile – altezza</label><input id="SH" type="number" step="0.5" value="19.5"></div>
+<div><label>Inclinazione schermo all'indietro (°)</label><input id="A" type="number" step="1" value="12"></div>
+<div><label>Spessore cartone (doppio strato)</label><input id="C" type="number" step="0.1" value="0.8"></div>
+<div><label>Giocatori</label><select id="P"><option value="1">1 giocatore</option><option value="2" selected>2 giocatori</option></select></div>
+</div>
+<p id="note" class="box"></p>
+</section>
+
+<section id="fianco">
+<h2>2. Sagoma del fianco (×2, ognuno in doppio strato)</h2>
+<p>Disegna questa sagoma su un foglio di cartone usando le <b>coordinate dei punti</b> della tabella: si misura dall'angolo in basso a sinistra (punto 0), <b>x</b> verso destra (profondità) e <b>y</b> verso l'alto (altezza). Il lato sinistro è il <b>davanti</b>, dove sta il giocatore.</p>
+<div class="svgwrap" id="sideSvg"></div>
+<table id="ptTab"></table>
+<div class="box">Le linee tratteggiate nel disegno indicano dove incollare i <b>listelli di appoggio</b> (strisce di cartone piegate a L) per il ripiano, la plancia, il coperchio tastiera e la cornice.</div>
+</section>
+
+<section id="pezzi">
+<h2>3. Distinta dei pezzi da ritagliare</h2>
+<p>Larghezza interna del mobile = larghezza portatile + 4 cm di gioco (minimo 56 cm con 2 giocatori, per avere spazio per due joystick). Tutti i pezzi trasversali hanno questa larghezza e si incollano <b>tra</b> i due fianchi.</p>
+<table id="cutTab"></table>
+<div class="box warn"><b>Verso dell'onda:</b> ritaglia i pannelli lunghi con le onde del cartone (le "righe" interne) <b>perpendicolari</b> alla lunghezza: così non si piegano. Nei pezzi in doppio strato incolla i due strati con le onde <b>incrociate</b> a 90°.</div>
+</section>
+
+<section id="plancia">
+<h2>4. Foratura della plancia comandi</h2>
+<p>Pulsanti arcade da 30 mm: foro Ø <b>2,8–3,0 cm</b>. Joystick: foro Ø <b>2,4 cm</b> per l'asta (la piastra del joystick si fissa sotto con viti e rondelle larghe, oppure con un rinforzo in compensato da 3 mm). Le distanze sono tra i centri dei fori.</p>
+<div class="svgwrap" id="cpSvg"></div>
+<div class="box">Consiglio: incolla <b>sotto</b> la plancia un secondo strato di cartone e, nella zona joystick, una tavoletta di compensato o di cartone pressato. Il joystick viene strattonato e il cartone da solo cede.</div>
+</section>
+
+<section id="materiali">
+<h2>5. Materiali e attrezzi</h2>
+<div class="grid2">
+<div>
+<h3>Cartone e consumabili</h3>
+<ul>
+<li><b>Scatoloni da trasloco</b> grandi o di elettrodomestici (cartone a doppia onda, 5–7 mm). Servono circa 4–6 scatoloni: i fianchi sono i pezzi più grandi (vedi distinta).</li>
+<li>Colla vinilica (per incollare gli strati) e <b>pistola a colla a caldo</b> (per gli assemblaggi).</li>
+<li>Nastro di carta (per tenere i pezzi mentre la colla asciuga).</li>
+<li>Strisce di cartone per i <b>listelli a L</b> e i triangoli di rinforzo negli angoli.</li>
+<li>Carta da pacchi o carta gommata per <b>rivestire i bordi</b> (opzionale).</li>
+<li>Primer/vernice acrilica nera o bianca, oppure fogli adesivi.</li>
+<li>Foglio di acetato o plexiglass sottile per marquee (opzionale).</li>
+<li>Velcro adesivo per bloccare il portatile sul ripiano.</li>
+</ul>
+</div>
+<div>
+<h3>Attrezzi</h3>
+<ul>
+<li>Cutter robusto con lame di ricambio e <b>righello metallico</b> da 60–100 cm.</li>
+<li>Tappetino da taglio o un vecchio pannello di legno.</li>
+<li>Squadra, matita, metro, compasso (per i fori) o un tubo da 3 cm come sagoma.</li>
+<li>Fustella/fresa a tazza da 28–30 mm (opzionale: fori più puliti).</li>
+<li>Pennello o rullino, pinze per tenere gli strati in pressione.</li>
+</ul>
+<h3>Elettronica</h3>
+<ul>
+<li><b>Kit arcade USB "zero delay"</b>: encoder USB + joystick + pulsanti 30 mm + cavi (1 o 2 giocatori). Il portatile lo vede come un gamepad, senza driver.</li>
+<li>Hub USB se il portatile ha poche porte.</li>
+<li>Striscia LED USB per il marquee (opzionale).</li>
+<li>Prolunga USB-C/alimentatore per tenere il portatile carico.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="procedura">
+<h2>6. Procedura di costruzione</h2>
+<ol>
+<li><b>Prepara il cartone.</b> Apri gli scatoloni, togli punti metallici e nastro, appiattiscili. Scegli le parti senza pieghe per fianchi, plancia e cornice; le parti con pieghe vanno bene per fondo, ripiano e rinforzi.</li>
+<li><b>Traccia i fianchi.</b> Su un foglio disegna la sagoma con le coordinate della sezione 2, collegando i punti con il righello. Ritaglia il primo fianco, poi usalo come <b>dima</b> per gli altri tre strati (2 fianchi × 2 strati).</li>
+<li><b>Incolla gli strati</b> di ogni fianco con colla vinilica e onde incrociate. Metti dei pesi sopra (libri) per almeno un'ora: un fianco storto rende storto tutto il mobile.</li>
+<li><b>Traccia le linee interne</b> sui fianchi: ripiano, plancia, coperchio tastiera, cornice, marquee, tetto (linee tratteggiate del disegno). Incolla lungo queste linee i <b>listelli a L</b> (strisce da 3 cm piegate a 90°): faranno da appoggio ai pannelli.</li>
+<li><b>Ritaglia i pezzi trasversali</b> della distinta (sezione 3). Controlla che abbiano tutti la stessa larghezza: è la misura più importante.</li>
+<li><b>Monta la scatola base:</b> fondo + frontale + retro inferiore tra i due fianchi, con colla a caldo sui listelli. Controlla con la squadra che gli angoli siano a 90°.</li>
+<li><b>Monta il ripiano del portatile</b> all'altezza indicata e sostienilo sotto con 2–3 "colonne" di cartone (rotoli o scatolette) perché il portatile non lo faccia flettere.</li>
+<li><b>Fora la plancia</b> (sezione 4): traccia i centri, disegna i cerchi con il compasso e taglia con il cutter a piccoli tratti, tenendo la lama verticale. Prova i pulsanti prima di incollarla. Rinforza sotto la zona joystick.</li>
+<li><b>Ritaglia la cornice</b> con la finestra della misura del display, centrata in larghezza. Il bordo inferiore della finestra deve trovarsi poco sopra il coperchio tastiera.</li>
+<li><b>Monta marquee, sotto-marquee e tetto.</b> Il marquee può essere un rettangolo aperto chiuso da una stampa su carta lucida o acetato, illuminato da dietro dalla striscia LED.</li>
+<li><b>Prepara il retro apribile:</b> il pannello posteriore superiore si incerniera in alto con nastro telato (o si fissa con velcro) per infilare il portatile. Fai una <b>griglia di fori</b> Ø 2–3 cm in corrispondenza delle uscite d'aria del portatile e un passaggio per i cavi.</li>
+<li><b>Coperchio tastiera:</b> pannello appoggiato sui listelli, non incollato, con una linguetta per sollevarlo.</li>
+<li><b>Finitura:</b> rivesti i bordi tagliati con carta gommata o nastro di carta, dai una mano di primer e poi colora. Le grafiche laterali si possono stampare a pezzi in A4 e incollare.</li>
+<li><b>Monta l'elettronica</b> (sezione 7), fissa il portatile con il velcro, chiudi e prova.</li>
+</ol>
+</section>
+
+<section id="elettronica">
+<h2>7. Comandi e software</h2>
+<ul>
+<li><b>Cablaggio:</b> ogni pulsante ha due linguette (microswitch): una va al cavo del suo ingresso sull'encoder, l'altra alla massa comune (il kit ha cavi già pronti a catena). Il joystick si collega con il connettore a 5 poli.</li>
+<li><b>Collegamento:</b> l'encoder va in una porta USB del portatile; Windows/Linux lo riconoscono come controller di gioco.</li>
+<li><b>Software:</b> un frontend tipo <b>RetroArch</b> (con il core MAME) o <b>Batocera</b> avviato da chiavetta USB. Si configurano i tasti una volta sola dal menu "input".</li>
+<li><b>Giochi:</b> usa giochi <b>legalmente disponibili</b>: homebrew gratuiti, titoli rilasciati liberamente dagli autori, raccolte arcade acquistate. Le ROM dei giochi commerciali sono protette da diritto d'autore.</li>
+<li>Pulsanti consigliati: 6 per giocatore + <b>START</b> e <b>COIN/SELECT</b> per ognuno.</li>
+</ul>
+</section>
+
+<section id="consigli">
+<h2>8. Consigli</h2>
+<ul>
+<li><b>Prima un prototipo:</b> fai la sagoma del fianco su un foglio di carta da pacchi e prova la posizione del portatile prima di tagliare il cartone buono.</li>
+<li><b>Tagli dritti:</b> più passate leggere con il cutter, non una sola forte. Lama nuova per i fori.</li>
+<li><b>Rigidità:</b> triangoli di cartone incollati negli angoli interni rendono il mobile molto più solido.</li>
+<li><b>Peso:</b> non appoggiare il mobile su superfici morbide; il fondo deve stare piano.</li>
+<li><b>Come progetto scolastico</b> si presta a lavoro di gruppo: disegno tecnico (sagome e quote), cablaggio dell'encoder, configurazione del software, grafica del marquee.</li>
+</ul>
+</section>
+</main>
+<footer>Progetto originale per bartop arcade in cartone · le misure sono calcolate automaticamente: verificale sempre sul tuo portatile prima di tagliare.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const presets={13:[31,21.5,1.8,20,29.5,16.5],14:[32.5,22.5,1.9,21.5,31,17.5],15:[36,24.5,2.2,23.5,34.5,19.5],17:[40,27,2.5,26,38.5,21.5]};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=presets[b.dataset.p];['W','D','T','H','SW','SH'].forEach((k,i)=>$(k).value=v[i]);calc();});
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
+const f=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
+
+function calc(){
+  const W=+$('W').value,D=+$('D').value,T=+$('T').value,H=+$('H').value,SW=+$('SW').value,SH=+$('SH').value,A=+$('A').value*Math.PI/180,C=+$('C').value,P=+$('P').value;
+  const Wi=Math.max(W+4,P==2?56:0);           // larghezza interna
+  const CP=P==2?20:18;                         // profondità zona comandi davanti al portatile
+  const S=8;                                   // altezza ripiano portatile
+  const yFront=9.5;                            // altezza bordo anteriore plancia
+  const yCov=S+C+T+1;                          // quota coperchio tastiera
+  const xL0=CP;                                // inizio base portatile
+  const xH=xL0+D;                              // cerniera
+  const yH=S+C+T*0.6;                          // quota cerniera
+  const xT=xH+H*Math.sin(A), yT=yH+H*Math.cos(A); // bordo superiore schermo
+  const xB0=xH-1.2, yB0=yCov;                  // base cornice
+  const xB1=xT-1.2, yB1=yT+1.5;                // sommità cornice
+  const xM=xB1-4, yMtop=yB1+11;                // marquee
+  const xBack=Math.max(xT+6, xH+9);            // retro
+  const pts=[[0,0],[0,yFront],[xL0,yCov],[xB0,yB0],[xB1,yB1],[xM,yB1+1.5],[xM,yMtop],[xBack,yMtop],[xBack,0]];
+  const names=['Spigolo anteriore in basso','Bordo anteriore plancia','Fine plancia / inizio coperchio tastiera','Base della cornice schermo','Sommità della cornice','Sotto-marquee (sporgenza)','Spigolo anteriore del tetto','Spigolo posteriore del tetto','Spigolo posteriore in basso'];
+  // tabella punti
+  let t='<tr><th>Punto</th><th>Dove</th><th>x (cm)</th><th>y (cm)</th></tr>';
+  pts.forEach((p,i)=>t+=`<tr><td>${i}</td><td>${names[i]}</td><td class="n">${f(p[0])}</td><td class="n">${f(p[1])}</td></tr>`);
+  $('ptTab').innerHTML=t;
+  // svg fianco
+  const sc=Math.min(860/(xBack+20),420/(yMtop+12)), ox=40, oy=yMtop*sc+30;
+  const X=x=>ox+x*sc, Y=y=>oy-y*sc;
+  let s=`<svg viewBox="0 0 ${X(xBack)+70} ${oy+40}" width="100%">`;
+  s+=`<polygon points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="#e9d6b4" stroke="#23201b" stroke-width="2"/>`;
+  // laptop
+  s+=`<rect x="${X(xL0)}" y="${Y(S+C+T)}" width="${D*sc}" height="${T*sc}" fill="#555"/>`;
+  s+=`<line x1="${X(xH)}" y1="${Y(yH)}" x2="${X(xT)}" y2="${Y(yT)}" stroke="#555" stroke-width="${0.9*sc}"/>`;
+  // linee interne
+  const dash=(x1,y1,x2,y2,lab)=>`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="#c0532b" stroke-width="1.5" stroke-dasharray="6 4"/>`+(lab?`<text x="${(X(x1)+X(x2))/2}" y="${(Y(y1)+Y(y2))/2-6}" font-size="11" fill="#c0532b" text-anchor="middle">${lab}</text>`:'');
+  s+=dash(xL0-1,S,xBack,S,'ripiano portatile (y='+f(S)+')');
+  s+=dash(0,yFront,xL0,yCov,'plancia');
+  s+=dash(xL0,yCov,xB0,yB0,'coperchio tastiera');
+  s+=dash(xB0,yB0,xB1,yB1,'');
+  s+=dash(xM,yB1+1.5,xBack,yB1+1.5,'sotto-marquee');
+  // punti
+  pts.forEach((p,i)=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="#2b6cb0"/><text x="${X(p[0])+(i>=7?8:-8)}" y="${Y(p[1])-6}" font-size="12" font-weight="700" fill="#2b6cb0" text-anchor="${i>=7?'start':'end'}">${i}</text>`);
+  // quote
+  s+=`<line x1="${X(0)}" y1="${oy+18}" x2="${X(xBack)}" y2="${oy+18}" stroke="#23201b"/><text x="${(X(0)+X(xBack))/2}" y="${oy+33}" font-size="12" text-anchor="middle">profondità ${f(xBack)} cm</text>`;
+  s+=`<line x1="${X(xBack)+18}" y1="${Y(0)}" x2="${X(xBack)+18}" y2="${Y(yMtop)}" stroke="#23201b"/><text x="${X(xBack)+24}" y="${(Y(0)+Y(yMtop))/2}" font-size="12">${f(yMtop)} cm</text>`;
+  s+=`<text x="${X(1)}" y="${oy-6}" font-size="11">DAVANTI</text><text x="${X(xBack)-4}" y="${oy-6}" font-size="11" text-anchor="end">RETRO</text>`;
+  s+=`<text x="${X(xL0+D/2)}" y="${Y(S+C+T)-4}" font-size="11" fill="#fff" text-anchor="middle"></text>`;
+  s+='</svg>'; $('sideSvg').innerHTML=s;
+
+  // distinta
+  const len=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const bezL=len([xB0,yB0],[xB1,yB1]);
+  const rows=[
+    ['Fianchi (sagoma sez. 2)', '4 (2 per lato)', f(xBack)+' × '+f(yMtop),'Ritaglio sagomato, doppio strato'],
+    ['Fondo','1',f(Wi)+' × '+f(xBack),''],
+    ['Frontale basso','1',f(Wi)+' × '+f(yFront),'Si può forare per una porta USB'],
+    ['Plancia comandi','2 (doppio strato)',f(Wi)+' × '+f(len([0,yFront],[xL0,yCov])+1),'Forata, vedi sez. 4'],
+    ['Ripiano portatile','1 (doppio)',f(Wi)+' × '+f(xBack-xL0+1),'Sostenuto da 2–3 colonne di cartone alte '+f(S-C)+' cm'],
+    ['Coperchio tastiera (removibile)','1',f(Wi)+' × '+f(len([xL0,yCov],[xB0,yB0])),'Non incollare: si solleva'],
+    ['Cornice schermo','1',f(Wi)+' × '+f(bezL+1),'Finestra '+f(SW)+' × '+f(SH)+', centrata; bordo inferiore a 1,5 cm dalla base'],
+    ['Sotto-marquee (mensola luce)','1',f(Wi)+' × '+f(xBack-xM),''],
+    ['Marquee frontale','1',f(Wi)+' × '+f(yMtop-yB1-1.5),'Rettangolo con finestra per la grafica'],
+    ['Tetto','1',f(Wi)+' × '+f(xBack-xM),''],
+    ['Retro superiore (apribile)','1',f(Wi)+' × '+f(yMtop-S),'Fori di ventilazione + passaggio cavi'],
+    ['Retro inferiore','1',f(Wi)+' × '+f(S),''],
+    ['Listelli a L (appoggi)','circa 12','strisce 3 × (lunghezza lato)','Piegati a 90°, incollati sui fianchi'],
+    ['Triangoli di rinforzo','8–10','cateti 5 × 5','Negli angoli interni'],
+  ];
+  let c='<tr><th>Pezzo</th><th>Quantità</th><th>Misura (cm)</th><th>Note</th></tr>';
+  rows.forEach(r=>c+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`);
+  $('cutTab').innerHTML=c;
+  $('note').innerHTML=`Mobile finito: circa <b>${f(Wi+2*C)} cm</b> di larghezza × <b>${f(xBack)} cm</b> di profondità × <b>${f(yMtop)} cm</b> di altezza. Larghezza interna <b>${f(Wi)} cm</b>. Il fianco più grande richiede un pezzo di cartone di almeno ${f(xBack+2)} × ${f(yMtop+2)} cm.`;
+
+  // plancia
+  const cpL=len([0,yFront],[xL0,yCov])+1, cs=Math.min(860/(Wi+10),300/(cpL+6));
+  const PX=x=>20+x*cs, PY=y=>20+y*cs;
+  let p=`<svg viewBox="0 0 ${PX(Wi)+30} ${PY(cpL)+50}" width="100%"><rect x="${PX(0)}" y="${PY(0)}" width="${Wi*cs}" height="${cpL*cs}" fill="#e9d6b4" stroke="#23201b" stroke-width="2"/>`;
+  p+=`<text x="${PX(Wi/2)}" y="${PY(cpL)+18}" font-size="11" text-anchor="middle">↑ lato schermo (dietro) · lato giocatore (davanti) ↓ · ${f(Wi)} × ${f(cpL)} cm</text>`;
+  const players=P==2?[Wi*0.25,Wi*0.75]:[Wi*0.5];
+  const yc=cpL*0.5;
+  const hole=(x,y,r,lab,col)=>`<circle cx="${PX(x)}" cy="${PY(y)}" r="${r*cs}" fill="#fff" stroke="${col}" stroke-width="2"/>`+(lab?`<text x="${PX(x)}" y="${PY(y)+3}" font-size="9" text-anchor="middle">${lab}</text>`:'');
+  players.forEach((cx,i)=>{
+    const jx=cx-6.5;
+    p+=hole(jx,yc,1.2,'J','#c0532b');
+    // 6 pulsanti: due file a passo 3,8 cm (layout "Japanese" semplificato)
+    const bx=cx-1.5, pitch=3.8;
+    for(let r=0;r<2;r++)for(let k=0;k<3;k++){p+=hole(bx+k*pitch+(r?0.6:0),yc-2+r*3.8,1.45,'','#2b6cb0');}
+    p+=hole(cx-5,3.2,1.45,'ST','#555')+hole(cx-1.5,3.2,1.45,'C','#555');
+    p+=`<text x="${PX(cx)}" y="${PY(cpL)-6}" font-size="11" text-anchor="middle">Giocatore ${i+1}</text>`;
+  });
+  // quote giocatore 1
+  const cx1=players[0];
+  p+=`<text x="${PX(cx1-6.5)}" y="${PY(yc)-18}" font-size="10" text-anchor="middle">joystick Ø2,4</text>`;
+  p+='</svg>';
+  $('cpSvg').innerHTML=p+`<table><tr><th>Foro</th><th>Posizione del centro: x dal bordo sinistro della plancia, y dal bordo posteriore (lato schermo)</th></tr>
+  ${players.map((cx,i)=>`<tr><td>G${i+1} joystick (Ø 2,4)</td><td>x = ${f(cx-6.5)} · y = ${f(yc)}</td></tr>
+  <tr><td>G${i+1} 6 pulsanti (Ø 2,9)</td><td>fila alta y = ${f(yc-2)}, fila bassa y = ${f(yc+1.8)}; x da ${f(cx-1.5)} con passo 3,8 (fila bassa spostata di +0,6)</td></tr>
+  <tr><td>G${i+1} START / COIN (Ø 2,9)</td><td>x = ${f(cx-5)} e ${f(cx-1.5)} · y = 3,2</td></tr>`).join('')}</table>`;
+}
+calc();
+</script>
+</body>
+</html>

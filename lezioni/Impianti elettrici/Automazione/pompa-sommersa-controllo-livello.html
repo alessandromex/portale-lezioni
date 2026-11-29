@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="Professionale">
+<meta name="portale-descrizione" content="Comando di una pompa con due sensori di livello e autoritenuta, con simulatore.">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comando di una pompa sommersa con controllo di livello</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#5b6575; --line:#d9dee6;
+    --blue:#1f5fbf; --blue-l:#e8f0fc; --green:#1f8a4c; --green-l:#e6f5ec;
+    --red:#c0392b; --red-l:#fbeaea; --amber:#b7791f; --amber-l:#fdf4e3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:#17324f;color:#fff;padding:28px 20px}
+  header .wrap{max-width:980px;margin:auto}
+  header h1{margin:0 0 6px;font-size:1.8rem}
+  header p{margin:0;opacity:.85}
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:980px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px}
+  nav a{white-space:nowrap;text-decoration:none;color:var(--blue);padding:6px 10px;border-radius:6px;font-size:.92rem}
+  nav a:hover{background:var(--blue-l)}
+  main{max-width:980px;margin:auto;padding:16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:18px 0}
+  h2{margin-top:0;color:#17324f;font-size:1.35rem}
+  h3{color:#17324f;margin-bottom:6px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:#eef2f7}
+  .box{border-left:5px solid var(--blue);background:var(--blue-l);padding:10px 14px;border-radius:6px;margin:12px 0}
+  .ok{border-left-color:var(--green);background:var(--green-l)}
+  .warn{border-left-color:var(--amber);background:var(--amber-l)}
+  .danger{border-left-color:var(--red);background:var(--red-l)}
+  .tag{display:inline-block;font-weight:600;font-family:ui-monospace,Consolas,monospace;background:#eef2f7;border-radius:4px;padding:0 5px}
+  details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:#fbfcfd}
+  summary{cursor:pointer;font-weight:600;color:var(--blue)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  svg text{font-family:system-ui,sans-serif}
+  /* simulatore */
+  .sim{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+  @media(max-width:760px){.sim{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+  .panel h4{margin:0 0 8px}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;cursor:pointer}
+  button.on{background:#17324f;color:#fff;border-color:#17324f}
+  button.green{background:var(--green);color:#fff;border-color:var(--green)}
+  button.red{background:var(--red);color:#fff;border-color:var(--red)}
+  .lamps{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .lamp{display:flex;align-items:center;gap:6px;font-size:.88rem}
+  .dot{width:16px;height:16px;border-radius:50%;background:#cfd5dd;border:1px solid #999}
+  .dot.g{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+  .dot.y{background:#f1c40f;box-shadow:0 0 8px #f1c40f}
+  .dot.r{background:#e74c3c;box-shadow:0 0 8px #e74c3c}
+  .log{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;background:#111a24;color:#cfe3ff;border-radius:8px;padding:8px;height:120px;overflow:auto;margin-top:10px}
+  footer{max-width:980px;margin:auto;padding:10px 16px 40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Comando di una pompa sommersa con controllo di livello</h1>
+  <p>Lezione di laboratorio – Impianti elettrici civili e automazione · Istituto professionale</p>
+</div></header>
+
+<nav><div class="wrap">
+  <a href="#foto">1. La postazione</a>
+  <a href="#problema">2. Il problema</a>
+  <a href="#simboli">3. Simboli</a>
+  <a href="#schema">4. Schema</a>
+  <a href="#ciclo">5. Funzionamento</a>
+  <a href="#simulatore">6. Simulatore</a>
+  <a href="#esempi">7. Esempi</a>
+  <a href="#guasti">8. Ricerca guasti</a>
+  <a href="#sicurezza">9. Sicurezza</a>
+  <a href="#esercizi">10. Esercizi</a>
+</div></nav>
+
+<main>
+
+<section id="obiettivi">
+  <h2>Obiettivi della lezione</h2>
+  <ul>
+    <li>Riconoscere i componenti di un quadro di comando per una pompa.</li>
+    <li>Leggere e disegnare lo <b>schema funzionale</b> (di comando) e lo <b>schema di potenza</b>.</li>
+    <li>Capire a cosa serve l'<b>autoritenuta</b> e perché servono <b>due</b> sensori di livello (minimo e massimo).</li>
+    <li>Distinguere il funzionamento <b>automatico</b> da quello <b>manuale</b>.</li>
+    <li>Cercare un guasto con il tester seguendo lo schema.</li>
+  </ul>
+</section>
+
+<section id="foto">
+  <h2>1. Che cosa c'è sul banco</h2>
+  <p>La postazione simula l'impianto che riempie un serbatoio con una <b>pompa sommersa</b> (per esempio una pompa nel pozzo che manda acqua in una cisterna). Partendo dalla foto, i componenti sono:</p>
+  <table>
+    <tr><th>Componente sul banco</th><th>Sigla</th><th>A cosa serve</th></tr>
+    <tr><td>Tavoletta di legno con due finecorsa a leva e rotella, scritte <b>MIN</b> e <b>MAX</b></td><td><span class="tag">SL1</span> <span class="tag">SL2</span></td><td>Simulano i <b>sensori di livello</b> (galleggianti): uno sente il livello minimo, l'altro il livello massimo dell'acqua.</td></tr>
+    <tr><td>Relè su zoccolo (blu) al centro del pannello</td><td><span class="tag">KA</span></td><td>È il "cervello" dell'impianto: la sua bobina comanda i contatti che accendono la pompa e fanno l'autoritenuta.</td></tr>
+    <tr><td>Morsettiera bianca</td><td><span class="tag">X1</span></td><td>Punto di collegamento ordinato tra quadro, sensori e pulsantiera. Ogni filo ha il suo morsetto numerato.</td></tr>
+    <tr><td>Presa scritta <b>"Pompa sommersa"</b></td><td><span class="tag">XS</span></td><td>Uscita di potenza: qui si collega la pompa (il carico).</td></tr>
+    <tr><td>Scatola <b>AVV. MAN</b> (pulsante verde)</td><td><span class="tag">SB2</span></td><td>Avviamento manuale della pompa.</td></tr>
+    <tr><td>Scatola <b>ARR. MAN</b></td><td><span class="tag">SB1</span></td><td>Arresto manuale della pompa.</td></tr>
+    <tr><td>Pulsantiera con <b>AUT – MAN – STOP</b> (4-5-6)</td><td><span class="tag">SA</span></td><td>Scelta della modalità: automatico, manuale, fermo.</td></tr>
+    <tr><td>Pulsantiera con <b>P.R – G1 – G2</b> (1-2-3)</td><td><span class="tag">HL1</span> <span class="tag">HL2</span> <span class="tag">HL3</span></td><td>Segnalazioni: pompa in marcia, livello minimo (galleggiante 1), livello massimo (galleggiante 2).</td></tr>
+    <tr><td>Banco di alimentazione con interruttore ON/OFF</td><td><span class="tag">QF</span></td><td>Alimenta e protegge il circuito.</td></tr>
+  </table>
+  <div class="box warn"><b>Nota per il docente:</b> le sigle e il significato delle scritte "P.R / G1 / G2" sono ricostruiti dalla foto. Se nel vostro montaggio i morsetti o le spie hanno un altro significato, correggete la tabella prima di distribuirla.</div>
+</section>
+
+<section id="problema">
+  <h2>2. Il problema da risolvere</h2>
+  <p>Vogliamo che il serbatoio <b>non resti mai vuoto</b> e <b>non trabocchi</b>. In automatico:</p>
+  <ol>
+    <li>quando l'acqua scende sotto il <b>minimo</b>, la pompa <b>parte</b>;</li>
+    <li>la pompa continua a funzionare anche quando l'acqua supera il minimo;</li>
+    <li>quando l'acqua arriva al <b>massimo</b>, la pompa si <b>ferma</b>;</li>
+    <li>la pompa resta ferma finché l'acqua, consumata, non torna sotto il minimo.</li>
+  </ol>
+  <div class="box"><b>Domanda chiave:</b> perché non basta un solo galleggiante? Se usassimo solo il minimo, la pompa partirebbe e si fermerebbe di continuo appena l'acqua supera di poco il livello (si dice che <b>"pendola"</b>). Con due livelli otteniamo un <b>intervallo di lavoro</b> (isteresi): la pompa fa cicli lunghi e si consuma meno.</div>
+</section>
+
+<section id="simboli">
+  <h2>3. I simboli che usiamo</h2>
+  <svg viewBox="0 0 900 170" width="100%" aria-label="Simboli">
+    <g stroke="#1d2430" stroke-width="2" fill="none">
+      <!-- NO -->
+      <line x1="20" y1="60" x2="60" y2="60"/><line x1="60" y1="60" x2="95" y2="42"/><line x1="100" y1="60" x2="140" y2="60"/><line x1="100" y1="52" x2="100" y2="60"/>
+      <!-- NC -->
+      <line x1="200" y1="60" x2="240" y2="60"/><line x1="240" y1="60" x2="285" y2="52"/><line x1="280" y1="46" x2="280" y2="60"/><line x1="280" y1="60" x2="320" y2="60"/>
+      <!-- pulsante NO -->
+      <line x1="380" y1="60" x2="420" y2="60"/><line x1="420" y1="60" x2="455" y2="42"/><line x1="460" y1="60" x2="500" y2="60"/><line x1="460" y1="52" x2="460" y2="60"/>
+      <line x1="440" y1="50" x2="440" y2="25" stroke-dasharray="3 3"/><line x1="430" y1="25" x2="450" y2="25"/><line x1="430" y1="25" x2="430" y2="30"/><line x1="450" y1="25" x2="450" y2="30"/>
+      <!-- bobina -->
+      <line x1="560" y1="60" x2="590" y2="60"/><rect x="590" y="45" width="40" height="30"/><line x1="630" y1="60" x2="660" y2="60"/>
+      <!-- lampada -->
+      <line x1="720" y1="60" x2="750" y2="60"/><circle cx="765" cy="60" r="15"/><line x1="754" y1="49" x2="776" y2="71"/><line x1="776" y1="49" x2="754" y2="71"/><line x1="780" y1="60" x2="810" y2="60"/>
+    </g>
+    <g font-size="13" fill="#1d2430" text-anchor="middle">
+      <text x="80" y="100">Contatto NA (NO)</text><text x="80" y="118">normalmente aperto</text>
+      <text x="260" y="100">Contatto NC</text><text x="260" y="118">normalmente chiuso</text>
+      <text x="440" y="100">Pulsante NA</text><text x="440" y="118">(si chiude se premuto)</text>
+      <text x="610" y="100">Bobina del relè KA</text><text x="610" y="118">(eccitata = contatti cambiano)</text>
+      <text x="765" y="100">Lampada di</text><text x="765" y="118">segnalazione HL</text>
+    </g>
+  </svg>
+  <div class="box ok"><b>Regola d'oro:</b> negli schemi i contatti si disegnano sempre <b>a riposo</b>: bobina non alimentata, pulsanti non premuti, galleggianti in basso (serbatoio vuoto).</div>
+</section>
+
+<section id="schema">
+  <h2>4. Lo schema</h2>
+  <h3>4.1 Schema funzionale (circuito di comando)</h3>
+  <p>Si legge da sinistra (fase L) a destra (neutro N). Ogni riga orizzontale è un <b>ramo</b>. Una bobina o una lampada si accende quando c'è un percorso chiuso dalla fase al neutro.</p>
+  <div id="ladderStatic"></div>
+  <table>
+    <tr><th>Ramo</th><th>Cosa fa</th></tr>
+    <tr><td>1 – Automatico</td><td>Selettore in AUT → passa per SL2 (MAX, NC) → SL1 (MIN, NC) <b>oppure</b> il contatto di autoritenuta KA → bobina KA.</td></tr>
+    <tr><td>2 – Manuale</td><td>Selettore in MAN → SB1 arresto (NC) → SB2 avvio (NA) <b>oppure</b> autoritenuta KA → SL2 (MAX) di sicurezza → bobina KA.</td></tr>
+    <tr><td>3 – Spia pompa</td><td>Contatto NA di KA → HL1 "P.R." (pompa in marcia).</td></tr>
+    <tr><td>4, 5 – Spie livello</td><td>Contatti ausiliari dei finecorsa → HL2 livello minimo, HL3 livello massimo.</td></tr>
+  </table>
+
+  <h3>4.2 Schema di potenza</h3>
+  <div class="grid2">
+    <svg viewBox="0 0 420 230" width="100%" aria-label="Schema di potenza">
+      <g stroke="#1d2430" stroke-width="2" fill="none">
+        <line x1="40" y1="20" x2="40" y2="70"/><line x1="120" y1="20" x2="120" y2="70"/><line x1="200" y1="20" x2="200" y2="70"/>
+        <rect x="25" y="70" width="110" height="30" stroke-dasharray="4 3"/>
+        <line x1="40" y1="100" x2="40" y2="120"/><line x1="40" y1="120" x2="62" y2="140"/><line x1="40" y1="148" x2="40" y2="175"/>
+        <line x1="120" y1="100" x2="120" y2="120"/><line x1="120" y1="120" x2="142" y2="140"/><line x1="120" y1="148" x2="120" y2="175"/>
+        <line x1="52" y1="130" x2="132" y2="130" stroke-dasharray="4 3"/>
+        <line x1="40" y1="175" x2="40" y2="200"/><line x1="120" y1="175" x2="120" y2="200"/><line x1="200" y1="70" x2="200" y2="200"/>
+        <circle cx="120" cy="215" r="0"/>
+        <path d="M30 200 H210 V225 H30 Z"/>
+      </g>
+      <g font-size="12" fill="#1d2430">
+        <text x="34" y="15">L</text><text x="114" y="15">N</text><text x="194" y="15">PE</text>
+        <text x="140" y="90">QF (magnetotermico</text><text x="140" y="104">differenziale)</text>
+        <text x="150" y="145">KA (contatti di potenza)</text>
+        <text x="60" y="218">XS presa "Pompa sommersa"</text>
+      </g>
+    </svg>
+    <div>
+      <p>La pompa è il carico di <b>potenza</b>: non passa mai attraverso i pulsanti, ma attraverso i <b>contatti del relè KA</b>. I pulsanti e i galleggianti lavorano solo sul circuito di comando.</p>
+      <p>Il relè interrompe <b>sia la fase sia il neutro</b> (sezionamento bipolare). Il conduttore di protezione <b>PE</b> (giallo-verde) arriva sempre alla presa e non viene mai interrotto.</p>
+      <div class="box warn">Controllate che la corrente della pompa (vedi la targa) sia minore della corrente massima dei contatti del relè. Per pompe di potenza elevata si usa un <b>contattore</b> al posto del relè.</div>
+    </div>
+  </div>
+</section>
+
+<section id="ciclo">
+  <h2>5. Il funzionamento passo per passo (AUT)</h2>
+  <table>
+    <tr><th>Fase</th><th>Livello acqua</th><th>SL1 (MIN, NC)</th><th>SL2 (MAX, NC)</th><th>Autoritenuta KA</th><th>Pompa</th></tr>
+    <tr><td>A</td><td>sotto il minimo</td><td>chiuso</td><td>chiuso</td><td>–</td><td><b style="color:var(--green)">PARTE</b></td></tr>
+    <tr><td>B</td><td>tra minimo e massimo (sale)</td><td><b>aperto</b></td><td>chiuso</td><td><b>chiusa: mantiene KA</b></td><td><b style="color:var(--green)">MARCIA</b></td></tr>
+    <tr><td>C</td><td>arriva al massimo</td><td>aperto</td><td><b>aperto</b></td><td>si apre</td><td><b style="color:var(--red)">SI FERMA</b></td></tr>
+    <tr><td>D</td><td>tra massimo e minimo (scende)</td><td>aperto</td><td>chiuso</td><td>aperta</td><td><b style="color:var(--red)">FERMA</b></td></tr>
+    <tr><td>A</td><td>di nuovo sotto il minimo</td><td>chiuso</td><td>chiuso</td><td>–</td><td><b style="color:var(--green)">RIPARTE</b></td></tr>
+  </table>
+  <div class="box"><b>Il trucco sta nella fase B e nella fase D:</b> il livello è lo stesso (tra minimo e massimo), ma la pompa in B è accesa e in D è spenta. A deciderlo è l'autoritenuta, cioè la "memoria" del relè: si ricorda se stava funzionando.</div>
+</section>
+
+<section id="simulatore">
+  <h2>6. Simulatore</h2>
+  <p>Prova tu: scegli la modalità e guarda come cambiano i contatti nello schema. I tratti <b style="color:var(--green)">verdi</b> sono quelli percorsi dalla corrente.</p>
+  <div class="sim">
+    <div class="panel">
+      <h4>Modalità (SA)</h4>
+      <div class="btns">
+        <button data-mode="AUT">AUT</button><button data-mode="MAN">MAN</button><button data-mode="STOP" class="on">STOP</button>
+      </div>
+      <h4>Pulsanti manuali</h4>
+      <div class="btns">
+        <button class="green" id="bAvv">AVV. MAN</button><button class="red" id="bArr">ARR. MAN</button>
+      </div>
+      <h4>Acqua</h4>
+      <div class="btns"><button id="bCons">Consumo: ON</button><button id="bReset">Svuota</button></div>
+      <svg viewBox="0 0 200 220" width="100%" id="tank"></svg>
+      <div class="lamps">
+        <div class="lamp"><span class="dot" id="hl1"></span>P.R. pompa</div>
+        <div class="lamp"><span class="dot" id="hl2"></span>G1 min</div>
+        <div class="lamp"><span class="dot" id="hl3"></span>G2 max</div>
+      </div>
+    </div>
+    <div>
+      <div id="ladderSim"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</section>
+
+<section id="esempi">
+  <h2>7. Esempi</h2>
+
+  <h3>Esempio 1 – Quanto dura un ciclo della pompa?</h3>
+  <p>Un serbatoio contiene <b>200 litri</b> tra il livello minimo e il livello massimo. La pompa porta <b>40 L/min</b>; nello stesso tempo l'abitazione consuma in media <b>10 L/min</b>.</p>
+  <ul>
+    <li>Mentre la pompa lavora, il livello sale di 40 − 10 = <b>30 L/min</b>.</li>
+    <li>Tempo di funzionamento: 200 / 30 ≈ <b>6,7 minuti</b>.</li>
+    <li>Pompa ferma: il livello scende di 10 L/min, quindi 200 / 10 = <b>20 minuti</b> prima di ripartire.</li>
+    <li>Un ciclo completo dura circa 27 minuti, quindi circa <b>2 avviamenti all'ora</b>.</li>
+  </ul>
+  <div class="box ok">Se mettessimo i due galleggianti più vicini (es. 50 L di differenza), gli avviamenti diventerebbero circa 9 all'ora: la pompa si scalda e si consuma prima. <b>Più distanza tra MIN e MAX = meno avviamenti.</b></div>
+
+  <h3>Esempio 2 – Cosa succede se dimentico l'autoritenuta?</h3>
+  <p>Senza il contatto KA in parallelo a SL1, la bobina resta alimentata solo finché SL1 è chiuso, cioè solo sotto il minimo. Appena l'acqua supera il minimo la pompa si spegne, il livello scende di poco e la pompa riparte: si accende e si spegne decine di volte al minuto (<b>pendolamento</b>). Il livello massimo non viene mai raggiunto.</p>
+  <p>Nel simulatore puoi vederlo: osserva la fase B, è il contatto KA che "tiene in piedi" il ramo.</p>
+
+  <h3>Esempio 3 – Variante: svuotamento di un pozzetto</h3>
+  <p>Se la pompa deve <b>svuotare</b> (per esempio l'acqua piovana in un pozzetto), la logica si inverte: deve partire quando l'acqua arriva al <b>massimo</b> e fermarsi al <b>minimo</b>.</p>
+  <table>
+    <tr><th></th><th>Riempimento (il nostro banco)</th><th>Svuotamento</th></tr>
+    <tr><td>Avvio con…</td><td>SL1 MIN, contatto NC</td><td>SL2 MAX, contatto <b>NA</b> (si chiude al massimo)</td></tr>
+    <tr><td>Arresto con…</td><td>SL2 MAX, contatto NC</td><td>SL1 MIN, contatto <b>NA</b> che si apre quando l'acqua scende sotto il minimo</td></tr>
+    <tr><td>Autoritenuta</td><td>KA in parallelo a SL1</td><td>KA in parallelo a SL2</td></tr>
+  </table>
+  <p>Sul banco basta spostare i fili dal morsetto NC al morsetto NA dei due finecorsa e scambiare il loro ruolo.</p>
+
+  <h3>Esempio 4 – Perché in MAN c'è ancora il MAX?</h3>
+  <p>Anche in manuale l'operatore potrebbe dimenticarsi la pompa accesa. Il contatto SL2 (MAX) messo in serie anche nel ramo manuale funziona da <b>protezione contro il troppo pieno</b>: il serbatoio non trabocca neanche se nessuno preme ARR. MAN.</p>
+</section>
+
+<section id="guasti">
+  <h2>8. Ricerca guasti con il tester</h2>
+  <p><b>Metodo:</b> si lavora <b>a circuito spento</b> e si misura la continuità (Ω o cicalino) seguendo lo schema da sinistra a destra, un componente alla volta.</p>
+  <table>
+    <tr><th>Sintomo</th><th>Possibile causa</th><th>Come verifico</th></tr>
+    <tr><td>In AUT la pompa non parte mai, nemmeno a serbatoio vuoto</td><td>Selettore guasto, SL2 rimasto aperto, filo staccato in morsettiera, bobina KA interrotta</td><td>Continuità tra L e il morsetto della bobina con SL1 a riposo; resistenza della bobina (qualche centinaio o migliaio di Ω)</td></tr>
+    <tr><td>La pompa parte ma si ferma appena l'acqua supera il minimo</td><td>Manca o è collegata male l'autoritenuta KA</td><td>Controllare che il contatto NA di KA sia in parallelo a SL1 (stessi due morsetti)</td></tr>
+    <tr><td>La pompa non si ferma mai al massimo</td><td>SL2 collegato su NA invece che su NC, oppure finecorsa bloccato</td><td>Azionare la leva di SL2 a mano e verificare che il contatto si apra</td></tr>
+    <tr><td>La spia P.R. è accesa ma la pompa è ferma</td><td>Problema nel circuito di potenza: contatto di KA bruciato, presa non collegata, pompa guasta</td><td>Misurare la tensione sulla presa XS (solo il docente, con le precauzioni del caso)</td></tr>
+    <tr><td>Scatta il differenziale quando parte la pompa</td><td>Dispersione verso terra nella pompa o nel cavo</td><td>Prova di isolamento della pompa (megaohmmetro) prima di ricollegarla</td></tr>
+  </table>
+</section>
+
+<section id="sicurezza">
+  <h2>9. Sicurezza in laboratorio</h2>
+  <div class="box danger">
+    <ul style="margin:0">
+      <li>Si cabla <b>sempre a banco spento</b> (interruttore su OFF) e con la spina scollegata.</li>
+      <li>Prima di dare tensione il docente controlla il cablaggio.</li>
+      <li>Nessun conduttore nudo fuori dai morsetti; i fili vanno fissati con fascette come sul pannello della foto.</li>
+      <li>Il circuito di comando può essere alimentato a <b>bassissima tensione (24 V)</b>: è più sicuro per chi preme i pulsanti. In questo caso la bobina del relè deve essere a 24 V.</li>
+      <li>La pompa sommersa deve essere collegata a terra (PE) e protetta da un <b>interruttore differenziale</b> da 30 mA: lavora in acqua!</li>
+    </ul>
+  </div>
+</section>
+
+<section id="esercizi">
+  <h2>10. Esercizi</h2>
+  <details><summary>1. Disegna lo schema funzionale del solo funzionamento automatico, senza guardare la lezione.</summary>
+    <p>Fase → SA (AUT) → SL2 NC → [SL1 NC in parallelo a KA NA] → bobina KA → neutro. Controlla che i contatti siano disegnati a riposo.</p></details>
+  <details><summary>2. A serbatoio pieno a metà, accendo il banco in AUT. La pompa parte?</summary>
+    <p>No. SL1 è aperto (acqua sopra il minimo) e l'autoritenuta è aperta perché KA non è mai stato eccitato. La pompa partirà solo quando il livello scenderà sotto il minimo.</p></details>
+  <details><summary>3. Perché il pulsante di arresto è NC e quello di avvio è NA?</summary>
+    <p>L'arresto deve <b>aprire</b> il circuito quando lo premo, quindi è normalmente chiuso. L'avvio deve <b>chiudere</b> il circuito quando lo premo, quindi è normalmente aperto. In più, se si stacca un filo dell'arresto la pompa si ferma: è una scelta a favore della sicurezza.</p></details>
+  <details><summary>4. Calcola: serbatoio con 300 L tra MIN e MAX, pompa da 50 L/min, consumo 20 L/min. Quanto resta accesa la pompa?</summary>
+    <p>Il livello sale di 50 − 20 = 30 L/min, quindi 300 / 30 = <b>10 minuti</b>. Resta ferma 300 / 20 = 15 minuti.</p></details>
+  <details><summary>5. Modifica lo schema per far suonare una sirena se l'acqua supera il livello massimo.</summary>
+    <p>Serve un terzo sensore di "troppo pieno" sopra il massimo, con un contatto NA che alimenta una sirena HA. È un allarme indipendente dal relè KA: suona anche se la pompa si è guastata in marcia.</p></details>
+  <details><summary>6. Sul banco: individua nella morsettiera i morsetti dei due finecorsa e scrivi a quale contatto (NA o NC) sono collegati.</summary>
+    <p>Attività pratica: usa il tester in continuità azionando la leva di ciascun finecorsa.</p></details>
+</section>
+
+</main>
+<footer>Lezione per il laboratorio di impianti – materiale didattico del prof. Alessandro Messina.</footer>
+
+<script>
+// ---------- disegno dello schema a scala ----------
+const G='#1f8a4c', K='#1d2430';
+function w(x1,y1,x2,y2,on){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?G:K}" stroke-width="${on?3:2}"/>`;}
+function contact(x,y,nc,closed,label,on,btn){ // contatto lungo 60 px, da x a x+60
+  const c=on?G:K, s=on?3:2; let g='';
+  g+=`<line x1="${x}" y1="${y}" x2="${x+20}" y2="${y}" stroke="${c}" stroke-width="${s}"/>`;
+  g+=`<line x1="${x+40}" y1="${y}" x2="${x+60}" y2="${y}" stroke="${c}" stroke-width="${s}"/>`;
+  if(nc){g+=`<line x1="${x+40}" y1="${y-12}" x2="${x+40}" y2="${y}" stroke="${K}" stroke-width="2"/>`;}
+  else{g+=`<line x1="${x+40}" y1="${y-6}" x2="${x+40}" y2="${y}" stroke="${K}" stroke-width="2"/>`;}
+  // lama: chiusa = orizzontale, aperta = inclinata
+  g+= closed ? `<line x1="${x+20}" y1="${y}" x2="${x+44}" y2="${y-(nc?4:2)}" stroke="${c}" stroke-width="${s}"/>`
+             : `<line x1="${x+20}" y1="${y}" x2="${x+42}" y2="${y-18}" stroke="${K}" stroke-width="2"/>`;
+  if(btn){g+=`<line x1="${x+31}" y1="${y-14}" x2="${x+31}" y2="${y-30}" stroke="${K}" stroke-dasharray="3 3"/><line x1="${x+23}" y1="${y-30}" x2="${x+39}" y2="${y-30}" stroke="${K}" stroke-width="2"/>`;}
+  g+=`<text x="${x+30}" y="${y+20}" font-size="12" text-anchor="middle" fill="${K}">${label}</text>`;
+  return g;
+}
+function coil(x,y,label,on){return `<rect x="${x}" y="${y-14}" width="36" height="28" fill="${on?'#c9f0d8':'#fff'}" stroke="${on?G:K}" stroke-width="2"/><text x="${x+18}" y="${y+30}" font-size="12" text-anchor="middle">${label}</text>`;}
+function lamp(x,y,label,on,col){return `<circle cx="${x+15}" cy="${y}" r="13" fill="${on?col:'#fff'}" stroke="${K}" stroke-width="2"/><line x1="${x+6}" y1="${y-9}" x2="${x+24}" y2="${y+9}" stroke="${K}"/><line x1="${x+24}" y1="${y-9}" x2="${x+6}" y2="${y+9}" stroke="${K}"/><text x="${x+15}" y="${y+30}" font-size="12" text-anchor="middle">${label}</text>`;}
+
+function ladder(st){
+  // st: stato contatti ed eventuali rami attivi
+  const L=40,N=820; let s=`<svg viewBox="0 0 860 520" width="100%" style="background:#fff;border:1px solid #d9dee6;border-radius:8px">`;
+  s+=`<text x="${L}" y="22" font-size="14" font-weight="700" text-anchor="middle">L</text><text x="${N}" y="22" font-size="14" font-weight="700" text-anchor="middle">N</text>`;
+  s+=w(L,30,L,500,st.pow)+w(N,30,N,500,st.pow);
+  // Ramo 1 AUT y=70
+  const y1=70,y1b=130;
+  s+=`<text x="${L+8}" y="${y1-14}" font-size="11" fill="#5b6575">1 AUT</text>`;
+  s+=w(L,y1,80,y1,st.pow)+contact(80,y1,false,st.aut,'SA (AUT)',st.pow&&st.aut);
+  const a1=st.pow&&st.aut;
+  s+=w(140,y1,190,y1,a1)+contact(190,y1,true,st.max==false,'SL2 MAX',a1&&!st.max);
+  const a2=a1&&!st.max;
+  s+=w(250,y1,300,y1,a2)+w(300,y1,300,y1b,a2&&st.k);
+  s+=contact(330,y1,true,!st.minAbove,'SL1 MIN',a2&&!st.minAbove)+w(300,y1,330,y1,a2);
+  s+=w(300,y1b,330,y1b,a2&&st.k)+contact(330,y1b,false,st.k,'KA (autoritenuta)',a2&&st.k);
+  const a3=a2&&(!st.minAbove||st.k);
+  s+=w(390,y1,440,y1,a2&&!st.minAbove||a3)+w(390,y1b,440,y1b,a2&&st.k)+w(440,y1,440,y1b,a2&&st.k);
+  s+=w(440,y1,660,y1,a3);
+  // Ramo 2 MAN y=220
+  const y2=220,y2b=280;
+  s+=`<text x="${L+8}" y="${y2-14}" font-size="11" fill="#5b6575">2 MAN</text>`;
+  s+=w(L,y2,80,y2,st.pow)+contact(80,y2,false,st.man,'SA (MAN)',st.pow&&st.man);
+  const b1=st.pow&&st.man;
+  s+=w(140,y2,170,y2,b1)+contact(170,y2,true,!st.arr,'SB1 ARR',b1&&!st.arr,true);
+  const b2=b1&&!st.arr;
+  s+=w(230,y2,270,y2,b2)+w(270,y2,270,y2b,b2&&st.k);
+  s+=w(270,y2,300,y2,b2)+contact(300,y2,false,st.avv,'SB2 AVV',b2&&st.avv,true);
+  s+=w(270,y2b,300,y2b,b2&&st.k)+contact(300,y2b,false,st.k,'KA',b2&&st.k);
+  const b3=b2&&(st.avv||st.k);
+  s+=w(360,y2,400,y2,b2&&st.avv||b3)+w(360,y2b,400,y2b,b2&&st.k)+w(400,y2,400,y2b,b2&&st.k);
+  s+=w(400,y2,450,y2,b3)+contact(450,y2,true,!st.max,'SL2 MAX (sicurezza)',b3&&!st.max);
+  const b4=b3&&!st.max;
+  s+=w(510,y2,660,y2,b4);
+  // unione e bobina
+  s+=w(660,y1,660,y2,a3||b4);
+  s+=`<circle cx="660" cy="${y1}" r="3" fill="${K}"/><circle cx="660" cy="${y2}" r="3" fill="${K}"/>`;
+  s+=w(660,y1,720,y1,a3||b4)+coil(720,y1,'KA',st.k)+w(756,y1,N,y1,a3||b4);
+  // Ramo 3 spia pompa y=350
+  const y3=350; s+=`<text x="${L+8}" y="${y3-14}" font-size="11" fill="#5b6575">3</text>`;
+  s+=w(L,y3,80,y3,st.pow)+contact(80,y3,false,st.k,'KA',st.pow&&st.k)+w(140,y3,740,y3,st.pow&&st.k)+lamp(740,y3,'HL1 P.R.',st.pow&&st.k,'#2ecc71')+w(770,y3,N,y3,st.pow&&st.k);
+  // Ramo 4 spia min y=420 (contatto NA ausiliario SL1: chiuso quando l'acqua è sotto il minimo)
+  const y4=420; const m=st.pow&&!st.minAbove; s+=`<text x="${L+8}" y="${y4-14}" font-size="11" fill="#5b6575">4</text>`;
+  s+=w(L,y4,80,y4,st.pow)+contact(80,y4,false,!st.minAbove,'SL1 (aux)',m)+w(140,y4,740,y4,m)+lamp(740,y4,'HL2 G1 min',m,'#f1c40f')+w(770,y4,N,y4,m);
+  // Ramo 5 spia max
+  const y5=485; const M=st.pow&&st.max; s+=`<text x="${L+8}" y="${y5-14}" font-size="11" fill="#5b6575">5</text>`;
+  s+=w(L,y5,80,y5,st.pow)+contact(80,y5,false,st.max,'SL2 (aux)',M)+w(140,y5,740,y5,M)+lamp(740,y5,'HL3 G2 max',M,'#e74c3c')+w(770,y5,N,y5,M);
+  s+=`</svg>`; return s;
+}
+document.getElementById('ladderStatic').innerHTML=ladder({pow:false,aut:false,man:false,max:false,minAbove:false,k:false,arr:false,avv:false});
+
+// ---------- simulatore ----------
+const MIN=30, MAX=80; // percentuali dei sensori
+let mode='STOP', level=50, k=false, consumo=true, avv=false, arr=false;
+const logEl=document.getElementById('log');
+function log(t){const d=new Date();logEl.innerHTML=`<div>[${d.toLocaleTimeString()}] ${t}</div>`+logEl.innerHTML;}
+function evalK(){
+  const aut=mode==='AUT', man=mode==='MAN';
+  const minAbove=level>MIN, max=level>=MAX;
+  const r1=aut && !max && (!minAbove || k);
+  const r2=man && !arr && (avv || k) && !max;
+  const nk=r1||r2;
+  if(nk!==k){ log(nk?'Bobina KA eccitata → pompa IN MARCIA':'Bobina KA diseccitata → pompa FERMA'); }
+  k=nk; return {pow:true,aut,man,max,minAbove,k,arr,avv};
+}
+function drawTank(st){
+  const h=170, top=20, wl=top+h*(1-level/100);
+  let s=`<rect x="40" y="${top}" width="110" height="${h}" fill="#fff" stroke="#1d2430" stroke-width="2"/>`;
+  s+=`<rect x="42" y="${wl}" width="106" height="${top+h-wl-2}" fill="#7fb3ea"/>`;
+  const ymin=top+h*(1-MIN/100), ymax=top+h*(1-MAX/100);
+  s+=`<line x1="150" y1="${ymin}" x2="185" y2="${ymin}" stroke="#b7791f" stroke-dasharray="4 3"/><text x="160" y="${ymin-4}" font-size="11">MIN</text>`;
+  s+=`<line x1="150" y1="${ymax}" x2="185" y2="${ymax}" stroke="#c0392b" stroke-dasharray="4 3"/><text x="160" y="${ymax-4}" font-size="11">MAX</text>`;
+  s+=`<text x="95" y="${top+h+22}" font-size="12" text-anchor="middle">Livello ${Math.round(level)}%</text>`;
+  if(st.k) s+=`<text x="95" y="14" font-size="12" text-anchor="middle" fill="#1f8a4c">▲ pompa</text>`;
+  document.getElementById('tank').innerHTML=s;
+}
+function render(){
+  const st=evalK();
+  document.getElementById('ladderSim').innerHTML=ladder(st);
+  drawTank(st);
+  document.getElementById('hl1').className='dot'+(st.k?' g':'');
+  document.getElementById('hl2').className='dot'+(!st.minAbove?' y':'');
+  document.getElementById('hl3').className='dot'+(st.max?' r':'');
+}
+function tick(){
+  if(k) level+=1.2;
+  if(consumo) level-=0.5;
+  level=Math.max(0,Math.min(100,level));
+  render();
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+  mode=b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));
+  log('Selettore SA in '+mode); render();
+}));
+const bAvv=document.getElementById('bAvv'), bArr=document.getElementById('bArr');
+function hold(btn,set){
+  const down=e=>{e.preventDefault();set(true);render();}, up=()=>{set(false);render();};
+  btn.addEventListener('pointerdown',down); btn.addEventListener('pointerup',up); btn.addEventListener('pointerleave',up);
+}
+hold(bAvv,v=>{avv=v; if(v) log('Premuto AVV. MAN');});
+hold(bArr,v=>{arr=v; if(v) log('Premuto ARR. MAN');});
+document.getElementById('bCons').addEventListener('click',e=>{consumo=!consumo;e.target.textContent='Consumo: '+(consumo?'ON':'OFF');});
+document.getElementById('bReset').addEventListener('click',()=>{level=10;log('Serbatoio svuotato (livello 10%)');render();});
+render(); setInterval(tick,200);
+log('Simulatore pronto: scegli AUT o MAN');
+</script>
+</body>
+</html>

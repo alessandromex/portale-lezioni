@@ -1,0 +1,5 @@
+# Titolo | indirizzo | tipo | classe
+Il livello delle applicazioni – Lezione 1 | https://claude.ai/artifact/RwLsd57LFmEwCWspxZeTB8 | presentazione | 5A
+Unità 1 – lezione per problemi | https://claude.ai/artifact/VbFS3Sdc98a6swtLzuTAQD | lezione | 5A
+Email, DNS, Telnet e SSH – Lezione 2 | https://claude.ai/artifact/FU6QQYfsvb6ojxRropQ2Cp | presentazione | 5A
+Troubleshooting di rete dal basso verso l'alto | https://claude.ai/artifact/MwFjgEgo5X6VV3BYUD7zra | lezione | 5A

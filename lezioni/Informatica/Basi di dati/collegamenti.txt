@@ -1,0 +1,2 @@
+# Titolo | indirizzo | tipo | classe
+Correzione verifica 25 novembre – E/R e modello logico | https://claude.ai/artifact/GoFezsGNLFX2jxJAGV8H2G | verifica | 5A

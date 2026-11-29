@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="esercizio">
+<meta name="portale-classe" content="4A">
+<meta name="portale-descrizione" content="Esercitazione: la classe Eroe con attributi privati, setter con controlli e combattimento a turni.">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Arena degli Eroi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: una slide alla volta a schermo intero, contenuto max 1120px, barra comandi in basso. */
+  --paper: #f2f4f6;
+  --panel: #ffffff;
+  --ink: #141d26;
+  --muted: #566573;
+  --line: #d5dce3;
+  --accent: #5b34c9;
+  --ok: #1d7a43;
+  --ko: #b3261e;
+  --code-bg: #101820;
+  --code-ink: #e3eaf0;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+    --accent: #b29cff; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+  --accent: #b29cff; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45;
+  display: flex; flex-direction: column;
+}
+.progress { height: 4px; background: var(--line); flex: none; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+main { flex: 1; overflow: auto; position: relative; }
+.slide { display: none; min-height: 100%; padding: clamp(18px, 3.5vw, 48px) clamp(16px, 4vw, 56px) 32px; }
+.slide.active { display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-family: var(--font-mono); font-size: .72em; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.1; }
+h1 { font-size: clamp(2.1em, 5vw, 3.4em); font-weight: 800; }
+h2 { font-size: clamp(1.45em, 2.9vw, 2.1em); font-weight: 800; }
+h3 { margin: 0 0 6px; font-size: 1.02em; }
+p { margin: 0; max-width: 68ch; }
+.lead { font-size: 1.12em; color: var(--muted); }
+.small { font-size: .85em; color: var(--muted); }
+ul.tight, ol.tight { margin: 0; padding-left: 1.15em; display: grid; gap: 6px; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+.ok { color: var(--ok); font-weight: 700; }
+.ko { color: var(--ko); font-weight: 700; }
+.acc { color: var(--accent); font-weight: 700; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card.l-ok { border-left: 5px solid var(--ok); }
+.card.l-ko { border-left: 5px solid var(--ko); }
+.card.l-acc { border-left: 5px solid var(--accent); }
+.big { font-family: var(--font-display); font-size: 2.2em; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--font-mono); font-size: .7em; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+table.grid { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table.grid th, table.grid td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+table.grid td:first-child { font-weight: 700; }
+table.grid tr:last-child td { border-bottom: 0; }
+.timeline { display: grid; gap: 8px; }
+.tl-row { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.tl-row .min { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.flow .step { flex: 1 1 140px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+.flow .step .n { font-family: var(--font-mono); color: var(--accent); font-size: .72em; font-weight: 600; }
+.flow .step b { font-size: .98em; }
+.flow .step span.d { font-size: .85em; color: var(--muted); }
+.quiz { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.quiz button {
+  font: inherit; text-align: left; cursor: pointer; background: var(--panel); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 100px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.quiz button:hover { border-color: var(--accent); }
+.quiz .ans { font-family: var(--font-mono); font-size: .8em; color: var(--muted); }
+.quiz button.shown { border-color: var(--accent); }
+.quiz button.shown .ans { color: var(--accent); font-weight: 600; }
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+label { font-size: .85em; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type="text"] { width: 100%; font: inherit; font-family: var(--font-mono); padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.btn { font-family: var(--font-mono); font-size: .8em; cursor: pointer; border-radius: 6px; padding: 7px 11px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+nav.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px clamp(12px, 3vw, 28px); border-top: 1px solid var(--line); background: var(--panel); font-size: 15px; }
+nav.bar .group { display: flex; gap: 8px; align-items: center; }
+nav.bar button { font: inherit; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+nav.bar button:hover { border-color: var(--accent); color: var(--accent); }
+#counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; text-align: center; }
+#notes { display: none; flex: none; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-top: 1px solid var(--line); padding: 10px clamp(12px, 3vw, 28px); font-size: 15px; }
+body.show-notes #notes { display: block; }
+#notes b { color: var(--accent); }
+button:focus-visible, input:focus-visible, .clue:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) { .tl-row { grid-template-columns: 70px 1fr; } nav.bar .hide-sm { display: none; } }
+
+.tk-c { color: #7f8c98; font-style: italic; }
+.tk-s { color: #f2c46d; }
+.tk-k { color: #ff8fa3; font-weight: 600; }
+.tk-n { color: #b6a0ff; }
+.tk-t { color: #6fd3f0; }
+.tk-pub { color: #6fe39b; font-weight: 600; }
+.tk-priv { color: #ff7b72; font-weight: 600; }
+pre.code { white-space: pre; word-break: normal; }
+pre.code.tall { max-height: 62vh; overflow: auto; }
+pre.code.out { background: var(--panel); color: var(--ink); border: 1px dashed var(--line); }
+pre.code.err { background: #2a1313; color: #ffc9c4; border-left: 5px solid #ff7b72; white-space: pre-wrap; }
+pre.code.log { min-height: 7.5em; max-height: 13em; overflow: auto; white-space: pre-wrap; }
+.uml { background: var(--panel); border: 2px solid var(--ink); border-radius: 4px; font-family: var(--font-mono); font-size: .85em; max-width: 400px; }
+.uml div { padding: 7px 14px; border-bottom: 2px solid var(--ink); }
+.uml div:last-child { border-bottom: 0; }
+.uml .name { text-align: center; font-weight: 700; font-family: var(--font-display); font-size: 1.2em; }
+.uml p { margin: 2px 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.mcard { display: grid; gap: 8px; }
+.mhead { display: flex; justify-content: space-between; align-items: center; }
+.mnum { font-family: var(--font-mono); font-size: .78em; color: var(--accent); font-weight: 600; }
+.sig { font-size: .95em; font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); font-size: .85em; font-weight: 600; }
+details[open] summary { margin-bottom: 8px; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.arena { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.hero { background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
+.hero.turn { border-color: var(--accent); }
+.hero.dead { opacity: .55; }
+.hero .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hp { height: 24px; border: 2px solid var(--ink); border-radius: 5px; position: relative; overflow: hidden; }
+.hp span { position: absolute; inset: 0 auto 0 0; background: var(--ok); transition: width .3s; }
+.hp span.low { background: var(--ko); }
+.hp em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 3px #000, 0 0 2px #000; font-size: .85em; }
+.stats { font-family: var(--font-mono); font-size: .82em; color: var(--muted); }
+.btn.bad { border-color: var(--ko); color: var(--ko); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.winner { font-family: var(--font-display); font-weight: 800; color: var(--accent); font-size: 1.2em; }
+input[type="number"] { width: 100%; font: inherit; font-family: var(--font-mono); padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="prog"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide" data-note="Apertura. Questa lezione continua quella sulle classi: oggi tutti gli attributi sono private e si costruisce insieme un gioco completo. Prepara un foglio (o un file condiviso) per raccogliere i metodi scritti dagli alunni.">
+  <div class="wrap" style="padding-top:5vh">
+    <div class="kicker">Informatica · 4A · Modulo OOP · lezione 2</div>
+    <h1>L'Arena degli Eroi</h1>
+    <p class="lead">Costruiamo insieme un gioco di duelli in C++: attributi <span class="ko">private</span>, metodi <span class="ok">get</span> e <span class="ok">set</span>, due oggetti che combattono.</p>
+    <div class="cols-3" style="margin-top:12px">
+      <div class="card l-acc"><h3>Durata</h3><p>2 ore</p></div>
+      <div class="card l-acc"><h3>Si parte da</h3><p>Classi, oggetti, public e private</p></div>
+      <div class="card l-acc"><h3>Sul libro</h3><p>Unità 8: scrittura dei metodi, creazione degli oggetti, invocazione (pp. 377–389)</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-note="Il cambio dell'ora cade durante la scrittura dei metodi: chi ha finito la sua carta può prenderne una seconda.">
+  <div class="wrap">
+    <div class="kicker">Scaletta</div>
+    <h2>Come usiamo le due ore</h2>
+    <div class="timeline">
+      <div class="tl-row"><span class="min">0–10'</span><span>Ripasso della lezione sulle classi</span></div>
+      <div class="tl-row"><span class="min">10–25'</span><span>Metodi get e set: leggere e scrivere attributi private</span></div>
+      <div class="tl-row"><span class="min">25–35'</span><span>Il gioco: prima ci giochiamo, poi lo scriviamo</span></div>
+      <div class="tl-row"><span class="min">35–45'</span><span>Progettiamo la classe Eroe: UML e regole</span></div>
+      <div class="tl-row"><span class="min">45–80'</span><span>Ognuno scrive un metodo, poi li montiamo insieme alla LIM</span></div>
+      <div class="tl-row"><span class="min">80–100'</span><span>Il main: due istanze e il duello, compiliamo e giochiamo</span></div>
+      <div class="tl-row"><span class="min">100–110'</span><span>Errori tipici: il duello che non finisce mai</span></div>
+      <div class="tl-row"><span class="min">110–120'</span><span>Compiti per casa</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-note="0–10'. Domande a voce, una carta alla volta: fai rispondere prima di cliccare.">
+  <div class="wrap">
+    <div class="kicker">Ripasso</div>
+    <h2>Che cosa ricordiamo delle classi?</h2>
+    <p>Clicca su una carta per vedere la risposta.</p>
+    <div class="quiz">
+      <button type="button" data-a="La classe è il progetto, l'oggetto (istanza) è la cosa concreta creata dal progetto"><span>Che differenza c'è tra classe e oggetto?</span><span class="ans">?</span></button>
+      <button type="button" data-a="Attributo = un dato (cosa ha). Metodo = una funzione della classe (cosa fa)"><span>Attributo o metodo: come li distingui?</span><span class="ans">?</span></button>
+      <button type="button" data-a="Con il punto: oggetto.metodo() oppure oggetto.attributo"><span>Come si usa un metodo di un oggetto nel main?</span><span class="ans">?</span></button>
+      <button type="button" data-a="Errore di compilazione: «is private within this context»"><span>Che cosa succede se nel main scrivo mio.batteria = 500 e batteria è private?</span><span class="ans">?</span></button>
+      <button type="button" data-a="Attributi private, metodi public"><span>Qual era la regola pratica per public e private?</span><span class="ans">?</span></button>
+      <button type="button" data-a="Il punto e virgola dopo la } finale della classe"><span>Che cosa si dimentica sempre alla fine di una classe?</span><span class="ans">?</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-note="10–17'. Se gli attributi sono tutti private, il main non li vede più: servono metodi public per leggerli (get) e cambiarli (set). Il vantaggio del set è il controllo: setBatteria(500) viene ignorato.">
+  <div class="wrap">
+    <div class="kicker">Get e set</div>
+    <h2>Attributi chiusi a chiave, metodi come sportelli</h2>
+    <div class="cols">
+      <pre class="code" data-src="getset"></pre>
+      <div style="display:grid;gap:12px">
+        <div class="card l-ok"><h3>get: legge</h3><p>Restituisce il valore di un attributo. Non riceve parametri. Nome: <code>getNomeAttributo()</code>.</p></div>
+        <div class="card l-ok"><h3>set: scrive</h3><p>Riceve il nuovo valore e lo salva <b>solo se è valido</b>. Non restituisce nulla (<code>void</code>). Nome: <code>setNomeAttributo(valore)</code>.</p></div>
+        <div class="card l-acc"><h3>is: domanda sì/no</h3><p>Un get che restituisce <code>bool</code>: <code>isVivo()</code>, <code>isCarico()</code>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-note="17–25'. Punto chiave della lezione: si decide attributo per attributo che cosa esporre. Lascia discutere la domanda: in un gioco, un set per la vita sarebbe un trucco. La vita cambia solo con le azioni del gioco (subisciDanno, bevePozione).">
+  <div class="wrap">
+    <div class="kicker">Get e set</div>
+    <h2>Non tutti gli attributi hanno un set</h2>
+    <div class="cols">
+      <div class="card l-ko">
+        <h3>Domanda per voi</h3>
+        <p>Nel nostro gioco ogni eroe ha i punti <b>vita</b>. Ha senso scrivere un metodo <code>setVita(int v)</code>?</p>
+        <p style="margin-top:8px" class="small">Pensateci: chi lo userebbe e per fare che cosa?</p>
+      </div>
+      <div class="card l-ok">
+        <h3>Regola di progetto</h3>
+        <ul class="tight">
+          <li>Si crea un <b>get</b> per ogni attributo che serve leggere da fuori.</li>
+          <li>Si crea un <b>set</b> solo se ha senso cambiarlo da fuori, e sempre con un controllo.</li>
+          <li>Gli altri attributi cambiano solo con <b>azioni</b> che rispettano le regole: <code>subisciDanno</code>, <code>bevePozione</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-note="25–35'. Fai venire due alunni alla LIM: ognuno sceglie nome e attacco del suo eroe e gioca a turno. Fai notare il registro: ogni pulsante corrisponde a una chiamata di metodo in C++. Prova anche il pulsante rosso. Poi: «Adesso lo scriviamo noi».">
+  <div class="wrap">
+    <div class="kicker">Il gioco</div>
+    <h2>Prima giochiamo</h2>
+    <p class="small">Regole: vita 100, attacco da 1 a 20. Ogni colpo fa attacco + un dado da 1 a 6. Una pozione dà +30 vita. Più attacco vuol dire meno pozioni.</p>
+    <div class="arena" id="arena"></div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="aAuto">Gioca tutto il duello in automatico</button>
+      <button type="button" class="btn" id="aReset">Nuova partita</button>
+    </div>
+    <pre class="code log" id="aLog" aria-live="polite"></pre>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-note="35–40'. Costruisci la tabella con la classe prima di mostrare la slide: per ogni attributo, intervallo, valore iniziale, get sì/no, set sì/no. Il segno - davanti agli attributi è private, il + davanti ai metodi è public.">
+  <div class="wrap">
+    <div class="kicker">Progettiamo</div>
+    <h2>La classe Eroe</h2>
+    <div class="cols">
+      <div class="uml" aria-label="Diagramma UML della classe Eroe">
+        <div class="name">Eroe</div>
+        <div>
+          <p><span class="ko">-</span> nome : string</p>
+          <p><span class="ko">-</span> vita : int</p>
+          <p><span class="ko">-</span> attacco : int</p>
+          <p><span class="ko">-</span> pozioni : int</p>
+        </div>
+        <div>
+          <p><span class="ok">+</span> setNome(n : string)</p>
+          <p><span class="ok">+</span> setAttacco(a : int)</p>
+          <p><span class="ok">+</span> getNome() : string</p>
+          <p><span class="ok">+</span> getVita() : int</p>
+          <p><span class="ok">+</span> getAttacco() : int</p>
+          <p><span class="ok">+</span> getPozioni() : int</p>
+          <p><span class="ok">+</span> isVivo() : bool</p>
+          <p><span class="ok">+</span> subisciDanno(danno : int)</p>
+          <p><span class="ok">+</span> bevePozione() : bool</p>
+          <p><span class="ok">+</span> attacca(avversario : Eroe&amp;) : int</p>
+          <p><span class="ok">+</span> stampa()</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+      <table class="grid">
+        <thead><tr><th>Attributo</th><th>Valori</th><th>Iniziale</th><th>get</th><th>set</th></tr></thead>
+        <tbody>
+          <tr><td>nome</td><td>testo, mai vuoto</td><td>—</td><td class="ok">sì</td><td class="ok">sì</td></tr>
+          <tr><td>vita</td><td>0–100</td><td>100</td><td class="ok">sì</td><td class="ko">no</td></tr>
+          <tr><td>attacco</td><td>1–20</td><td>10</td><td class="ok">sì</td><td class="ok">sì</td></tr>
+          <tr><td>pozioni</td><td>1–3, poi scendono</td><td>2</td><td class="ok">sì</td><td class="ko">no</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-note="40–45'. Questo è lo scheletro da scrivere alla LIM (o da distribuire). Ogni corpo vuoto è una carta. Assegna le carte: BASE a chi ha più difficoltà, AVANZATO a chi è più sicuro. Con meno di 11 alunni, chi finisce prende una seconda carta.">
+  <div class="wrap">
+    <div class="kicker">Lo scheletro</div>
+    <h2>Undici metodi, undici carte</h2>
+    <div class="cols">
+      <pre class="code" data-src="skel"></pre>
+      <div style="display:grid;gap:12px">
+        <div class="card l-ok"><h3>BASE · carte 2–6</h3><p>I get e isVivo: una riga di codice.</p></div>
+        <div class="card l-acc"><h3>MEDIO · carte 1, 7, 8</h3><p>Un set con controllo e due azioni con if.</p></div>
+        <div class="card l-ko"><h3>AVANZATO · carte 9–11</h3><p>if a cascata, un oggetto passato per riferimento, un ciclo.</p></div>
+        <p class="small">Tempo di scrittura: 15 minuti. Poi ognuno detta il suo metodo alla LIM e la classe lo controlla.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-note="45–80' (insieme alle due slide successive). Le soluzioni sono nascoste: aprile solo dopo che l'alunno ha dettato il suo metodo e la classe lo ha corretto. Sui get, fai notare che senza return il programma compila con un avviso ma restituisce un valore a caso.">
+  <div class="wrap">
+    <div class="kicker">Carte dei metodi · livello base</div>
+    <h2>I metodi get</h2>
+    <div class="cards"><div class="card l-ok mcard">
+  <div class="mhead"><span class="mnum">Carta 2</span><span class="tag">BASE</span></div>
+  <code class="sig">string getNome()</code>
+  <p>Restituisce il nome dell&#x27;eroe.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m2"></pre></details>
+</div>
+<div class="card l-ok mcard">
+  <div class="mhead"><span class="mnum">Carta 3</span><span class="tag">BASE</span></div>
+  <code class="sig">int getVita()</code>
+  <p>Restituisce i punti vita.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m3"></pre></details>
+</div>
+<div class="card l-ok mcard">
+  <div class="mhead"><span class="mnum">Carta 4</span><span class="tag">BASE</span></div>
+  <code class="sig">int getAttacco()</code>
+  <p>Restituisce il valore di attacco.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m4"></pre></details>
+</div>
+<div class="card l-ok mcard">
+  <div class="mhead"><span class="mnum">Carta 5</span><span class="tag">BASE</span></div>
+  <code class="sig">int getPozioni()</code>
+  <p>Restituisce quante pozioni restano.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m5"></pre></details>
+</div>
+<div class="card l-ok mcard">
+  <div class="mhead"><span class="mnum">Carta 6</span><span class="tag">BASE</span></div>
+  <code class="sig">bool isVivo()</code>
+  <p>Restituisce true se la vita è maggiore di 0, altrimenti false.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m6"></pre></details>
+</div></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-note="Carte medie. setNome: confronto con la stringa vuota. subisciDanno: perché ignorare i danni negativi? (sarebbe una cura!). bevePozione: restituisce bool così il main sa se la pozione è stata bevuta davvero.">
+  <div class="wrap">
+    <div class="kicker">Carte dei metodi · livello medio</div>
+    <h2>Un set e due azioni</h2>
+    <div class="cards"><div class="card l-acc mcard">
+  <div class="mhead"><span class="mnum">Carta 1</span><span class="tag">MEDIO</span></div>
+  <code class="sig">void setNome(string n)</code>
+  <p>Salva il nome dell&#x27;eroe. Se il nome è vuoto, l&#x27;eroe si chiama «Senza nome».</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m1"></pre></details>
+</div>
+<div class="card l-acc mcard">
+  <div class="mhead"><span class="mnum">Carta 7</span><span class="tag">MEDIO</span></div>
+  <code class="sig">void subisciDanno(int danno)</code>
+  <p>Toglie i punti di danno dalla vita. Ignora i danni negativi o nulli. La vita non scende mai sotto 0.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m7"></pre></details>
+</div>
+<div class="card l-acc mcard">
+  <div class="mhead"><span class="mnum">Carta 8</span><span class="tag">MEDIO</span></div>
+  <code class="sig">bool bevePozione()</code>
+  <p>Se l&#x27;eroe è vivo e ha almeno una pozione: +30 vita (massimo 100), una pozione in meno, restituisce true. Altrimenti non fa nulla e restituisce false.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m8"></pre></details>
+</div></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-note="Carte avanzate. setAttacco: il set mantiene coerenti due attributi (attacco e pozioni): da fuori non si può creare un eroe con attacco 20 e 3 pozioni. attacca: l'avversario è un oggetto passato per riferimento (&), come i parametri di uscita visti con i puntatori. stampa: vita / 10 è una divisione intera.">
+  <div class="wrap">
+    <div class="kicker">Carte dei metodi · livello avanzato</div>
+    <h2>Le regole del gioco</h2>
+    <div class="cards"><div class="card l-ko mcard">
+  <div class="mhead"><span class="mnum">Carta 9</span><span class="tag">AVANZATO</span></div>
+  <code class="sig">void setAttacco(int a)</code>
+  <p>Accetta solo valori da 1 a 20 (altrimenti non cambia nulla). Più attacco vuol dire meno pozioni: da 1 a 8 → 3 pozioni, da 9 a 14 → 2, da 15 a 20 → 1.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m9"></pre></details>
+</div>
+<div class="card l-ko mcard">
+  <div class="mhead"><span class="mnum">Carta 10</span><span class="tag">AVANZATO</span></div>
+  <code class="sig">int attacca(Eroe &amp;avversario)</code>
+  <p>Calcola il danno: attacco + lancio di un dado (da 1 a 6). Lo applica all&#x27;avversario con subisciDanno e restituisce il danno.</p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m10"></pre></details>
+</div>
+<div class="card l-ko mcard">
+  <div class="mhead"><span class="mnum">Carta 11</span><span class="tag">AVANZATO</span></div>
+  <code class="sig">void stampa()</code>
+  <p>Stampa nome, una barra di 10 caratteri (un # ogni 10 punti vita), la vita e le pozioni. Esempio: <code style="white-space:pre">Aria [#######   ] 70/100  pozioni: 1</code></p>
+  <p class="small">Alunno: ______________</p>
+  <details><summary>Mostra la soluzione</summary><pre class="code" data-src="m11"></pre></details>
+</div></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-note="Monta la classe alla LIM con i metodi degli alunni, poi confronta con questa versione. Il pulsante copia l'intero programma (classe + main) per incollarlo nell'editor del laboratorio.">
+  <div class="wrap">
+    <div class="kicker">La classe completa</div>
+    <h2>Eroe, tutti i metodi insieme</h2>
+    <div class="btnrow">
+      <button type="button" class="btn" data-copy="prog">Copia il programma completo</button>
+      <span class="small copied" aria-live="polite"></span>
+    </div>
+    <pre class="code tall" data-src="full"></pre>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-note="80–88'. Fai prevedere che cosa stampa e1.stampa() dopo setAttacco(14): 2 pozioni. Poi setAttacco(99): non cambia nulla. Togli il commento a e1.vita = 1000 e fai compilare: errore «is private within this context».">
+  <div class="wrap">
+    <div class="kicker">Il main · parte 1</div>
+    <h2>Due istanze, configurate con i set</h2>
+    <div class="cols">
+      <pre class="code" data-src="main1"></pre>
+      <div style="display:grid;gap:12px">
+        <div><p class="kicker" style="margin-bottom:6px">Output</p>
+<pre class="code out">Aria [##########] 100/100  pozioni: 2
+Tuono [##########] 100/100  pozioni: 3</pre></div>
+        <div class="card l-acc"><p><code>srand(time(0))</code> cambia il seme dei numeri casuali: senza, ogni partita sarebbe identica.</p></div>
+        <div><p class="kicker" style="margin-bottom:6px">Se togliete il commento a e1.vita = 1000</p>
+<pre class="code err">error: 'int Eroe::vita' is private within this context</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-note="88–100'. Il ciclo continua finché tutti e due sono vivi. Regola semplice di strategia: sotto 30 punti l'eroe prova a bere. Nota: se bevePozione() restituisce false (pozioni finite), parte l'attacco nell'else. Compilate e fate giocare: chi vince più spesso tra attacco 14 e attacco 8? Cambiate i valori.">
+  <div class="wrap">
+    <div class="kicker">Il main · parte 2</div>
+    <h2>Il duello</h2>
+    <div class="cols">
+      <pre class="code" data-src="main2"></pre>
+      <div style="display:grid;gap:12px">
+        <div><p class="kicker" style="margin-bottom:6px">Esempio di output (cambia a ogni partita)</p>
+<pre class="code out">--- Turno 1 ---
+Aria colpisce: 15 danni
+Tuono colpisce: 9 danni
+Aria [######### ] 91/100  pozioni: 2
+Tuono [########  ] 85/100  pozioni: 3
+...
+--- Turno 5 ---
+Aria colpisce: 18 danni
+Tuono beve una pozione!
+...
+Vince Aria!</pre></div>
+        <div class="card l-ok"><h3>Sfida in laboratorio</h3><p>Trovate il valore di attacco che vince più spesso. Conviene più attacco o più pozioni?</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-note="100–110'. Togli la & in attacca e fai partire il programma: il duello non finisce più, perché l'avversario passato per valore è una copia. Collega ai puntatori: per modificare una variabile del chiamante serve il suo indirizzo (o un riferimento). Fermare il programma con Ctrl+C.">
+  <div class="wrap">
+    <div class="kicker">Errori tipici</div>
+    <h2>Il duello che non finisce mai</h2>
+    <div class="cols">
+      <pre class="code" data-src="byval"></pre>
+      <div class="card l-ko">
+        <h3>Perché succede?</h3>
+        <p>Senza <code>&amp;</code> il parametro è una <b>copia</b> dell'avversario. Il danno colpisce la copia, che sparisce alla fine del metodo. La vita vera non scende mai e il ciclo <code>while</code> non termina.</p>
+        <p style="margin-top:8px">È lo stesso motivo per cui, con i puntatori, passavamo <code>&amp;variabile</code>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Altri errori da controllare</h3>
+      <ul class="tight">
+        <li>Manca il <code>;</code> dopo la <code>}</code> della classe.</li>
+        <li>Un get senza <code>return</code>: compila, ma restituisce un valore a caso.</li>
+        <li>Nel set si scrive <code>n = nome</code> invece di <code>nome = n</code>: l'attributo non cambia.</li>
+        <li>Nel main si usa un attributo private: errore di compilazione.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-note="110–120'. Gli esercizi 1 e 3 partono dal programma della lezione; il 2 è una classe nuova da progettare da soli, sullo stesso schema. Il 4 è facoltativo, per chi vuole di più. Consegna: un file .cpp per esercizio.">
+  <div class="wrap">
+    <div class="kicker">Compiti per casa · consegna entro la prossima lezione</div>
+    <h2>Quattro esercizi</h2>
+    <div class="cols">
+      <div class="card l-ok"><h3>1 · Le monete <span class="tag">base</span></h3>
+        <p>Aggiungi a Eroe l'attributo private <code>monete</code> (iniziale 0), il metodo <code>getMonete()</code> e il metodo <code>guadagna(int m)</code>, che accetta solo valori positivi. Alla fine del duello il vincitore guadagna 50 monete: stampale.</p></div>
+      <div class="card l-acc"><h3>2 · Il cucciolo virtuale <span class="tag">medio</span></h3>
+        <p>Classe <code>Cucciolo</code> con attributi private <code>nome</code>, <code>fame</code> e <code>felicita</code> (da 0 a 100, entrambi iniziano da 50). Metodi: <code>setNome</code>, un get per ogni attributo, <code>mangia()</code> (fame −20), <code>gioca()</code> (felicità +15, fame +10), <code>isFelice()</code> (felicità ≥ 60 e fame ≤ 40). I valori restano sempre tra 0 e 100. Nel main simula tre giorni e stampa lo stato ogni giorno.</p></div>
+      <div class="card l-acc"><h3>3 · Meno codice ripetuto <span class="tag">medio</span></h3>
+        <p>Nel main la mossa di e1 e quella di e2 sono quasi uguali. Scrivi una funzione <code>void mossa(Eroe &amp;chi, Eroe &amp;contro)</code> che fa bere o attaccare <code>chi</code>, e usala due volte nel ciclo.</p></div>
+      <div class="card l-ko"><h3>4 · Il torneo <span class="tag">sfida</span></h3>
+        <p>Crea un array di 4 eroi con nomi e attacchi diversi. Aggiungi il metodo <code>riposa()</code>, che rimette la vita a 100 e ricalcola le pozioni in base all'attacco. Gioca due semifinali e la finale, e stampa il campione.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-note="Chiusura. Il costruttore permette di scrivere Eroe e1(&quot;Aria&quot;, 14); al posto di dichiarazione + due set.">
+  <div class="wrap">
+    <div class="kicker">Riepilogo</div>
+    <h2>Che cosa abbiamo imparato</h2>
+    <div class="cols-3">
+      <div class="card"><h3 class="ko">Tutto private</h3><p>Gli attributi non si toccano da fuori: il compilatore lo impedisce.</p></div>
+      <div class="card"><h3 class="ok">get e is</h3><p>Leggono un valore senza poterlo cambiare.</p></div>
+      <div class="card"><h3 class="ok">set</h3><p>Scrivono un valore solo se rispetta le regole.</p></div>
+      <div class="card"><h3 class="acc">Niente set per tutti</h3><p>Alcuni attributi cambiano solo con le azioni del gioco.</p></div>
+      <div class="card"><h3 class="acc">Oggetti come parametri</h3><p>Per modificarli serve il riferimento <code>&amp;</code>.</p></div>
+      <div class="card"><h3 class="acc">Prossima lezione</h3><p>Il costruttore: <code>Eroe e1("Aria", 14);</code> in una riga sola.</p></div>
+    </div>
+  </div>
+</section>
+<script type="text/x-cpp" id="m1">
+    void setNome(string n) {
+        if (n == "")
+            nome = "Senza nome";
+        else
+            nome = n;
+    }</script>
+<script type="text/x-cpp" id="m2">
+    string getNome() {
+        return nome;
+    }</script>
+<script type="text/x-cpp" id="m3">
+    int getVita() {
+        return vita;
+    }</script>
+<script type="text/x-cpp" id="m4">
+    int getAttacco() {
+        return attacco;
+    }</script>
+<script type="text/x-cpp" id="m5">
+    int getPozioni() {
+        return pozioni;
+    }</script>
+<script type="text/x-cpp" id="m6">
+    bool isVivo() {
+        return vita > 0;
+    }</script>
+<script type="text/x-cpp" id="m7">
+    void subisciDanno(int danno) {
+        if (danno > 0) {
+            vita = vita - danno;
+            if (vita < 0)
+                vita = 0;
+        }
+    }</script>
+<script type="text/x-cpp" id="m8">
+    bool bevePozione() {
+        if (pozioni > 0 && isVivo()) {
+            vita = vita + 30;
+            if (vita > 100)
+                vita = 100;
+            pozioni--;
+            return true;
+        }
+        return false;
+    }</script>
+<script type="text/x-cpp" id="m9">
+    void setAttacco(int a) {
+        if (a >= 1 && a <= 20) {
+            attacco = a;
+            if (a <= 8)
+                pozioni = 3;
+            else if (a <= 14)
+                pozioni = 2;
+            else
+                pozioni = 1;
+        }
+    }</script>
+<script type="text/x-cpp" id="m10">
+    int attacca(Eroe &avversario) {
+        int dado = rand() % 6 + 1;        // da 1 a 6
+        int danno = attacco + dado;
+        avversario.subisciDanno(danno);
+        return danno;
+    }</script>
+<script type="text/x-cpp" id="m11">
+    void stampa() {
+        cout << nome << " [";
+        for (int i = 0; i < 10; i++) {
+            if (i < vita / 10)
+                cout << "#";
+            else
+                cout << " ";
+        }
+        cout << "] " << vita << "/100  pozioni: " << pozioni << "\n";
+    }</script>
+<script type="text/x-cpp" id="skel">
+class Eroe {
+private:
+    string nome;
+    int vita = 100;       // da 0 a 100
+    int attacco = 10;     // da 1 a 20
+    int pozioni = 2;      // dipende dall'attacco
+
+public:
+    // --- set ---
+    void setNome(string n)         { /* carta 1 */ }
+    void setAttacco(int a)         { /* carta 9 */ }
+
+    // --- get ---
+    string getNome()               { /* carta 2 */ }
+    int getVita()                  { /* carta 3 */ }
+    int getAttacco()               { /* carta 4 */ }
+    int getPozioni()               { /* carta 5 */ }
+    bool isVivo()                  { /* carta 6 */ }
+
+    // --- azioni ---
+    void subisciDanno(int danno)   { /* carta 7 */ }
+    bool bevePozione()             { /* carta 8 */ }
+    int attacca(Eroe &avversario)  { /* carta 10 */ }
+    void stampa()                  { /* carta 11 */ }
+};
+</script>
+<script type="text/x-cpp" id="full">
+class Eroe {
+private:
+    string nome;
+    int vita = 100;       // da 0 a 100
+    int attacco = 10;     // da 1 a 20
+    int pozioni = 2;      // dipende dall'attacco
+
+public:
+    void setNome(string n) {
+        if (n == "")
+            nome = "Senza nome";
+        else
+            nome = n;
+    }
+
+    string getNome() {
+        return nome;
+    }
+
+    int getVita() {
+        return vita;
+    }
+
+    int getAttacco() {
+        return attacco;
+    }
+
+    int getPozioni() {
+        return pozioni;
+    }
+
+    bool isVivo() {
+        return vita > 0;
+    }
+
+    void subisciDanno(int danno) {
+        if (danno > 0) {
+            vita = vita - danno;
+            if (vita < 0)
+                vita = 0;
+        }
+    }
+
+    bool bevePozione() {
+        if (pozioni > 0 && isVivo()) {
+            vita = vita + 30;
+            if (vita > 100)
+                vita = 100;
+            pozioni--;
+            return true;
+        }
+        return false;
+    }
+
+    void setAttacco(int a) {
+        if (a >= 1 && a <= 20) {
+            attacco = a;
+            if (a <= 8)
+                pozioni = 3;
+            else if (a <= 14)
+                pozioni = 2;
+            else
+                pozioni = 1;
+        }
+    }
+
+    int attacca(Eroe &avversario) {
+        int dado = rand() % 6 + 1;        // da 1 a 6
+        int danno = attacco + dado;
+        avversario.subisciDanno(danno);
+        return danno;
+    }
+
+    void stampa() {
+        cout << nome << " [";
+        for (int i = 0; i < 10; i++) {
+            if (i < vita / 10)
+                cout << "#";
+            else
+                cout << " ";
+        }
+        cout << "] " << vita << "/100  pozioni: " << pozioni << "\n";
+    }
+};
+</script>
+<script type="text/x-cpp" id="main1">
+int main() {
+    srand(time(0));          // dadi diversi a ogni partita
+
+    Eroe e1, e2;             // due istanze della classe
+    e1.setNome("Aria");
+    e1.setAttacco(14);       // 2 pozioni
+    e2.setNome("Tuono");
+    e2.setAttacco(8);        // 3 pozioni
+
+    e1.setAttacco(99);       // ignorato: fuori intervallo
+    // e1.vita = 1000;       // ERRORE: vita è private
+
+    e1.stampa();
+    e2.stampa();
+    // ... continua
+}</script>
+<script type="text/x-cpp" id="main2">
+    int turno = 1;
+    while (e1.isVivo() && e2.isVivo()) {
+        cout << "\n--- Turno " << turno << " ---\n";
+
+        // tocca a e1
+        if (e1.getVita() < 30 && e1.bevePozione())
+            cout << e1.getNome() << " beve una pozione!\n";
+        else
+            cout << e1.getNome() << " colpisce: "
+                 << e1.attacca(e2) << " danni\n";
+
+        // tocca a e2, se è ancora vivo
+        if (e2.isVivo()) {
+            if (e2.getVita() < 30 && e2.bevePozione())
+                cout << e2.getNome() << " beve una pozione!\n";
+            else
+                cout << e2.getNome() << " colpisce: "
+                     << e2.attacca(e1) << " danni\n";
+        }
+
+        e1.stampa();
+        e2.stampa();
+        turno++;
+    }
+
+    if (e1.isVivo())
+        cout << "\nVince " << e1.getNome() << "!\n";
+    else
+        cout << "\nVince " << e2.getNome() << "!\n";
+}
+</script>
+<script type="text/x-cpp" id="prog">
+#include <iostream>
+#include <string>
+#include <cstdlib>   // rand, srand
+#include <ctime>     // time
+using namespace std;
+
+class Eroe {
+private:
+    string nome;
+    int vita = 100;       // da 0 a 100
+    int attacco = 10;     // da 1 a 20
+    int pozioni = 2;      // dipende dall'attacco
+
+public:
+    void setNome(string n) {
+        if (n == "")
+            nome = "Senza nome";
+        else
+            nome = n;
+    }
+
+    string getNome() {
+        return nome;
+    }
+
+    int getVita() {
+        return vita;
+    }
+
+    int getAttacco() {
+        return attacco;
+    }
+
+    int getPozioni() {
+        return pozioni;
+    }
+
+    bool isVivo() {
+        return vita > 0;
+    }
+
+    void subisciDanno(int danno) {
+        if (danno > 0) {
+            vita = vita - danno;
+            if (vita < 0)
+                vita = 0;
+        }
+    }
+
+    bool bevePozione() {
+        if (pozioni > 0 && isVivo()) {
+            vita = vita + 30;
+            if (vita > 100)
+                vita = 100;
+            pozioni--;
+            return true;
+        }
+        return false;
+    }
+
+    void setAttacco(int a) {
+        if (a >= 1 && a <= 20) {
+            attacco = a;
+            if (a <= 8)
+                pozioni = 3;
+            else if (a <= 14)
+                pozioni = 2;
+            else
+                pozioni = 1;
+        }
+    }
+
+    int attacca(Eroe &avversario) {
+        int dado = rand() % 6 + 1;        // da 1 a 6
+        int danno = attacco + dado;
+        avversario.subisciDanno(danno);
+        return danno;
+    }
+
+    void stampa() {
+        cout << nome << " [";
+        for (int i = 0; i < 10; i++) {
+            if (i < vita / 10)
+                cout << "#";
+            else
+                cout << " ";
+        }
+        cout << "] " << vita << "/100  pozioni: " << pozioni << "\n";
+    }
+};
+
+int main() {
+    srand(time(0));          // dadi diversi a ogni partita
+
+    Eroe e1, e2;             // due istanze della classe
+    e1.setNome("Aria");
+    e1.setAttacco(14);       // 2 pozioni
+    e2.setNome("Tuono");
+    e2.setAttacco(8);        // 3 pozioni
+
+    e1.setAttacco(99);       // ignorato: fuori intervallo
+    // e1.vita = 1000;       // ERRORE: vita è private
+
+    e1.stampa();
+    e2.stampa();
+
+    int turno = 1;
+    while (e1.isVivo() && e2.isVivo()) {
+        cout << "\n--- Turno " << turno << " ---\n";
+
+        // tocca a e1
+        if (e1.getVita() < 30 && e1.bevePozione())
+            cout << e1.getNome() << " beve una pozione!\n";
+        else
+            cout << e1.getNome() << " colpisce: "
+                 << e1.attacca(e2) << " danni\n";
+
+        // tocca a e2, se è ancora vivo
+        if (e2.isVivo()) {
+            if (e2.getVita() < 30 && e2.bevePozione())
+                cout << e2.getNome() << " beve una pozione!\n";
+            else
+                cout << e2.getNome() << " colpisce: "
+                     << e2.attacca(e1) << " danni\n";
+        }
+
+        e1.stampa();
+        e2.stampa();
+        turno++;
+    }
+
+    if (e1.isVivo())
+        cout << "\nVince " << e1.getNome() << "!\n";
+    else
+        cout << "\nVince " << e2.getNome() << "!\n";
+}
+</script>
+<script type="text/x-cpp" id="getset">
+class Smartphone {
+private:
+    int batteria = 100;
+
+public:
+    int getBatteria() {          // GET: legge
+        return batteria;
+    }
+    void setBatteria(int b) {    // SET: scrive, ma controlla
+        if (b >= 0 && b <= 100)
+            batteria = b;
+    }
+};</script>
+<script type="text/x-cpp" id="byval">
+// SBAGLIATO: senza & l'avversario viene COPIATO
+int attacca(Eroe avversario) {
+    int danno = attacco + rand() % 6 + 1;
+    avversario.subisciDanno(danno);   // colpisce la copia
+    return danno;
+}   // qui la copia sparisce: l'avversario vero non ha un graffio</script>
+
+</main>
+<div id="notes" aria-live="polite"></div>
+<nav class="bar" aria-label="Navigazione slide">
+  <div class="group">
+    <button type="button" id="prev" aria-label="Slide precedente">◀ Indietro</button>
+    <span id="counter"></span>
+    <button type="button" id="next" aria-label="Slide successiva">Avanti ▶</button>
+  </div>
+  <div class="group">
+    <button type="button" id="toggleNotes">Note docente (N)</button>
+    <button type="button" id="fs" class="hide-sm">Schermo intero (F)</button>
+  </div>
+</nav>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0, deck = document.getElementById("deck"), notes = document.getElementById("notes");
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === cur); });
+    document.getElementById("counter").textContent = (cur + 1) + " / " + slides.length;
+    document.getElementById("prog").style.width = ((cur + 1) / slides.length * 100) + "%";
+    notes.innerHTML = "<b>Nota (slide " + (cur + 1) + "):</b> " + (slides[cur].dataset.note || "");
+    deck.scrollTop = 0;
+    var h = "#s" + (cur + 1);
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) {} }
+  }
+  function fromHash() { var m = /^#s(\d+)$/.exec(location.hash); show(m ? parseInt(m[1], 10) - 1 : 0); }
+  function fullscreen() {
+    try {
+      if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else { document.exitFullscreen(); }
+    } catch (e) {}
+  }
+  document.getElementById("prev").addEventListener("click", function () { show(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(cur + 1); });
+  document.getElementById("toggleNotes").addEventListener("click", function () { document.body.classList.toggle("show-notes"); });
+  document.getElementById("fs").addEventListener("click", fullscreen);
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && t !== "BUTTON")) { e.preventDefault(); show(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") document.body.classList.toggle("show-notes");
+    else if (e.key === "f" || e.key === "F") fullscreen();
+  });
+  window.addEventListener("hashchange", fromHash);
+  document.querySelectorAll(".quiz button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.classList.toggle("shown");
+      b.querySelector(".ans").textContent = b.classList.contains("shown") ? b.dataset.a : "?";
+    });
+  });
+  fromHash();
+})();
+</script>
+
+<script>
+(function () {
+  /* ---------- Evidenziazione C++ ---------- */
+  var KW = "class|return|if|else|using|namespace|for|while|true|false|void|int|double|string|bool|char";
+  var re = new RegExp("(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)|(\"(?:[^\"\\\\]|\\\\.)*\")|(\\bpublic\\b)|(\\bprivate\\b)|(#include\\b|\\b(?:" + KW + ")\\b)|(\\b\\d+\\b)|(\\b[A-Z][A-Za-z0-9_]*\\b)", "g");
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function hl(src) {
+    var out = "", last = 0, m; re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var c = m[1] ? "tk-c" : m[2] ? "tk-s" : m[3] ? "tk-pub" : m[4] ? "tk-priv" : m[5] ? "tk-k" : m[6] ? "tk-n" : "tk-t";
+      out += '<span class="' + c + '">' + esc(m[0]) + "</span>"; last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+  function code(id) { var s = document.getElementById(id); return s ? s.textContent.replace(/^\n+|\s+$/g, "") : ""; }
+  document.querySelectorAll("pre.code[data-src]").forEach(function (p) { p.innerHTML = hl(code(p.dataset.src)); });
+
+  /* ---------- Copia ---------- */
+  document.querySelectorAll("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var msg = b.parentNode.querySelector(".copied");
+      try {
+        navigator.clipboard.writeText(code(b.dataset.copy) + "\n").then(
+          function () { msg.textContent = "Copiato: incollalo nell'editor."; },
+          function () { msg.textContent = "Copia non riuscita: seleziona il codice qui sotto e copialo a mano."; });
+      } catch (e) { msg.textContent = "Copia non riuscita: seleziona il codice qui sotto e copialo a mano."; }
+    });
+  });
+
+  /* ---------- Arena: stessa logica della classe C++ ---------- */
+  function Eroe() { this.nome = ""; this.vita = 100; this.attacco = 10; this.pozioni = 2; }
+  Eroe.prototype.setNome = function (n) { this.nome = n === "" ? "Senza nome" : n; };
+  Eroe.prototype.setAttacco = function (a) {
+    if (a >= 1 && a <= 20) { this.attacco = a; this.pozioni = a <= 8 ? 3 : (a <= 14 ? 2 : 1); return true; }
+    return false;
+  };
+  Eroe.prototype.isVivo = function () { return this.vita > 0; };
+  Eroe.prototype.subisciDanno = function (d) { if (d > 0) { this.vita -= d; if (this.vita < 0) this.vita = 0; } };
+  Eroe.prototype.bevePozione = function () {
+    if (this.pozioni > 0 && this.isVivo()) { this.vita = Math.min(100, this.vita + 30); this.pozioni--; return true; }
+    return false;
+  };
+  Eroe.prototype.attacca = function (avv) { var d = this.attacco + Math.floor(Math.random() * 6) + 1; avv.subisciDanno(d); return d; };
+
+  var arena = document.getElementById("arena"), logEl = document.getElementById("aLog");
+  var E, vars = ["e1", "e2"], turnOf, started, over;
+  function log(s) { logEl.textContent += s + "\n"; logEl.scrollTop = logEl.scrollHeight; }
+  function render() {
+    arena.innerHTML = "";
+    E.forEach(function (e, i) {
+      var v = vars[i], other = E[1 - i];
+      var d = document.createElement("div");
+      d.className = "hero" + (!over && turnOf === i ? " turn" : "") + (e.isVivo() ? "" : " dead");
+      d.innerHTML =
+        '<div class="mhead"><b class="acc mono">' + v + '</b><span class="stats">' + (over ? "" : (turnOf === i ? "tocca a te" : "")) + "</span></div>" +
+        '<div class="row"><div><label for="n' + i + '">setNome</label><input type="text" id="n' + i + '" value="' + e.nome.replace(/"/g, "&quot;") + '" maxlength="14"' + (started ? " disabled" : "") + '></div>' +
+        '<div><label for="a' + i + '">setAttacco (1–20)</label><input type="number" id="a' + i + '" value="' + e.attacco + '"' + (started ? " disabled" : "") + "></div></div>" +
+        '<div class="hp" role="img" aria-label="vita ' + e.vita + '"><span class="' + (e.vita < 30 ? "low" : "") + '" style="width:' + e.vita + '%"></span><em>' + e.vita + "/100</em></div>" +
+        '<div class="stats">attacco ' + e.attacco + " · pozioni " + e.pozioni + "</div>" +
+        '<div class="btnrow"></div>';
+      var row = d.querySelector(".btnrow");
+      function b(label, fn, bad) {
+        var x = document.createElement("button"); x.type = "button"; x.className = "btn" + (bad ? " bad" : ""); x.textContent = label;
+        if (!bad && (over || turnOf !== i)) x.disabled = true;
+        x.addEventListener("click", fn); row.appendChild(x);
+      }
+      b(v + ".attacca(" + vars[1 - i] + ")", function () { act(i, "atk"); });
+      b(v + ".bevePozione()", function () { act(i, "pot"); });
+      b(v + ".vita = 1000;", function () { log(v + ".vita = 1000;\nerror: 'int Eroe::vita' is private within this context"); }, true);
+      d.querySelector("#n" + i).addEventListener("change", function (ev) { e.setNome(ev.target.value.trim()); log(v + '.setNome("' + ev.target.value.trim() + '");'); render(); });
+      d.querySelector("#a" + i).addEventListener("change", function (ev) {
+        var a = parseInt(ev.target.value, 10), ok = e.setAttacco(a);
+        log(v + ".setAttacco(" + ev.target.value + ");" + (ok ? "   // attacco " + e.attacco + ", pozioni " + e.pozioni : "   // ignorato: fuori intervallo"));
+        render();
+      });
+      arena.appendChild(d);
+    });
+    if (over) {
+      var w = E[0].isVivo() ? E[0] : E[1];
+      var p = document.createElement("p"); p.className = "winner"; p.textContent = "Vince " + w.nome + "!";
+      arena.appendChild(p);
+    }
+  }
+  function act(i, kind) {
+    if (over || turnOf !== i) return;
+    started = true;
+    var e = E[i], o = E[1 - i], v = vars[i];
+    if (kind === "pot") {
+      var ok = e.bevePozione();
+      log(v + ".bevePozione();   // " + (ok ? "true: vita " + e.vita + ", pozioni " + e.pozioni : "false: pozioni finite"));
+      if (!ok) { render(); return; }
+    } else {
+      var dmg = e.attacca(o);
+      log(v + ".attacca(" + vars[1 - i] + ");   // " + dmg + " danni, " + o.nome + " ha " + o.vita + " vita");
+    }
+    if (!o.isVivo()) { over = true; log("// " + o.nome + " è a terra. Vince " + e.nome + "!"); }
+    turnOf = 1 - i;
+    render();
+  }
+  function auto() {
+    var guard = 0;
+    while (!over && guard++ < 200) {
+      var e = E[turnOf];
+      act(turnOf, e.vita < 30 && e.pozioni > 0 ? "pot" : "atk");
+    }
+  }
+  function reset() {
+    E = [new Eroe(), new Eroe()];
+    E[0].setNome("Aria"); E[0].setAttacco(14);
+    E[1].setNome("Tuono"); E[1].setAttacco(8);
+    turnOf = 0; started = false; over = false;
+    logEl.textContent = "Eroe e1, e2;   // due istanze\n";
+    render();
+  }
+  document.getElementById("aAuto").addEventListener("click", auto);
+  document.getElementById("aReset").addEventListener("click", reset);
+  reset();
+})();
+</script>
+
+</body>
+</html>

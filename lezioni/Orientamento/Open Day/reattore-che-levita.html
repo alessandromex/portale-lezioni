@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="attività">
+<meta name="portale-classe" content="">
+<meta name="portale-descrizione" content="Pagina tablet: la fisica e l'elettronica del reattore a levitazione magnetica.">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Il reattore che levita – Open Day</title>
+<style>
+  :root{--cy:#2ee6ff;--mg:#ff3d9a;--ye:#ffd23f;--gr:#3dff8f;--bg:#05080f;--tx:#d9e6f5}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,'Segoe UI',Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 70% 40%,rgba(46,230,255,.10),transparent 60%),
+    linear-gradient(rgba(46,230,255,.05) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(46,230,255,.05) 1px,transparent 1px) 0 0/40px 40px}
+  #app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
+  header{display:flex;justify-content:space-between;align-items:center;padding:1.4vmin 3vmin;font-size:clamp(11px,1.9vmin,20px);letter-spacing:.12em;color:#7fa6c4;border-bottom:1px solid rgba(46,230,255,.15)}
+  header b{color:var(--ye);font-size:1.5em;display:inline-block;min-width:1.4em;text-align:center;transition:transform .3s}
+  header b.bump{transform:scale(1.6)}
+  #meterbar{display:inline-flex;gap:3px;margin-left:10px;vertical-align:middle}
+  #meterbar i{width:1.1vmin;height:2.2vmin;background:#1d2a3a;border-radius:2px}
+  #meterbar i.on{background:var(--ye);box-shadow:0 0 8px var(--ye)}
+  main{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);min-height:0}
+  @media (orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+  #txt{padding:3vmin 3vmin 2vmin 4vmin;display:flex;flex-direction:column;justify-content:center;transition:opacity .45s,transform .45s}
+  #txt.out{opacity:0;transform:translateX(-30px)}
+  #tag{color:var(--cy);font-size:clamp(12px,2vmin,22px);letter-spacing:.25em;text-transform:uppercase;margin-bottom:1.2vmin}
+  h1{margin:0 0 2vmin;font-size:clamp(24px,5.2vmin,60px);line-height:1.08;font-weight:800;background:linear-gradient(90deg,#fff,#9feeff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #body{font-size:clamp(15px,2.75vmin,30px);line-height:1.45;margin:0 0 2.4vmin;color:#c6d6ea}
+  #body b{color:#fff}
+  #formula{align-self:flex-start;font-family:'Cambria Math','Times New Roman',serif;font-style:italic;font-size:clamp(18px,3.6vmin,40px);padding:1vmin 2.4vmin;border:1px solid rgba(255,210,63,.5);border-radius:10px;color:var(--ye);background:rgba(255,210,63,.06);box-shadow:0 0 20px rgba(255,210,63,.12)}
+  #formula:empty{display:none}
+  #meta{margin-top:1.6vmin;font-size:clamp(12px,2vmin,22px);color:#7fa6c4}
+  #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:1.8vmin}
+  #chips span{font-size:clamp(11px,1.8vmin,19px);padding:.5vmin 1.4vmin;border-radius:99px;border:1px solid rgba(46,230,255,.4);color:var(--cy);background:rgba(46,230,255,.07)}
+  #viz{position:relative;min-height:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #hint{position:absolute;left:0;right:0;bottom:2vmin;text-align:center;font-size:clamp(14px,2.6vmin,28px);color:var(--ye);text-shadow:0 0 10px rgba(255,210,63,.6);pointer-events:none;animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.45}}
+  footer{display:flex;align-items:center;gap:2vmin;padding:1.2vmin 3vmin 1.8vmin;position:relative}
+  footer button{background:rgba(46,230,255,.08);border:1px solid rgba(46,230,255,.4);color:var(--cy);font-size:clamp(16px,3vmin,30px);width:7vmin;min-width:44px;height:6vmin;min-height:40px;border-radius:12px;cursor:pointer}
+  #dots{flex:1;display:flex;justify-content:center;gap:1.4vmin}
+  #dots button{width:2.2vmin;min-width:16px;height:2.2vmin;min-height:16px;border-radius:50%;padding:0;background:#1d2a3a;border:none}
+  #dots button.on{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+  #bar{position:absolute;left:0;right:0;top:0;height:3px;background:rgba(255,255,255,.05)}
+  #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg))}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>LICEO TECNOLOGICO G. GALILEI · LABORATORIO</div>
+    <div>LEGGI E TEORIE IN GIOCO: <b id="lawN">0</b><span id="meterbar"></span></div>
+  </header>
+  <main>
+    <section id="txt">
+      <div id="tag"></div>
+      <h1 id="title"></h1>
+      <p id="body"></p>
+      <div id="formula"></div>
+      <div id="meta"></div>
+      <div id="chips"></div>
+    </section>
+    <section id="viz"><canvas id="cv"></canvas><div id="hint"></div></section>
+  </main>
+  <footer>
+    <div id="bar"><i></i></div>
+    <button id="prev" aria-label="indietro">◀</button>
+    <div id="dots"></div>
+    <button id="next" aria-label="avanti">▶</button>
+  </footer>
+</div>
+
+<script>
+/* ============================ CONTENUTI ============================ */
+const SLIDES = [
+  { tag:'Open Day · guarda bene', title:'Un reattore che galleggia nell\'aria',
+    body:'Nessun filo, nessun trucco. Il reattore resta <b>sospeso a circa 1 cm</b> dalla base e si illumina <b>senza batterie</b>.<br>Dietro questo oggetto da scrivania ci sono <b>quasi due secoli di scoperte</b>. Scopriamole insieme!',
+    formula:'', meta:'Kit: Bambu Lab Magnetic Levitation · guscio stampato in 3D', chips:[], law:false, draw:'intro', dur:14 },
+  { tag:'1 · La spinta', title:'Poli uguali si respingono',
+    body:'Nella base e nel reattore ci sono <b>magneti permanenti</b> orientati con i poli uguali uno di fronte all\'altro. La forza di repulsione spinge il reattore verso l\'alto e vince il suo peso: regge <b>fino a 200 g</b>.',
+    formula:'F = 3μ₀ m₁ m₂ / (2π d⁴)', meta:'William Gilbert, 1600 · magneti al neodimio, 1984', chips:['Fisica','Magnetismo'], law:true, draw:'magnets', dur:16 },
+  { tag:'2 · Il problema', title:'Da solo… cadrebbe!',
+    body:'Nel <b>1842</b> il matematico <b>Samuel Earnshaw</b> dimostrò che nessuna combinazione di magneti fissi può tenere un oggetto sospeso in equilibrio stabile. In verticale il reattore è stabile, ma <b>basta un soffio e scivola di lato</b>. Serve un sistema intelligente.',
+    formula:'∇²U = 0  ⇒  nessun minimo stabile', meta:'Teorema di Earnshaw, 1842', chips:['Matematica','Fisica teorica'], law:true, draw:'earnshaw', dur:16 },
+  { tag:'3 · Gli occhi', title:'Sensori a effetto Hall',
+    body:'Per correggere la posizione bisogna prima <b>misurarla</b>. I sensori di Hall nella base producono una piccola tensione proporzionale al campo magnetico: se il reattore si sposta anche di <b>una frazione di millimetro</b>, il sensore se ne accorge.',
+    formula:'V<sub>H</sub> = I · B / (n · q · t)', meta:'Edwin Hall, 1879', chips:['Elettronica','Sensori'], law:true, draw:'hall', dur:16 },
+  { tag:'4 · Il cervello', title:'Controllo in retroazione (PID)',
+    body:'Un circuito di controllo legge i sensori e calcola la correzione <b>centinaia o migliaia di volte al secondo</b>: <b>P</b>roporzionale all\'errore, <b>I</b>ntegrale degli errori passati, <b>D</b>erivata (la velocità). È la stessa teoria che stabilizza <b>droni, robot e razzi</b>.',
+    formula:'u = K<sub>p</sub>e + K<sub>i</sub>∫e dt + K<sub>d</sub> de/dt', meta:'Nicolas Minorsky, 1922 · teoria dei controlli automatici', chips:['Automazione','Informatica'], law:true, draw:'pid', dur:24, hint:'👆 Tocca qui per dare una spinta al reattore!' },
+  { tag:'5 · I muscoli', title:'Bobine che spingono e tirano',
+    body:'Intorno al centro della base ci sono <b>bobine di rame</b>: quando le attraversa la corrente diventano <b>elettromagneti</b>. Il controllo regola intensità e verso della corrente in ogni bobina: una <b>spinge</b>, quella opposta <b>tira</b>, e il reattore torna al centro.',
+    formula:'B = μ₀ · N · I / L', meta:'Ørsted, 1820 · Ampère, 1826', chips:['Elettromagnetismo','Elettronica di potenza'], law:true, draw:'coils', dur:16 },
+  { tag:'6 · La luce', title:'Energia senza fili',
+    body:'Il LED nel reattore <b>non ha batterie</b>. Una bobina nella base è percorsa da corrente alternata ad alta frequenza: il campo magnetico variabile attraversa una seconda bobina nel reattore e vi <b>genera corrente</b>. È il principio dei caricatori wireless degli smartphone.',
+    formula:'ε = −N · dΦ / dt', meta:'Michael Faraday, 1831 · induzione elettromagnetica', chips:['Telecomunicazioni','Induzione'], law:true, draw:'induction', dur:16 },
+  { tag:'7 · Il tocco', title:'Il pulsante che non si preme',
+    body:'Sulla base c\'è un <b>sensore touch capacitivo</b>. Il dito conduce elettricità: avvicinandosi all\'elettrodo ne <b>cambia la capacità</b>. Il circuito misura la variazione e cambia la modalità della luce. Come lo schermo del tuo telefono.',
+    formula:'C = ε · A / d', meta:'Il condensatore: bottiglia di Leida, 1745', chips:['Elettronica','Interfacce'], law:true, draw:'touch', dur:15 },
+  { tag:'8 · Il guscio', title:'Progettato e stampato in 3D',
+    body:'Il guscio del reattore è un <b>modello 3D</b> pubblicato su MakerWorld e stampato <b>strato su strato</b>. Un software (lo <i>slicer</i>) trasforma il disegno in migliaia di istruzioni <b>G-code</b>: percorsi, temperature e velocità.',
+    formula:'G1 X12.4 Y8.1 E0.42 F1800', meta:'CAD · slicing · G-code · materiali (PLA)', chips:['Progettazione','Informatica','Meccanica'], law:true, draw:'print', dur:15 },
+  { tag:'Ricapitolando', title:'Quanta teoria in un oggetto?',
+    body:'<b>Magnetismo, matematica, elettronica, informatica, automazione, telecomunicazioni e progettazione</b>: per far galleggiare un oggetto da 200 g servono tutte insieme.<br><br>Al <b>Liceo Tecnologico G. Galilei</b> queste cose si <b>studiano e si costruiscono</b> in laboratorio. 🚀',
+    formula:'', meta:'Informatica e Telecomunicazioni · Elettronica ed Elettrotecnica', chips:[], law:false, draw:'recap', dur:16 },
+];
+const TOTAL_LAWS = SLIDES.filter(s => s.law).length;
+
+/* ============================ CANVAS ============================ */
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let w = 0, h = 0, s = 0, dpr = 1;
+function resize() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  w = r.width; h = r.height; s = Math.min(w, h);
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+}
+const CY = '#2ee6ff', MG = '#ff3d9a', YE = '#ffd23f', GR = '#3dff8f', RD = '#ff5050', BL = '#4d8dff', CU = '#d88a4a';
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const glow = (c, b) => { ctx.shadowColor = c; ctx.shadowBlur = b; };
+const noGlow = () => { ctx.shadowBlur = 0; };
+function txt(t, x, y, size, col, align = 'center', weight = 600) {
+  ctx.font = `${weight} ${size}px system-ui,'Segoe UI',Roboto,sans-serif`;
+  ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y);
+}
+function rr(x, y, ww, hh, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, ww, hh, r); else ctx.rect(x, y, ww, hh);
+}
+function arrow(x1, y1, x2, y2, col, lw) {
+  const a = Math.atan2(y2 - y1, x2 - x1), hl = lw * 3.2;
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - Math.cos(a) * hl * 0.8, y2 - Math.sin(a) * hl * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(a - 0.45), y2 - hl * Math.sin(a - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(a + 0.45), y2 - hl * Math.sin(a + 0.45)); ctx.fill();
+}
+function hash(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+function drawBase(cx, top, bw, bh, t) {
+  const g = ctx.createLinearGradient(0, top, 0, top + bh);
+  g.addColorStop(0, '#2b3344'); g.addColorStop(1, '#0e121a');
+  ctx.fillStyle = g; rr(cx - bw / 2, top, bw, bh, bh * 0.18); ctx.fill();
+  ctx.strokeStyle = '#3b4762'; ctx.lineWidth = 2; ctx.stroke();
+  glow(CY, 14); ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2);
+  ctx.fillStyle = CY; ctx.fillRect(cx - bw * 0.4, top + 3, bw * 0.8, 3);
+  ctx.globalAlpha = 1; noGlow();
+}
+function drawReactor(cx, cy, r, t, light = 1, alpha = 1) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  const bw = r * 1.1, bh = r * 1.5, x = cx - bw / 2, y = cy - bh / 2;
+  const hg = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r * 1.7);
+  hg.addColorStop(0, `rgba(46,230,255,${0.32 * light})`); hg.addColorStop(1, 'rgba(46,230,255,0)');
+  ctx.fillStyle = hg; ctx.fillRect(cx - r * 1.7, cy - r * 1.7, r * 3.4, r * 3.4);
+  const g = ctx.createLinearGradient(x, 0, x + bw, 0);
+  g.addColorStop(0, '#161c28'); g.addColorStop(0.45, '#566379'); g.addColorStop(1, '#121722');
+  ctx.fillStyle = g; rr(x, y, bw, bh, r * 0.16); ctx.fill();
+  glow(CY, 22 * light);
+  const cg = ctx.createLinearGradient(0, y, 0, y + bh);
+  cg.addColorStop(0, `rgba(160,250,255,${0.25 + 0.75 * light})`);
+  cg.addColorStop(0.5, `rgba(46,230,255,${0.2 + 0.8 * light})`);
+  cg.addColorStop(1, `rgba(160,250,255,${0.25 + 0.75 * light})`);
+  ctx.fillStyle = cg; rr(cx - bw * 0.17, y + bh * 0.1, bw * 0.34, bh * 0.8, bw * 0.1); ctx.fill();
+  noGlow();
+  for (let i = 0; i < 3; i++) {
+    const yy = y + bh * (0.25 + i * 0.25);
+    ctx.strokeStyle = `rgba(46,230,255,${(0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3 - i * 1.3))) * light + 0.1})`;
+    ctx.lineWidth = r * 0.055;
+    ctx.beginPath(); ctx.ellipse(cx, yy, bw * 0.6, r * 0.1, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.fillStyle = '#5d6a80';
+  rr(cx - bw * 0.58, y - r * 0.08, bw * 1.16, r * 0.16, r * 0.05); ctx.fill();
+  rr(cx - bw * 0.58, y + bh - r * 0.08, bw * 1.16, r * 0.16, r * 0.05); ctx.fill();
+  ctx.restore();
+  return {top: y - r * 0.08, bottom: y + bh + r * 0.08};
+}
+
+/* ============================ SCENE ============================ */
+const D = {};
+
+D.intro = (t) => {
+  const cx = w / 2, baseTop = h * 0.76, bw = s * 0.6, r = s * 0.17;
+  const bob = Math.sin(t * 1.6) * s * 0.012;
+  const bottom = baseTop - s * 0.075 + bob;
+  const cy = bottom - r * 0.83;
+  // ombra
+  ctx.fillStyle = `rgba(46,230,255,${0.12 + 0.05 * Math.sin(t * 1.6)})`;
+  ctx.beginPath(); ctx.ellipse(cx, baseTop, r * 0.8, s * 0.015, 0, 0, TAU); ctx.fill();
+  drawBase(cx, baseTop, bw, h * 0.11, t);
+  // scintille nel vuoto
+  for (let i = 0; i < 40; i++) {
+    const ph = (t * 0.35 + hash(i)) % 1;
+    const x = cx + (hash(i + 50) - 0.5) * r * 1.4 + Math.sin(t + i) * 4;
+    const y = baseTop - ph * (baseTop - bottom) * 3;
+    ctx.fillStyle = `rgba(120,240,255,${(1 - ph) * 0.8})`;
+    ctx.beginPath(); ctx.arc(x, y, 1.5 + hash(i + 9) * 2, 0, TAU); ctx.fill();
+  }
+  drawReactor(cx, cy, r, t, 0.75 + 0.25 * Math.sin(t * 2.5));
+  // quota del vuoto
+  const qx = cx + bw * 0.36;
+  arrow(qx, bottom + (baseTop - bottom) / 2, qx, bottom, YE, 2.5);
+  arrow(qx, bottom + (baseTop - bottom) / 2, qx, baseTop, YE, 2.5);
+  txt('≈ 1 cm di aria', qx + s * 0.02, (bottom + baseTop) / 2, s * 0.038, YE, 'left', 700);
+  // punti interrogativi
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i - 2) * 0.55, R = r * 1.9 + Math.sin(t * 1.3 + i) * 8;
+    ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 1.5 + i * 1.7);
+    txt('?', cx + Math.cos(a) * R, cy + Math.sin(a) * R * 0.85, s * (0.06 + 0.02 * hash(i)), i % 2 ? MG : CY, 'center', 800);
+  }
+  ctx.globalAlpha = 1;
+};
+
+D.magnets = (t) => {
+  const cx = w / 2, L = h * 0.16, mw = s * 0.11;
+  const baseC = h * 0.76;
+  const gap0 = h * 0.13, gap = gap0 + Math.sin(t * 1.5) * h * 0.035;
+  const floatC = baseC - L - gap;
+  // poli come "cariche magnetiche": + = Nord, − = Sud
+  const Q = [[cx, baseC - L / 2, 1], [cx, baseC + L / 2, -1], [cx, floatC + L / 2, 1], [cx, floatC - L / 2, -1]];
+  ctx.lineWidth = 1.6; ctx.setLineDash([7, 7]); ctx.lineDashOffset = -t * 30;
+  for (const [qx, qy, q] of Q) {
+    if (q < 0) continue;
+    for (let k = 0; k < 16; k++) {
+      const a = (k + 0.5) / 16 * TAU;
+      let x = qx + Math.cos(a) * 6, y = qy + Math.sin(a) * 6;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      for (let n = 0; n < 420; n++) {
+        let ex = 0, ey = 0;
+        for (const [px, py, pq] of Q) {
+          const dx = x - px, dy = y - py, d2 = dx * dx + dy * dy + 1, d3 = d2 * Math.sqrt(d2);
+          ex += pq * dx / d3; ey += pq * dy / d3;
+        }
+        const m = Math.hypot(ex, ey) || 1;
+        x += ex / m * 4; y += ey / m * 4;
+        ctx.lineTo(x, y);
+        if (x < -20 || x > w + 20 || y < -20 || y > h + 20) break;
+        let hit = false;
+        for (const [px, py, pq] of Q) if (pq < 0 && Math.hypot(x - px, y - py) < 7) hit = true;
+        if (hit) break;
+      }
+      ctx.strokeStyle = 'rgba(46,230,255,0.45)'; ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  const magnet = (yc, nTop, label) => {
+    const top = yc - L / 2;
+    ctx.fillStyle = nTop ? RD : BL; ctx.fillRect(cx - mw / 2, top, mw, L / 2);
+    ctx.fillStyle = nTop ? BL : RD; ctx.fillRect(cx - mw / 2, yc, mw, L / 2);
+    ctx.strokeStyle = '#fff3'; ctx.lineWidth = 2; ctx.strokeRect(cx - mw / 2, top, mw, L);
+    txt(nTop ? 'N' : 'S', cx, top + L / 4, s * 0.045, '#fff', 'center', 800);
+    txt(nTop ? 'S' : 'N', cx, yc + L / 4, s * 0.045, '#fff', 'center', 800);
+    txt(label, cx - mw * 0.75, yc, s * 0.034, '#9fb8d0', 'right');
+  };
+  magnet(baseC, true, 'Base');
+  magnet(floatC, false, 'Reattore');
+  // forze
+  const ax = cx + mw * 1.1, up = clamp(h * 0.12 * Math.pow(gap0 / gap, 4), h * 0.04, h * 0.3);
+  glow(GR, 10); arrow(ax, floatC, ax, floatC - up, GR, 4); noGlow();
+  txt('Repulsione', ax + 12, floatC - up * 0.6, s * 0.032, GR, 'left', 700);
+  arrow(ax + s * 0.2, floatC - h * 0.02, ax + s * 0.2, floatC + h * 0.1, YE, 4);
+  txt('Peso', ax + s * 0.2 + 12, floatC + h * 0.06, s * 0.032, YE, 'left', 700);
+  txt('Più si avvicinano, più si respingono (∝ 1/d⁴)', w / 2, h * 0.06, s * 0.033, '#cde');
+};
+
+D.earnshaw = (t) => {
+  const portrait = h > w * 1.1;
+  const pw = portrait ? w * 0.86 : w * 0.44, ph = portrait ? h * 0.42 : h * 0.72;
+  const P1 = portrait ? [w * 0.07, h * 0.05] : [w * 0.04, h * 0.13];
+  const P2 = portrait ? [w * 0.07, h * 0.53] : [w * 0.52, h * 0.13];
+  const panel = ([x, y], stable) => {
+    ctx.strokeStyle = stable ? 'rgba(61,255,143,.35)' : 'rgba(255,80,80,.35)'; ctx.lineWidth = 2;
+    rr(x, y, pw, ph, 14); ctx.stroke();
+    txt(stable ? 'Su e giù' : 'Di lato', x + pw / 2, y + ph * 0.09, s * 0.042, '#fff', 'center', 700);
+    const curve = u => stable ? y + ph * 0.82 - u * u * ph * 0.45 : y + ph * 0.36 + u * u * ph * 0.45;
+    ctx.strokeStyle = stable ? GR : RD; ctx.lineWidth = 3; glow(ctx.strokeStyle, 10);
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) { const u = -1 + i / 30, X = x + pw / 2 + u * pw * 0.4; i ? ctx.lineTo(X, curve(u)) : ctx.moveTo(X, curve(u)); }
+    ctx.stroke(); noGlow();
+    let u, a = 1;
+    if (stable) u = 0.65 * Math.sin(t * 2.2);
+    else {
+      const tt = t % 3, sg = Math.floor(t / 3) % 2 ? 1 : -1;
+      u = sg * 0.03 * Math.cosh(2.4 * tt);
+      if (Math.abs(u) > 1.05) a = 0;
+    }
+    if (a) {
+      const R = s * 0.03, X = x + pw / 2 + u * pw * 0.4, Y = curve(clamp(u, -1, 1)) - R;
+      const g = ctx.createRadialGradient(X - R * 0.3, Y - R * 0.3, 1, X, Y, R);
+      g.addColorStop(0, '#fff'); g.addColorStop(1, CY);
+      glow(CY, 15); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, TAU); ctx.fill(); noGlow();
+    }
+    txt(stable ? 'STABILE ✔' : 'INSTABILE ✖', x + pw / 2, y + ph * 0.93, s * 0.04, stable ? GR : RD, 'center', 800);
+    txt('energia', x + pw * 0.06, y + ph * 0.5, s * 0.024, '#6f8aa5', 'left');
+  };
+  panel(P1, true); panel(P2, false);
+};
+
+D.hall = (t) => {
+  const B = 0.55 + 0.45 * Math.sin(t * 0.9);
+  const sx = w * 0.08, sw = w * 0.58, sy = h * 0.42, sh = h * 0.24;
+  // magnete che si avvicina/allontana
+  const my = sy - h * 0.1 - (1 - B) * h * 0.17, mw = sw * 0.35, mh = h * 0.07;
+  ctx.fillStyle = BL; ctx.fillRect(sx + sw / 2 - mw / 2, my - mh, mw, mh / 2);
+  ctx.fillStyle = RD; ctx.fillRect(sx + sw / 2 - mw / 2, my - mh / 2, mw, mh / 2);
+  txt('S', sx + sw / 2, my - mh * 0.75, s * 0.03, '#fff', 'center', 800);
+  txt('N', sx + sw / 2, my - mh * 0.25, s * 0.03, '#fff', 'center', 800);
+  txt('magnete del reattore', sx + sw / 2 + mw / 2 + 10, my - mh / 2, s * 0.028, '#9fb8d0', 'left');
+  // striscia del sensore
+  ctx.fillStyle = '#1a2433'; rr(sx, sy, sw, sh, 8); ctx.fill();
+  ctx.strokeStyle = '#46607e'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.globalAlpha = 0.12 + 0.45 * B;
+  for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++)
+    txt('⊗', sx + sw * (i + 0.5) / 7, sy + sh * (j + 0.5) / 3, s * 0.03, MG, 'center', 400);
+  ctx.globalAlpha = 1;
+  // elettroni deviati dalla forza di Lorentz
+  for (let i = 0; i < 40; i++) {
+    const f = (t * 0.22 + i / 40) % 1, lane = ((i * 7) % 10) / 10;
+    const y0 = sy + sh * (0.12 + 0.76 * lane);
+    const y = Math.max(sy + 7, y0 - B * f * f * sh * 1.1);
+    ctx.fillStyle = CY; glow(CY, 6);
+    ctx.beginPath(); ctx.arc(sx + f * sw, y, 3.2, 0, TAU); ctx.fill();
+  }
+  noGlow();
+  const nq = Math.round(B * 11);
+  for (let i = 0; i < nq; i++) {
+    txt('−', sx + sw * (i + 0.5) / 11, sy - h * 0.025, s * 0.035, CY, 'center', 800);
+    txt('+', sx + sw * (i + 0.5) / 11, sy + sh + h * 0.03, s * 0.035, MG, 'center', 800);
+  }
+  arrow(sx - w * 0.02, sy + sh / 2, sx + w * 0.06, sy + sh / 2, YE, 3);
+  txt('elettroni', sx, sy + sh + h * 0.08, s * 0.027, CY, 'left');
+  // voltmetro
+  const vx = sx + sw + w * 0.04, vw = w * 0.26, vy = sy - h * 0.02, vh = h * 0.28;
+  ctx.strokeStyle = '#46607e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(sx + sw * 0.9, sy); ctx.lineTo(sx + sw * 0.9, sy - h * 0.05); ctx.lineTo(vx, sy - h * 0.05); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx + sw * 0.9, sy + sh); ctx.lineTo(sx + sw * 0.9, sy + sh + h * 0.08); ctx.lineTo(vx + vw / 2, sy + sh + h * 0.08); ctx.lineTo(vx + vw / 2, vy + vh); ctx.stroke();
+  ctx.fillStyle = '#0d1520'; rr(vx, vy, vw, vh, 12); ctx.fill(); ctx.strokeStyle = YE; ctx.stroke();
+  const gcx = vx + vw / 2, gcy = vy + vh * 0.62, gr = Math.min(vw, vh) * 0.38;
+  ctx.strokeStyle = '#3b4a5e'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(gcx, gcy, gr, Math.PI, 0); ctx.stroke();
+  const ang = Math.PI + B * Math.PI;
+  glow(YE, 10); arrow(gcx, gcy, gcx + Math.cos(ang) * gr * 0.95, gcy + Math.sin(ang) * gr * 0.95, YE, 3); noGlow();
+  txt(`V = ${(B * 2.4).toFixed(2)} mV`, gcx, vy + vh * 0.85, s * 0.032, YE, 'center', 700);
+  txt('tensione di Hall', gcx, vy + vh * 0.12, s * 0.026, '#9fb8d0');
+};
+
+/* ---- PID interattivo ---- */
+const P = {x: 0, v: 0, i: 0, u: [0, 0, 0], hist: [], last: 0, flash: 0, dir: 1};
+const K = 30, Kp = 120, Ki = 40, Kd = 14;
+function kick() {
+  P.dir = Math.random() < 0.5 ? -1 : 1;
+  P.v += P.dir * (1.3 + Math.random() * 0.8); P.flash = 0.6;
+}
+function resetPID() { P.x = 0.15; P.v = 0; P.i = 0; P.hist = []; P.last = 0; }
+D.pid = (t, dt) => {
+  const steps = Math.max(1, Math.round(dt / 0.002)), hs = dt / steps;
+  for (let k = 0; k < steps; k++) {
+    const e = P.x;
+    P.i = clamp(P.i + e * hs, -0.5, 0.5);
+    P.u = [-Kp * e, -Ki * P.i, -Kd * P.v];
+    const a = K * P.x + P.u[0] + P.u[1] + P.u[2];
+    P.v += a * hs; P.x = clamp(P.x + P.v * hs, -0.6, 0.6);
+  }
+  if (t - P.last > 3.5) { P.last = t; kick(); }
+  P.hist.push(P.x); if (P.hist.length > 260) P.hist.shift();
+  P.flash = Math.max(0, P.flash - dt);
+  const portrait = h > w * 1.1;
+  // scena
+  const cx = w / 2, baseTop = h * (portrait ? 0.42 : 0.5), bw = s * 0.5, r = s * 0.11;
+  const u = P.u[0] + P.u[1] + P.u[2];
+  drawBase(cx, baseTop, bw, h * 0.08, t);
+  [[-1, cx - bw * 0.32], [1, cx + bw * 0.32]].forEach(([sg, x]) => {
+    const pow = clamp(-sg * u / 25, -1, 1);
+    ctx.fillStyle = pow > 0 ? `rgba(255,80,80,${Math.abs(pow)})` : `rgba(77,141,255,${Math.abs(pow)})`;
+    glow(ctx.fillStyle, 20 * Math.abs(pow));
+    ctx.beginPath(); ctx.arc(x, baseTop + h * 0.04, s * 0.03, 0, TAU); ctx.fill(); noGlow();
+  });
+  const fx = cx + P.x * w * 0.55, fy = baseTop - s * 0.05 - r * 0.83;
+  drawReactor(fx, fy, r, t, 0.8);
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.setLineDash([4, 6]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(cx, fy - r * 1.3); ctx.lineTo(cx, baseTop); ctx.stroke(); ctx.setLineDash([]);
+  txt('centro', cx, fy - r * 1.4, s * 0.025, '#9fb8d0');
+  if (P.flash > 0) {
+    ctx.globalAlpha = P.flash / 0.6;
+    txt('💥', fx - P.dir * r * 1.2, fy, s * 0.07, '#fff');
+    ctx.globalAlpha = 1;
+  }
+  // grafico dell'errore
+  const gx = w * 0.06, gw = w * (portrait ? 0.88 : 0.6), gy = h * (portrait ? 0.62 : 0.68), gh = h * (portrait ? 0.16 : 0.22);
+  ctx.fillStyle = 'rgba(13,21,32,.8)'; rr(gx, gy, gw, gh, 10); ctx.fill();
+  ctx.strokeStyle = '#2b3a50'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(gx, gy + gh / 2); ctx.lineTo(gx + gw, gy + gh / 2); ctx.stroke();
+  ctx.strokeStyle = CY; ctx.lineWidth = 2.5; glow(CY, 8); ctx.beginPath();
+  P.hist.forEach((v, i) => { const X = gx + gw * i / 260, Y = gy + gh / 2 - v / 0.35 * gh * 0.45; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+  ctx.stroke(); noGlow();
+  txt('errore di posizione e(t)', gx + 10, gy + 14, s * 0.024, '#9fb8d0', 'left');
+  // barre P I D
+  const bx = portrait ? gx : gx + gw + w * 0.04, by = portrait ? gy + gh + h * 0.03 : gy, bwid = portrait ? gw : w * 0.26;
+  [['P', P.u[0], GR], ['I', P.u[1], YE], ['D', P.u[2], MG]].forEach(([n, v, c], k) => {
+    const yy = by + k * (portrait ? h * 0.045 : gh / 3) + 8, bh2 = portrait ? h * 0.03 : gh / 3 - 16;
+    txt(n, bx + 10, yy + bh2 / 2, s * 0.032, c, 'left', 800);
+    const mid = bx + bwid * 0.55, len = clamp(v / 30, -1, 1) * bwid * 0.4;
+    ctx.fillStyle = '#1d2a3a'; ctx.fillRect(bx + bwid * 0.15, yy, bwid * 0.8, bh2);
+    ctx.fillStyle = c; ctx.fillRect(Math.min(mid, mid + len), yy, Math.abs(len), bh2);
+  });
+};
+
+D.coils = (t) => {
+  const cx = w / 2, cy = h / 2, R0 = s * 0.3;
+  const px = (0.2 * Math.sin(1.3 * t) + 0.07 * Math.sin(3.1 * t)) * R0, py = 0.2 * Math.sin(0.9 * t + 1) * R0;
+  // magnete ad anello permanente
+  ctx.strokeStyle = '#4a5568'; ctx.lineWidth = s * 0.06;
+  ctx.beginPath(); ctx.arc(cx, cy, s * 0.43, 0, TAU); ctx.stroke();
+  txt('anello magnetico permanente', cx, cy - s * 0.43, s * 0.024, '#cbd5e1');
+  [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+    const x = cx + dx * s * 0.24, y = cy + dy * s * 0.24, cr = s * 0.08;
+    const I = clamp((px * dx + py * dy) / (R0 * 0.2), -1, 1);
+    const col = I > 0 ? '255,80,80' : '77,141,255';
+    glow(`rgba(${col},1)`, 30 * Math.abs(I));
+    ctx.fillStyle = `rgba(${col},${0.15 + 0.5 * Math.abs(I)})`;
+    ctx.beginPath(); ctx.arc(x, y, cr, 0, TAU); ctx.fill(); noGlow();
+    ctx.strokeStyle = CU; ctx.lineWidth = 2;
+    for (let k = 1; k <= 5; k++) { ctx.beginPath(); ctx.arc(x, y, cr * (0.3 + k * 0.14), 0, TAU); ctx.stroke(); }
+    for (let j = 0; j < 8; j++) {
+      const a = t * I * 6 + j * TAU / 8;
+      ctx.fillStyle = YE; ctx.beginPath(); ctx.arc(x + Math.cos(a) * cr, y + Math.sin(a) * cr, 3, 0, TAU); ctx.fill();
+    }
+    if (Math.abs(I) > 0.25) {
+      const fx = cx + px, fy = cy + py, d = Math.hypot(fx - x, fy - y), ux = (fx - x) / d, uy = (fy - y) / d;
+      if (I > 0) arrow(x + ux * cr * 1.1, y + uy * cr * 1.1, x + ux * cr * 2, y + uy * cr * 2, RD, 3);
+      else arrow(x + ux * cr * 2, y + uy * cr * 2, x + ux * cr * 1.1, y + uy * cr * 1.1, BL, 3);
+      txt(I > 0 ? 'SPINGE' : 'TIRA', x, y + cr * 1.35 * (dy === 0 ? 1 : dy), s * 0.026, I > 0 ? RD : BL, 'center', 800);
+    }
+  });
+  ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12); ctx.stroke();
+  glow(CY, 25);
+  const g = ctx.createRadialGradient(cx + px, cy + py, 2, cx + px, cy + py, s * 0.06);
+  g.addColorStop(0, '#fff'); g.addColorStop(1, CY);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx + px, cy + py, s * 0.055, 0, TAU); ctx.fill(); noGlow();
+  txt('vista dall\'alto', w - 14, h - 18, s * 0.025, '#6f8aa5', 'right');
+};
+
+D.induction = (t) => {
+  const om = TAU * 0.6, ph = Math.sin(om * t), em = -Math.cos(om * t);
+  const cx = w * 0.45, ytx = h * 0.78, yrx = h * 0.36;
+  // linee di campo
+  ctx.lineWidth = 2; ctx.setLineDash([8, 8]); ctx.lineDashOffset = (ph > 0 ? -1 : 1) * t * 40;
+  for (let k = 1; k <= 4; k++) {
+    const rx = s * (0.05 + 0.07 * k), ry = (ytx - yrx) * (0.55 + 0.15 * k), ym = (ytx + yrx) / 2;
+    ctx.strokeStyle = `rgba(255,61,154,${Math.abs(ph) * (0.9 - k * 0.15)})`;
+    ctx.beginPath(); ctx.ellipse(cx - rx + k * 2, ym, rx, ry, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx + rx - k * 2, ym, rx, ry, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  // bobina trasmittente
+  for (let i = 0; i < 6; i++) {
+    ctx.strokeStyle = CU; ctx.lineWidth = 4; glow(`rgba(255,140,60,${Math.abs(ph)})`, 18 * Math.abs(ph));
+    ctx.beginPath(); ctx.ellipse(cx, ytx - i * 7, s * 0.24, s * 0.045, 0, 0, TAU); ctx.stroke();
+  }
+  noGlow();
+  txt('bobina TRASMITTENTE (base)', cx, ytx + s * 0.09, s * 0.03, CU, 'center', 700);
+  // reattore trasparente con bobina ricevente e LED
+  const light = 0.55 + 0.45 * Math.abs(em);
+  drawReactor(cx, yrx - s * 0.05, s * 0.16, t, light, 0.35);
+  for (let i = 0; i < 4; i++) {
+    ctx.strokeStyle = CU; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(cx, yrx + s * 0.05 - i * 6, s * 0.11, s * 0.025, 0, 0, TAU); ctx.stroke();
+  }
+  glow(CY, 40 * light); ctx.fillStyle = `rgba(200,250,255,${light})`;
+  ctx.beginPath(); ctx.arc(cx, yrx - s * 0.08, s * 0.035, 0, TAU); ctx.fill(); noGlow();
+  txt('LED', cx + s * 0.06, yrx - s * 0.08, s * 0.028, CY, 'left', 800);
+  txt('bobina RICEVENTE', cx - s * 0.14, yrx + s * 0.05, s * 0.026, CU, 'right', 700);
+  // grafico corrente e tensione indotta
+  const gx = w * 0.72, gy = h * 0.08, gw = w * 0.25, gh = h * 0.22;
+  ctx.fillStyle = 'rgba(13,21,32,.8)'; rr(gx, gy, gw, gh, 10); ctx.fill();
+  const curve = (fn, col) => {
+    ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let i = 0; i <= 80; i++) { const tt = t - 2 + i / 40, X = gx + gw * i / 80, Y = gy + gh / 2 - fn(tt) * gh * 0.38; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+    ctx.stroke();
+  };
+  curve(tt => Math.sin(om * tt), CU); curve(tt => -Math.cos(om * tt), CY);
+  txt('corrente base', gx + 8, gy + gh + 14, s * 0.024, CU, 'left');
+  txt('tensione indotta', gx + 8, gy + gh + 34, s * 0.024, CY, 'left');
+  txt('rallentato! In realtà il campo si inverte decine di migliaia di volte al secondo', w / 2, h * 0.97, s * 0.024, '#9fb8d0');
+};
+
+let touchMode = 0, touchWas = false;
+const MODES = [CY, MG, YE, GR];
+D.touch = (t) => {
+  const f = (t % 4) / 4, dist = 0.08 + 0.92 * (0.5 + 0.5 * Math.cos(TAU * f));
+  const cx = w * 0.42, py = h * 0.72, pw = s * 0.42;
+  ctx.fillStyle = '#141b27'; rr(cx - pw * 0.7, py, pw * 1.4, h * 0.15, 12); ctx.fill();
+  ctx.fillStyle = CU; glow(CU, 10); ctx.fillRect(cx - pw / 2, py - 6, pw, 8); noGlow();
+  txt('elettrodo', cx - pw / 2 - 10, py - 2, s * 0.027, CU, 'right', 700);
+  const tip = py - s * 0.04 - dist * h * 0.42, fw = s * 0.13;
+  // linee di campo dito-elettrodo
+  for (let i = 0; i < 9; i++) {
+    const x0 = cx - pw / 2 + pw * (i + 0.5) / 9, x1 = cx + (i - 4) * fw * 0.08;
+    ctx.strokeStyle = `rgba(255,210,63,${(1 - dist) * 0.8})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0, py - 6); ctx.quadraticCurveTo(x0, (py + tip) / 2, x1, tip); ctx.stroke();
+  }
+  // dito
+  const fg = ctx.createLinearGradient(cx - fw / 2, 0, cx + fw / 2, 0);
+  fg.addColorStop(0, '#b98262'); fg.addColorStop(0.5, '#e6b896'); fg.addColorStop(1, '#a8714f');
+  ctx.fillStyle = fg; rr(cx - fw / 2, tip - h, fw, h, fw / 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,230,220,.6)'; rr(cx - fw * 0.3, tip - fw * 0.75, fw * 0.6, fw * 0.5, fw * 0.2); ctx.fill();
+  // misuratore di capacità
+  const C = 10 + 25 / (dist + 0.25), Cmax = 110, thr = 60;
+  const mx = w * 0.78, mh = h * 0.55, my = h * 0.18, mw = s * 0.07;
+  ctx.fillStyle = '#1d2a3a'; ctx.fillRect(mx, my, mw, mh);
+  const fill = clamp(C / Cmax, 0, 1) * mh;
+  ctx.fillStyle = C > thr ? GR : CY; glow(ctx.fillStyle, 12); ctx.fillRect(mx, my + mh - fill, mw, fill); noGlow();
+  const ty = my + mh - thr / Cmax * mh;
+  ctx.strokeStyle = MG; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(mx - 10, ty); ctx.lineTo(mx + mw + 10, ty); ctx.stroke(); ctx.setLineDash([]);
+  txt('soglia', mx + mw + 14, ty, s * 0.024, MG, 'left');
+  txt(`C = ${C.toFixed(0)} pF`, mx + mw / 2, my - 20, s * 0.032, '#fff', 'center', 700);
+  if (C > thr && !touchWas) touchMode = (touchMode + 1) % MODES.length;
+  touchWas = C > thr;
+  const lc = MODES[touchMode];
+  glow(lc, 35); ctx.fillStyle = lc; ctx.beginPath(); ctx.arc(mx + mw / 2, my + mh + s * 0.08, s * 0.04, 0, TAU); ctx.fill(); noGlow();
+  txt('modalità LED', mx + mw / 2, my + mh + s * 0.15, s * 0.024, '#9fb8d0');
+};
+
+D.print = (t) => {
+  const n = 34, cyc = 12, p = (t % cyc) / cyc, done = p * n;
+  const cx = w * 0.62, by = h * 0.86, lh = h * 0.6 / n;
+  const R = u => s * 0.14 * (1 + 0.28 * Math.sin(u * Math.PI * 2 + 0.5) - 0.15 * u);
+  ctx.fillStyle = '#20293a'; ctx.fillRect(cx - s * 0.35, by, s * 0.7, h * 0.03);
+  for (let k = 0; k < Math.floor(done); k++) {
+    const y = by - k * lh - lh / 2, r = R(k / n);
+    const g = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
+    g.addColorStop(0, '#0e6b70'); g.addColorStop(0.4, '#43d9e0'); g.addColorStop(1, '#0a4f55');
+    ctx.fillStyle = g; rr(cx - r, y - lh * 0.42, r * 2, lh * 0.84, lh * 0.4); ctx.fill();
+  }
+  const k = Math.floor(done), fr = done - k, rk = R(k / n), yk = by - k * lh - lh / 2;
+  const fwd = k % 2 === 0, x0 = fwd ? cx - rk : cx + rk, xn = fwd ? cx - rk + fr * 2 * rk : cx + rk - fr * 2 * rk;
+  ctx.fillStyle = '#43d9e0'; ctx.fillRect(Math.min(x0, xn), yk - lh * 0.42, Math.abs(xn - x0), lh * 0.84);
+  // asse e ugello
+  ctx.fillStyle = '#3b4a5e'; ctx.fillRect(cx - s * 0.42, yk - lh * 2.6 - s * 0.1, s * 0.84, 6);
+  ctx.fillStyle = '#c5cdd8'; rr(xn - s * 0.04, yk - lh * 0.6 - s * 0.12, s * 0.08, s * 0.08, 4); ctx.fill();
+  ctx.fillStyle = '#e0a040';
+  ctx.beginPath(); ctx.moveTo(xn - s * 0.022, yk - lh * 0.6 - s * 0.04); ctx.lineTo(xn + s * 0.022, yk - lh * 0.6 - s * 0.04); ctx.lineTo(xn, yk - lh * 0.6); ctx.fill();
+  glow('#ff8a2a', 25); ctx.fillStyle = '#ffb060'; ctx.beginPath(); ctx.arc(xn, yk - lh * 0.5, 4, 0, TAU); ctx.fill(); noGlow();
+  txt(`strato ${k + 1} / ${n}`, cx, h * 0.06, s * 0.035, '#fff', 'center', 700);
+  // G-code che scorre
+  const gx = w * 0.03, gy = h * 0.14, lines = 11, cur = Math.floor(t * 6);
+  ctx.fillStyle = 'rgba(13,21,32,.8)'; rr(gx, gy, w * 0.3, h * 0.7, 10); ctx.fill();
+  ctx.font = `${s * 0.026}px 'Courier New',monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < lines; i++) {
+    const L = cur - lines + 1 + i;
+    const line = L % 9 === 0 ? `G1 Z${(L / 90).toFixed(2)} F600` :
+      `G1 X${(hash(L) * 120).toFixed(1)} Y${(hash(L + 7) * 120).toFixed(1)} E${(hash(L + 3) * 0.9).toFixed(3)}`;
+    ctx.fillStyle = i === lines - 1 ? GR : 'rgba(150,200,230,.55)';
+    ctx.fillText(line, gx + 10, gy + 20 + i * h * 0.06);
+  }
+};
+
+D.recap = (t) => {
+  const cx = w / 2, cy = h / 2, R = s * 0.36;
+  const N = [['Magnetismo', '1600–1984', RD], ['Matematica', 'Earnshaw', YE], ['Elettronica', 'sensori Hall', CY],
+    ['Automazione', 'controllo PID', GR], ['Telecomunic.', 'induzione', MG], ['Informatica', 'firmware, G-code', BL], ['Progettazione', 'CAD e 3D', '#c084fc']];
+  N.forEach(([a, b, c], i) => {
+    const ang = -Math.PI / 2 + i * TAU / N.length, x = cx + Math.cos(ang) * R, y = cy + Math.sin(ang) * R * 0.9;
+    const app = clamp((t - i * 0.5) / 0.6, 0, 1); if (!app) return;
+    ctx.globalAlpha = app;
+    ctx.strokeStyle = c + '55'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx, cy); ctx.stroke();
+    for (let q = 0; q < 2; q++) {
+      const f = (t * 0.5 + i / N.length + q * 0.5) % 1;
+      glow(c, 12); ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(x + (cx - x) * f, y + (cy - y) * f, 4, 0, TAU); ctx.fill(); noGlow();
+    }
+    ctx.fillStyle = '#0d1520'; ctx.strokeStyle = c; ctx.lineWidth = 3; glow(c, 15);
+    ctx.beginPath(); ctx.arc(x, y, s * 0.085, 0, TAU); ctx.fill(); ctx.stroke(); noGlow();
+    txt(a, x, y - s * 0.014, s * 0.027, '#fff', 'center', 800);
+    txt(b, x, y + s * 0.024, s * 0.02, c, 'center', 600);
+  });
+  ctx.globalAlpha = 1;
+  drawReactor(cx, cy + Math.sin(t * 1.6) * 5, s * 0.1, t, 1);
+};
+
+/* ============================ NAVIGAZIONE ============================ */
+const $ = id => document.getElementById(id);
+let cur = 0, slideT = 0, last = performance.now(), pausedUntil = 0;
+SLIDES.forEach((_, i) => {
+  const b = document.createElement('button'); b.onclick = () => { go(i); userPause(); }; $('dots').appendChild(b);
+});
+for (let i = 0; i < TOTAL_LAWS; i++) $('meterbar').appendChild(document.createElement('i'));
+
+function lawsUpTo(i) { return SLIDES.slice(0, i + 1).filter(s => s.law).length; }
+function go(i) {
+  cur = (i + SLIDES.length) % SLIDES.length; slideT = 0;
+  const S = SLIDES[cur];
+  $('txt').classList.add('out');
+  setTimeout(() => {
+    $('tag').textContent = S.tag; $('title').textContent = S.title; $('body').innerHTML = S.body;
+    $('formula').innerHTML = S.formula; $('meta').textContent = S.meta;
+    $('chips').innerHTML = S.chips.map(c => `<span>${c}</span>`).join('');
+    $('txt').classList.remove('out');
+  }, 380);
+  $('hint').textContent = S.hint || '';
+  [...$('dots').children].forEach((b, k) => b.classList.toggle('on', k === cur));
+  const n = cur === SLIDES.length - 1 ? TOTAL_LAWS : lawsUpTo(cur);
+  if ($('lawN').textContent != n) {
+    $('lawN').textContent = n; $('lawN').classList.add('bump'); setTimeout(() => $('lawN').classList.remove('bump'), 300);
+  }
+  [...$('meterbar').children].forEach((b, k) => b.classList.toggle('on', k < n));
+  if (S.draw === 'pid') resetPID();
+}
+function userPause() { pausedUntil = performance.now() + 45000; }
+$('next').onclick = () => { go(cur + 1); userPause(); };
+$('prev').onclick = () => { go(cur - 1); userPause(); };
+cv.addEventListener('pointerdown', () => {
+  if (SLIDES[cur].draw === 'pid') { kick(); P.last = slideT; }
+  userPause();
+});
+// scorrimento con il dito
+let sx0 = null;
+addEventListener('touchstart', e => { sx0 = e.touches[0].clientX; }, {passive: true});
+addEventListener('touchend', e => {
+  if (sx0 === null) return;
+  const dx = e.changedTouches[0].clientX - sx0; sx0 = null;
+  if (Math.abs(dx) > 80 && SLIDES[cur].draw !== 'pid') { go(cur + (dx < 0 ? 1 : -1)); userPause(); }
+});
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { go(cur + 1); userPause(); }
+  if (e.key === 'ArrowLeft') { go(cur - 1); userPause(); }
+});
+// primo tocco: schermo intero
+addEventListener('pointerdown', () => {
+  const el = document.documentElement;
+  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+}, {once: true});
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  slideT += dt;
+  const S = SLIDES[cur];
+  const auto = now > pausedUntil;
+  if (auto && slideT > S.dur) go(cur + 1);
+  $('bar').firstElementChild.style.width = auto ? (Math.min(1, slideT / S.dur) * 100) + '%' : '0%';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save(); D[S.draw](slideT, dt); ctx.restore();
+}
+addEventListener('resize', resize);
+resize(); go(0); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="4A">
+<meta name="portale-descrizione" content="Introduzione a classi e oggetti in C++: attributi, metodi, public e private.">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classi e oggetti in C++</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: una slide alla volta a schermo intero, contenuto max 1120px, barra comandi in basso. */
+  --paper: #f3f5f7;
+  --panel: #ffffff;
+  --ink: #15202b;
+  --muted: #586776;
+  --line: #d6dde4;
+  --accent: #0e6f8f;
+  --pub: #1d7a43;
+  --priv: #b3261e;
+  --code-bg: #101820;
+  --code-ink: #e3eaf0;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c; --panel: #16212b; --ink: #e5ecf2; --muted: #95a3b1; --line: #283745;
+    --accent: #52c3e6; --pub: #5dd38c; --priv: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c; --panel: #16212b; --ink: #e5ecf2; --muted: #95a3b1; --line: #283745;
+  --accent: #52c3e6; --pub: #5dd38c; --priv: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45;
+  display: flex; flex-direction: column;
+}
+.progress { height: 4px; background: var(--line); flex: none; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+
+main { flex: 1; overflow: auto; position: relative; }
+.slide { display: none; min-height: 100%; padding: clamp(18px, 3.5vw, 48px) clamp(16px, 4vw, 56px) 32px; }
+.slide.active { display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+.kicker { font-family: var(--font-mono); font-size: .72em; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.1; }
+h1 { font-size: clamp(2.1em, 5vw, 3.4em); font-weight: 800; }
+h2 { font-size: clamp(1.45em, 2.9vw, 2.1em); font-weight: 800; }
+h3 { margin: 0 0 6px; font-size: 1.02em; }
+p { margin: 0; max-width: 65ch; }
+.lead { font-size: 1.15em; color: var(--muted); }
+ul.tight { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+.pub { color: var(--pub); font-weight: 700; }
+.priv { color: var(--priv); font-weight: 700; }
+.acc { color: var(--accent); font-weight: 700; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card.left-pub { border-left: 5px solid var(--pub); }
+.card.left-priv { border-left: 5px solid var(--priv); }
+.card.left-acc { border-left: 5px solid var(--accent); }
+.arrow { font-family: var(--font-mono); color: var(--accent); }
+
+pre.code {
+  margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; font-family: var(--font-mono);
+  font-size: clamp(13px, 1.12vw, 17px); line-height: 1.55; tab-size: 4;
+}
+.tk-c { color: #7f8c98; font-style: italic; }
+.tk-s { color: #f2c46d; }
+.tk-k { color: #ff8fa3; font-weight: 600; }
+.tk-n { color: #b6a0ff; }
+.tk-t { color: #6fd3f0; }
+.tk-pub { color: #6fe39b; font-weight: 600; }
+.tk-priv { color: #ff7b72; font-weight: 600; }
+pre.err { background: #2a1313; color: #ffc9c4; border-left: 5px solid #ff7b72; }
+pre.out { background: var(--panel); color: var(--ink); border: 1px dashed var(--line); }
+
+table.grid { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.table-scroll { overflow-x: auto; }
+table.grid th, table.grid td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-size: .8em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+table.grid td:first-child { font-weight: 700; font-family: var(--font-mono); }
+table.grid tr:last-child td { border-bottom: 0; }
+
+/* Scaletta */
+.timeline { display: grid; gap: 8px; }
+.tl-row { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.tl-row .min { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+
+/* UML */
+.uml { background: var(--panel); border: 2px solid var(--ink); border-radius: 4px; font-family: var(--font-mono); font-size: .92em; min-width: 260px; max-width: 380px; }
+.uml div { padding: 8px 14px; border-bottom: 2px solid var(--ink); }
+.uml div:last-child { border-bottom: 0; }
+.uml .name { text-align: center; font-weight: 700; font-family: var(--font-display); font-size: 1.15em; }
+.uml p { margin: 2px 0; }
+
+/* Oggetti in memoria */
+.objs { display: flex; flex-wrap: wrap; gap: 14px; }
+.obj { background: var(--panel); border: 2px solid var(--accent); border-radius: 10px; padding: 12px 16px; min-width: 210px; flex: 1; }
+.obj .oname { font-family: var(--font-mono); font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.obj .field { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: .9em; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.obj .field:last-child { border-bottom: 0; }
+.obj .field b { font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--font-mono); font-size: .7em; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; }
+
+/* Quiz classe/oggetto */
+.quiz { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.quiz button {
+  font: inherit; text-align: left; cursor: pointer; background: var(--panel); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 96px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.quiz button:hover { border-color: var(--accent); }
+.quiz .ans { font-family: var(--font-mono); font-size: .8em; color: var(--muted); }
+.quiz button.shown[data-a="classe"] { border-color: var(--accent); }
+.quiz button.shown[data-a="classe"] .ans { color: var(--accent); font-weight: 600; }
+.quiz button.shown[data-a="oggetto"] { border-color: var(--pub); }
+.quiz button.shown[data-a="oggetto"] .ans { color: var(--pub); font-weight: 600; }
+
+/* Simulatore */
+.sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.phone { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 10px; }
+.phone .head { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-mono); }
+.batt { height: 26px; border: 2px solid var(--ink); border-radius: 5px; position: relative; overflow: hidden; }
+.batt span { position: absolute; inset: 0 auto 0 0; background: var(--pub); transition: width .3s; }
+.batt span.low { background: var(--priv); }
+.batt em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; mix-blend-mode: difference; color: #fff; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  font-family: var(--font-mono); font-size: .78em; cursor: pointer; border-radius: 6px; padding: 7px 10px;
+  border: 1px solid var(--pub); background: transparent; color: var(--pub);
+}
+.btn:hover { background: color-mix(in srgb, var(--pub) 12%, transparent); }
+.btn.bad { border-color: var(--priv); color: var(--priv); }
+.btn.bad:hover { background: color-mix(in srgb, var(--priv) 12%, transparent); }
+.console { min-height: 3.4em; }
+
+/* Barra comandi */
+nav.bar {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px clamp(12px, 3vw, 28px); border-top: 1px solid var(--line); background: var(--panel); font-size: 15px;
+}
+nav.bar .group { display: flex; gap: 8px; align-items: center; }
+nav.bar button {
+  font: inherit; cursor: pointer; background: transparent; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px;
+}
+nav.bar button:hover { border-color: var(--accent); color: var(--accent); }
+#counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; text-align: center; }
+#notes {
+  display: none; flex: none; background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  border-top: 1px solid var(--line); padding: 10px clamp(12px, 3vw, 28px); font-size: 15px; color: var(--ink);
+}
+body.show-notes #notes { display: block; }
+#notes b { color: var(--accent); }
+
+button:focus-visible, .quiz button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) { .tl-row { grid-template-columns: 70px 1fr; } nav.bar .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="prog"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide" data-note="Apertura (1'). Collega subito al lavoro appena fatto: i puntatori e le funzioni restano utili, oggi li &quot;impacchettiamo&quot; dentro gli oggetti.">
+  <div class="wrap" style="padding-top:6vh">
+    <div class="kicker">Informatica · 4A · Modulo OOP · lezione 1</div>
+    <h1>Classi e oggetti in C++</h1>
+    <p class="lead">Attributi, metodi, istanze e la differenza tra <span class="pub">public</span> e <span class="priv">private</span>.</p>
+    <div class="cols-3" style="margin-top:12px">
+      <div class="card left-acc"><h3>Durata</h3><p>40 minuti</p></div>
+      <div class="card left-acc"><h3>Prerequisiti</h3><p>Funzioni, parametri, puntatori</p></div>
+      <div class="card left-acc"><h3>Sul libro</h3><p>Camagni-Nikolassy, Unità 8, pp. 363–389</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-note="Mostra la scaletta solo per pochi secondi. L'esercizio finale si chiude in laboratorio o a casa.">
+  <div class="wrap">
+    <div class="kicker">Scaletta</div>
+    <h2>Come usiamo i 40 minuti</h2>
+    <div class="timeline">
+      <div class="tl-row"><span class="min">0–5'</span><span>Da dove partiamo: il codice con funzioni e puntatori</span></div>
+      <div class="tl-row"><span class="min">5–15'</span><span>Classe, oggetto, attributi, metodi, schema UML</span></div>
+      <div class="tl-row"><span class="min">15–22'</span><span>La prima classe in C++ e le sue istanze</span></div>
+      <div class="tl-row"><span class="min">22–30'</span><span><span class="pub">public</span> e <span class="priv">private</span>, prova con il simulatore</span></div>
+      <div class="tl-row"><span class="min">30–38'</span><span>Esercizio: la classe Scooter</span></div>
+      <div class="tl-row"><span class="min">38–40'</span><span>Riepilogo e compito</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-note="0–5'. Codice simile a quello della verifica. Chiedi: &quot;E se i giocatori fossero 30?&quot; Far emergere che i dati di un giocatore sono sparsi e che nessuno ne controlla i valori.">
+  <div class="wrap">
+    <div class="kicker">Da dove partiamo</div>
+    <h2>Un videogioco scritto come sappiamo già fare</h2>
+    <div class="cols">
+      <pre class="code" data-src="c-proc"></pre>
+      <div class="card left-priv">
+        <h3>Cosa non funziona</h3>
+        <ul class="tight">
+          <li>Nome e vita dello stesso giocatore sono variabili <b>separate</b>: niente le tiene insieme.</li>
+          <li>Con 30 giocatori servono 60 variabili e 30 chiamate con <code>&amp;</code>.</li>
+          <li>Chiunque può scrivere <code>vita1 = -500;</code> e il programma lo accetta.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-note="5–9'. Idea chiave: la classe è il progetto, l'oggetto è la cosa concreta. Fai trovare ai ragazzi altri esempi (scheda dell'app, modello di scarpa e il paio che hai ai piedi...).">
+  <div class="wrap">
+    <div class="kicker">L'idea</div>
+    <h2>Un oggetto mette insieme dati e azioni</h2>
+    <p class="lead">La <span class="acc">classe</span> è il progetto. L'<span class="pub">oggetto</span> (o <b>istanza</b>) è una cosa concreta costruita da quel progetto.</p>
+    <div class="cols">
+      <div class="card">
+        <h3>Smartphone</h3>
+        <p><span class="acc">Classe:</span> il modello in vetrina, con le sue caratteristiche (batteria, memoria, fotocamera).</p>
+        <p style="margin-top:6px"><span class="pub">Oggetti:</span> il telefono di Luca e quello di Sara. Stesso modello, ma batteria e foto diverse.</p>
+      </div>
+      <div class="card">
+        <h3>Videogioco</h3>
+        <p><span class="acc">Classe:</span> la scheda del personaggio, che dice cosa ha (vita, livello) e cosa sa fare (attaccare, curarsi).</p>
+        <p style="margin-top:6px"><span class="pub">Oggetti:</span> i personaggi in partita, ognuno con la sua vita.</p>
+      </div>
+    </div>
+    <p>Da una classe si creano <b>tutti gli oggetti che servono</b>: 1, 30 o 1000 giocatori con lo stesso codice.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-note="9–12'. Fai completare a voce la riga Canzone prima di mostrarla. Trucco per ricordare: attributo = sostantivo, metodo = verbo.">
+  <div class="wrap">
+    <div class="kicker">Attributi e metodi</div>
+    <h2>Cosa ha, cosa fa</h2>
+    <p><b>Attributi</b>: i dati dell'oggetto (sostantivi). <b>Metodi</b>: le azioni che l'oggetto sa fare (verbi), cioè funzioni scritte dentro la classe.</p>
+    <div class="table-scroll">
+    <table class="grid">
+      <thead><tr><th>Classe</th><th>Attributi (cosa ha)</th><th>Metodi (cosa fa)</th></tr></thead>
+      <tbody>
+        <tr><td>Smartphone</td><td>proprietario, batteria, credito</td><td>usa(minuti), carica(percento), chiama(numero)</td></tr>
+        <tr><td>Giocatore</td><td>nome, vita, livello</td><td>saluta(), subisciDanno(danno), saliDiLivello()</td></tr>
+        <tr><td>Scooter</td><td>targa, benzina, km</td><td>faiBenzina(litri), viaggia(km), stampa()</td></tr>
+        <tr><td>Canzone</td><td>titolo, artista, durata, ascolti</td><td>play(), aggiungiAiPreferiti()</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-note="12–13'. Leggi una carta alla volta, fai votare per alzata di mano, poi cliccala per mostrare la risposta.">
+  <div class="wrap">
+    <div class="kicker">Prova veloce</div>
+    <h2>Classe o oggetto?</h2>
+    <p>Clicca su una carta per vedere la risposta.</p>
+    <div class="quiz" id="quiz">
+      <button type="button" data-a="classe"><span>Studente</span><span class="ans">?</span></button>
+      <button type="button" data-a="oggetto"><span>Luca, seduto al terzo banco della 4A</span><span class="ans">?</span></button>
+      <button type="button" data-a="oggetto"><span>La canzone che stai ascoltando adesso</span><span class="ans">?</span></button>
+      <button type="button" data-a="classe"><span>Canzone</span><span class="ans">?</span></button>
+      <button type="button" data-a="oggetto"><span>Lo scooter targato X4K9P2</span><span class="ans">?</span></button>
+      <button type="button" data-a="classe"><span>Partita di calcio</span><span class="ans">?</span></button>
+      <button type="button" data-a="oggetto"><span>La partita di domenica alle 15</span><span class="ans">?</span></button>
+      <button type="button" data-a="classe"><span>Smartphone</span><span class="ans">?</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-note="13–15'. Lo schema UML è il &quot;disegno&quot; della classe, prima del codice. Anticipa che + e - verranno spiegati tra poco (public/private).">
+  <div class="wrap">
+    <div class="kicker">Schema UML</div>
+    <h2>Disegnare una classe prima di scriverla</h2>
+    <div class="cols">
+      <div class="uml" aria-label="Diagramma UML della classe Giocatore">
+        <div class="name">Giocatore</div>
+        <div>
+          <p>+ nome : string</p>
+          <p>+ vita : int</p>
+          <p>+ livello : int</p>
+        </div>
+        <div>
+          <p>+ saluta() : void</p>
+          <p>+ subisciDanno(danno : int) : void</p>
+        </div>
+      </div>
+      <div class="card left-acc">
+        <h3>Come si legge</h3>
+        <ul class="tight">
+          <li>In alto il <b>nome</b> della classe (con l'iniziale maiuscola).</li>
+          <li>Al centro gli <b>attributi</b> con il tipo.</li>
+          <li>In basso i <b>metodi</b> con parametri e tipo restituito.</li>
+          <li>Il segno <code>+</code> vuol dire <span class="pub">public</span>, il segno <code>-</code> vuol dire <span class="priv">private</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-note="15–18'. Mostra la corrispondenza riga per riga con l'UML. Punto delicato: il punto e virgola dopo la graffa finale della classe. Nei metodi gli attributi si usano senza puntatori: l'oggetto li conosce già.">
+  <div class="wrap">
+    <div class="kicker">La prima classe</div>
+    <h2>Da UML a C++</h2>
+    <div class="cols">
+      <pre class="code" data-src="c-gioc"></pre>
+      <div class="card left-acc">
+        <h3>Da notare</h3>
+        <ul class="tight">
+          <li><code>class Giocatore</code> crea un <b>nuovo tipo</b>, come <code>int</code> o <code>string</code>.</li>
+          <li>Dentro <code>subisciDanno</code> scriviamo <code>vita</code>, non <code>*vita</code>: il metodo lavora sui dati del suo oggetto.</li>
+          <li>Dopo la <code>}</code> finale serve il <code>;</code></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-note="18–22'. Disegna alla lavagna le due &quot;scatole&quot;. Fai prevedere l'output prima di mostrarlo: 70 e 100. Il danno colpisce solo g1.">
+  <div class="wrap">
+    <div class="kicker">Istanze</div>
+    <h2>Due oggetti, stessa classe, dati diversi</h2>
+    <div class="cols">
+      <pre class="code" data-src="c-main1"></pre>
+      <div style="display:grid;gap:14px">
+        <div class="objs">
+          <div class="obj"><div class="oname">g1</div>
+            <div class="field"><span>nome</span><b>"Luca"</b></div>
+            <div class="field"><span>vita</span><b>70</b></div>
+            <div class="field"><span>livello</span><b>3</b></div>
+          </div>
+          <div class="obj"><div class="oname">g2</div>
+            <div class="field"><span>nome</span><b>"Sara"</b></div>
+            <div class="field"><span>vita</span><b>100</b></div>
+            <div class="field"><span>livello</span><b>5</b></div>
+          </div>
+        </div>
+        <div>
+          <p class="kicker" style="margin-bottom:6px">Output</p>
+          <pre class="code out">Ciao, sono Luca (livello 3)
+70 100</pre>
+        </div>
+        <p>L'operatore <b>punto</b> <code>oggetto.membro</code> sceglie di quale oggetto parliamo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-note="22–24'. Lascia la domanda aperta per un minuto: di solito qualcuno propone &quot;mettiamo un controllo&quot;. Il problema è che il controllo si può sempre saltare finché l'attributo è accessibile.">
+  <div class="wrap">
+    <div class="kicker">Il problema</div>
+    <h2>Chiunque può barare</h2>
+    <div class="cols">
+      <pre class="code" data-src="c-cheat"></pre>
+      <div class="card left-priv">
+        <h3>Il compilatore non dice niente</h3>
+        <p>Gli attributi sono <span class="pub">public</span>: qualsiasi parte del programma li può leggere e <b>cambiare</b>, anche con valori senza senso.</p>
+        <p style="margin-top:10px"><b>Domanda per voi:</b> come impediamo a un altro programmatore di rovinare i dati di un oggetto?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-note="24–26'. Analogia del distributore: usi i pulsanti, non apri lo sportello delle monete. Nome tecnico: incapsulamento. Regola pratica da far scrivere sul quaderno.">
+  <div class="wrap">
+    <div class="kicker">Incapsulamento</div>
+    <h2><span class="pub">public</span> e <span class="priv">private</span></h2>
+    <div class="cols">
+      <div class="card left-pub">
+        <h3 class="pub">public</h3>
+        <p>Visibile <b>da fuori</b>: dal <code>main</code> e da altre parti del programma. Sono i <b>pulsanti</b> del distributore automatico.</p>
+      </div>
+      <div class="card left-priv">
+        <h3 class="priv">private</h3>
+        <p>Visibile <b>solo dai metodi della classe</b>. È la cassetta delle monete: esiste, ma da fuori non la tocchi.</p>
+      </div>
+    </div>
+    <div class="card left-acc">
+      <h3>Regola pratica</h3>
+      <p>Attributi <span class="priv">private</span>, metodi <span class="pub">public</span>. Per leggere o cambiare un attributo da fuori si passa da un metodo che <b>controlla</b> il valore: <code>getBatteria()</code> per leggere, <code>carica(...)</code> per modificare.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-note="26–28'. Fai notare i controlli dentro usa() e carica(): la batteria resta sempre tra 0 e 100, qualunque cosa scriva chi usa la classe. In C++, se non scrivi nulla, i membri di una class sono private.">
+  <div class="wrap">
+    <div class="kicker">Esempio completo</div>
+    <h2>La classe Smartphone</h2>
+    <div class="cols">
+      <pre class="code" data-src="c-phone"></pre>
+      <div style="display:grid;gap:14px">
+        <div class="uml" aria-label="Diagramma UML della classe Smartphone">
+          <div class="name">Smartphone</div>
+          <div>
+            <p><span class="priv">-</span> proprietario : string</p>
+            <p><span class="priv">-</span> batteria : int</p>
+          </div>
+          <div>
+            <p><span class="pub">+</span> setProprietario(nome : string)</p>
+            <p><span class="pub">+</span> usa(minuti : int)</p>
+            <p><span class="pub">+</span> carica(percento : int)</p>
+            <p><span class="pub">+</span> getBatteria() : int</p>
+          </div>
+        </div>
+        <p>La batteria scende dell'1% ogni 6 minuti di uso e non esce mai dall'intervallo 0–100.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-note="28–29'. Fai prevedere l'output (80 80) e poi mostra l'errore. Sottolinea che è un errore di COMPILAZIONE: il programma non parte nemmeno.">
+  <div class="wrap">
+    <div class="kicker">Istanze e protezione</div>
+    <h2>Il compilatore ci difende</h2>
+    <div class="cols">
+      <pre class="code" data-src="c-main2"></pre>
+      <div style="display:grid;gap:14px">
+        <div>
+          <p class="kicker" style="margin-bottom:6px">Senza l'ultima riga, output</p>
+          <pre class="code out">80 80</pre>
+        </div>
+        <div>
+          <p class="kicker" style="margin-bottom:6px">Con l'ultima riga, errore di g++</p>
+          <pre class="code err">error: 'int Smartphone::batteria' is private
+       within this context</pre>
+        </div>
+        <p>Il programma <b>non compila</b>: l'unico modo per cambiare la batteria è passare dai metodi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-note="29–30'. Fai venire alla LIM due studenti, uno per telefono. Mostra che i metodi agiscono solo sul proprio oggetto e che l'accesso diretto viene rifiutato.">
+  <div class="wrap">
+    <div class="kicker">Simulatore</div>
+    <h2>Proviamo: due istanze di Smartphone</h2>
+    <p>Ogni pulsante verde chiama un metodo <span class="pub">public</span>. Quello rosso prova a scrivere direttamente un attributo <span class="priv">private</span>.</p>
+    <div class="sim" id="sim"></div>
+    <pre class="code out console" id="console" aria-live="polite">// qui compare la riga di codice eseguita</pre>
+    <div><button type="button" class="btn" id="reset">Ricomincia (batterie al 100%)</button></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-note="30–38'. Dividi in coppie. Livello 1 per tutti in classe; livelli 2 e 3 in laboratorio. Risultato atteso del test: dopo viaggia(120) benzina 2 L e 120 km; dopo viaggia(200) percorre solo 80 km, benzina 0 L e 200 km totali.">
+  <div class="wrap">
+    <div class="kicker">Esercizio · 8 minuti in classe, poi in laboratorio</div>
+    <h2>La classe Scooter</h2>
+    <div class="cols">
+      <div class="uml" aria-label="Diagramma UML della classe Scooter">
+        <div class="name">Scooter</div>
+        <div>
+          <p><span class="priv">-</span> targa : string</p>
+          <p><span class="priv">-</span> benzina : double <span style="color:var(--muted)">// litri, max 6</span></p>
+          <p><span class="priv">-</span> km : int</p>
+        </div>
+        <div>
+          <p><span class="pub">+</span> setTarga(t : string)</p>
+          <p><span class="pub">+</span> faiBenzina(litri : double)</p>
+          <p><span class="pub">+</span> viaggia(k : int)</p>
+          <p><span class="pub">+</span> stampa()</p>
+        </div>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div class="card left-pub"><h3>Livello 1</h3><p>Scrivi la classe con gli attributi <span class="priv">private</span> (benzina e km partono da 0), <code>setTarga</code> e <code>stampa</code>. Nel <code>main</code> crea <b>due</b> scooter.</p></div>
+        <div class="card left-acc"><h3>Livello 2</h3><p><code>faiBenzina</code>: accetta solo litri positivi e non supera i 6 litri del serbatoio.</p></div>
+        <div class="card left-priv"><h3>Livello 3</h3><p><code>viaggia</code>: consuma 1 litro ogni 40 km. Se la benzina non basta, lo scooter percorre solo i km possibili e si ferma a 0 litri.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Test</h3>
+      <p class="mono" style="max-width:none">faiBenzina(5); viaggia(120); <span class="arrow">→</span> 2 L, 120 km &nbsp;·&nbsp; viaggia(200); <span class="arrow">→</span> percorre 80 km: 0 L, 200 km</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-note="38–40'. Fai ripetere a due studenti le definizioni di classe e istanza. Prossima lezione: il costruttore, che sostituisce setProprietario e setTarga.">
+  <div class="wrap">
+    <div class="kicker">Riepilogo</div>
+    <h2>Le parole di oggi</h2>
+    <div class="cols-3">
+      <div class="card"><h3 class="acc">Classe</h3><p>Il progetto: dice quali attributi e metodi avranno gli oggetti.</p></div>
+      <div class="card"><h3 class="acc">Oggetto / istanza</h3><p>Una variabile creata da una classe, con i suoi valori.</p></div>
+      <div class="card"><h3 class="acc">Attributo</h3><p>Un dato dell'oggetto: cosa ha.</p></div>
+      <div class="card"><h3 class="acc">Metodo</h3><p>Una funzione dentro la classe: cosa sa fare.</p></div>
+      <div class="card"><h3 class="pub">public</h3><p>Usabile da fuori, con <code>oggetto.membro</code>.</p></div>
+      <div class="card"><h3 class="priv">private</h3><p>Usabile solo dai metodi della classe. Protegge i dati.</p></div>
+    </div>
+    <div class="cols">
+      <div class="card left-acc"><h3>Per casa</h3><p>Leggere Unità 8, pp. 363–389 (oggetti e classi, UML, scrittura dei metodi, creazione degli oggetti in C++). Finire la classe Scooter.</p></div>
+      <div class="card left-acc"><h3>Prossima lezione</h3><p>Il <b>costruttore</b>: come dare i valori iniziali a un oggetto nel momento in cui nasce.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div id="notes" aria-live="polite"></div>
+<nav class="bar" aria-label="Navigazione slide">
+  <div class="group">
+    <button type="button" id="prev" aria-label="Slide precedente">◀ Indietro</button>
+    <span id="counter">1 / 16</span>
+    <button type="button" id="next" aria-label="Slide successiva">Avanti ▶</button>
+  </div>
+  <div class="group">
+    <button type="button" id="toggleNotes">Note docente (N)</button>
+    <button type="button" id="fs" class="hide-sm">Schermo intero (F)</button>
+  </div>
+</nav>
+
+<!-- Sorgenti C++ (testo semplice, evidenziato dallo script) -->
+<script type="text/x-cpp" id="c-proc">
+// Due giocatori senza oggetti
+void subisciDanno(int *vita, int danno) {
+    *vita = *vita - danno;
+}
+
+int main() {
+    string nome1 = "Luca";
+    int vita1 = 100;
+    string nome2 = "Sara";
+    int vita2 = 100;
+
+    subisciDanno(&vita1, 30);   // passo l'indirizzo
+    vita2 = -500;               // nessuno lo impedisce
+}
+</script>
+<script type="text/x-cpp" id="c-gioc">
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Giocatore {
+public:
+    // attributi
+    string nome;
+    int vita;
+    int livello;
+
+    // metodi
+    void saluta() {
+        cout << "Ciao, sono " << nome
+             << " (livello " << livello << ")\n";
+    }
+    void subisciDanno(int danno) {
+        vita = vita - danno;
+    }
+};   // <- punto e virgola!
+</script>
+<script type="text/x-cpp" id="c-main1">
+int main() {
+    Giocatore g1;          // prima istanza
+    g1.nome = "Luca";
+    g1.vita = 100;
+    g1.livello = 3;
+
+    Giocatore g2;          // seconda istanza
+    g2.nome = "Sara";
+    g2.vita = 100;
+    g2.livello = 5;
+
+    g1.subisciDanno(30);   // solo g1 perde vita
+    g1.saluta();
+    cout << g1.vita << " " << g2.vita << "\n";
+}
+</script>
+<script type="text/x-cpp" id="c-cheat">
+int main() {
+    Giocatore g1;
+    g1.nome = "Luca";
+    g1.vita = 100;
+    g1.livello = 3;
+
+    g1.vita = -500;      // vita negativa?
+    g1.livello = 999;    // livello regalato!
+    g1.saluta();         // "Ciao, sono Luca (livello 999)"
+}
+</script>
+<script type="text/x-cpp" id="c-phone">
+class Smartphone {
+private:
+    string proprietario;
+    int batteria = 100;          // percentuale 0..100
+
+public:
+    void setProprietario(string nome) {
+        proprietario = nome;
+    }
+    void usa(int minuti) {
+        batteria = batteria - minuti / 6;   // 1% ogni 6 min
+        if (batteria < 0) batteria = 0;
+    }
+    void carica(int percento) {
+        if (percento > 0) {
+            batteria = batteria + percento;
+            if (batteria > 100) batteria = 100;
+        }
+    }
+    int getBatteria() {
+        return batteria;
+    }
+};
+</script>
+<script type="text/x-cpp" id="c-main2">
+int main() {
+    Smartphone mio, tuo;          // due istanze
+    mio.setProprietario("Luca");
+    tuo.setProprietario("Sara");
+
+    mio.usa(120);    // 2 ore di video: -20%
+    tuo.usa(300);    // 5 ore di gioco: -50%
+    tuo.carica(30);
+
+    cout << mio.getBatteria() << " "
+         << tuo.getBatteria() << "\n";
+
+    mio.batteria = 500;   // ERRORE: batteria è private
+}
+</script>
+
+<script>
+(function () {
+  /* ---------- Evidenziazione C++ ---------- */
+  var KW = "class|return|if|else|using|namespace|for|while|true|false|void|int|double|string|bool|char";
+  var re = new RegExp(
+    "(\\/\\/[^\\n]*)" +                       // 1 commento
+    "|(\"(?:[^\"\\\\]|\\\\.)*\")" +           // 2 stringa
+    "|(\\bpublic\\b)|(\\bprivate\\b)" +       // 3,4
+    "|(#include\\b|\\b(?:" + KW + ")\\b)" +   // 5 parole chiave
+    "|(\\b\\d+\\b)" +                         // 6 numeri
+    "|(\\b[A-Z][A-Za-z0-9_]*\\b)", "g");      // 7 tipi
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function highlight(src) {
+    var out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? "tk-c" : m[2] ? "tk-s" : m[3] ? "tk-pub" : m[4] ? "tk-priv" : m[5] ? "tk-k" : m[6] ? "tk-n" : "tk-t";
+      out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+  document.querySelectorAll("pre.code[data-src]").forEach(function (pre) {
+    var s = document.getElementById(pre.dataset.src);
+    if (s) pre.innerHTML = highlight(s.textContent.replace(/^\n+|\s+$/g, ""));
+  });
+
+  /* ---------- Navigazione ---------- */
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0;
+  var deck = document.getElementById("deck");
+  var notes = document.getElementById("notes");
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === cur); });
+    document.getElementById("counter").textContent = (cur + 1) + " / " + slides.length;
+    document.getElementById("prog").style.width = ((cur + 1) / slides.length * 100) + "%";
+    notes.innerHTML = "<b>Nota (slide " + (cur + 1) + "):</b> " + (slides[cur].dataset.note || "");
+    deck.scrollTop = 0;
+    var h = "#s" + (cur + 1);
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { location.hash = h; } }
+  }
+  function fromHash() {
+    var m = /^#s(\d+)$/.exec(location.hash);
+    show(m ? parseInt(m[1], 10) - 1 : 0);
+  }
+  document.getElementById("prev").addEventListener("click", function () { show(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(cur + 1); });
+  document.getElementById("toggleNotes").addEventListener("click", function () { document.body.classList.toggle("show-notes"); });
+  function fullscreen() {
+    try {
+      if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else { document.exitFullscreen(); }
+    } catch (e) {}
+  }
+  document.getElementById("fs").addEventListener("click", fullscreen);
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && e.target.tagName !== "BUTTON")) { e.preventDefault(); show(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") document.body.classList.toggle("show-notes");
+    else if (e.key === "f" || e.key === "F") fullscreen();
+  });
+  window.addEventListener("hashchange", fromHash);
+
+  /* ---------- Quiz classe / oggetto ---------- */
+  document.querySelectorAll("#quiz button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.classList.toggle("shown");
+      b.querySelector(".ans").textContent = b.classList.contains("shown") ? b.dataset.a.toUpperCase() : "?";
+    });
+  });
+
+  /* ---------- Simulatore Smartphone (stessa logica della classe C++) ---------- */
+  function Smartphone(nome) { this.proprietario = nome; this.batteria = 100; }
+  Smartphone.prototype.usa = function (minuti) { this.batteria -= Math.trunc(minuti / 6); if (this.batteria < 0) this.batteria = 0; };
+  Smartphone.prototype.carica = function (p) { if (p > 0) { this.batteria += p; if (this.batteria > 100) this.batteria = 100; } };
+
+  var phones, sim = document.getElementById("sim"), cons = document.getElementById("console");
+  var actions = [
+    { label: "usa(60)", code: ".usa(60);", run: function (o) { o.usa(60); } },
+    { label: "usa(180)", code: ".usa(180);", run: function (o) { o.usa(180); } },
+    { label: "carica(25)", code: ".carica(25);", run: function (o) { o.carica(25); } },
+    { label: "carica(-50)", code: ".carica(-50);   // ignorato: valore non valido", run: function (o) { o.carica(-50); } },
+    { label: "getBatteria()", code: ".getBatteria();", run: function () {} , ret: true }
+  ];
+  function render() {
+    sim.innerHTML = "";
+    phones.forEach(function (o) {
+      var card = document.createElement("div");
+      card.className = "phone";
+      card.innerHTML =
+        '<div class="head"><b class="acc">' + o.v + '</b><span>proprietario: "' + o.p.proprietario + '" <span class="tag priv">private</span></span></div>' +
+        '<div class="batt" role="img" aria-label="batteria ' + o.p.batteria + ' per cento"><span class="' + (o.p.batteria <= 20 ? "low" : "") + '" style="width:' + o.p.batteria + '%"></span><em>batteria = ' + o.p.batteria + '%</em></div>' +
+        '<div class="btns"></div>';
+      var box = card.querySelector(".btns");
+      actions.forEach(function (a) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "btn"; b.textContent = o.v + "." + a.label;
+        b.addEventListener("click", function () {
+          a.run(o.p);
+          cons.textContent = o.v + a.code + (a.ret ? "   // restituisce " + o.p.batteria : "   // batteria ora: " + o.p.batteria + "%");
+          render();
+        });
+        box.appendChild(b);
+      });
+      var bad = document.createElement("button");
+      bad.type = "button"; bad.className = "btn bad"; bad.textContent = o.v + ".batteria = 500;";
+      bad.addEventListener("click", function () {
+        cons.textContent = o.v + ".batteria = 500;\nerror: 'int Smartphone::batteria' is private within this context";
+      });
+      box.appendChild(bad);
+      sim.appendChild(card);
+    });
+  }
+  function reset() {
+    phones = [{ v: "mio", p: new Smartphone("Luca") }, { v: "tuo", p: new Smartphone("Sara") }];
+    cons.textContent = "Smartphone mio, tuo;   // due istanze, batteria = 100";
+    render();
+  }
+  document.getElementById("reset").addEventListener("click", reset);
+  reset();
+
+  fromHash();
+})();
+</script>
+</body>
+</html>

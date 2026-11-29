@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+<meta name="portale-tipo" content="verifica">
+<meta name="portale-classe" content="5A">
+<meta name="portale-descrizione" content="Domande della verifica del 10/11 con risposta corretta e breve giustificazione.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPSIT 5A · Correzione commentata · Sistemi distribuiti (10/11/2026)</title>
+<style>
+:root { --blu:#1f3b5c; --ok:#2e7d32; --okbg:#e3f3e4; --bg:#f4f6f9; --card:#fff; --muted:#5d6b7a; }
+* { box-sizing:border-box; }
+body { margin:0; font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:#1d2733; }
+header { background:var(--blu); color:#fff; padding:22px 28px; position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+header h1 { margin:0; font-size:1.35rem; }
+header p { margin:2px 0 0; opacity:.85; font-size:.9rem; }
+.tools button { font:inherit; font-size:.9rem; padding:8px 14px; border-radius:8px; border:1px solid #ffffff66; background:#ffffff1a; color:#fff; cursor:pointer; }
+.tools button:hover { background:#ffffff33; }
+main { max-width:960px; margin:0 auto; padding:18px 18px 60px; }
+h2.sez { color:var(--blu); font-size:1.05rem; text-transform:uppercase; letter-spacing:.04em; margin:30px 4px 10px; border-bottom:2px solid #c9d3df; padding-bottom:4px; }
+.card { background:var(--card); border-radius:12px; padding:16px 20px; margin:12px 0; box-shadow:0 1px 3px #0000001a; }
+.qh { display:flex; gap:12px; align-items:flex-start; }
+.num { flex:none; width:34px; height:34px; border-radius:50%; background:var(--blu); color:#fff; display:grid; place-items:center; font-weight:700; }
+.q { margin:4px 0 8px; font-weight:600; }
+.opts { list-style:none; margin:0 0 10px 46px; padding:0; }
+.opt { padding:5px 10px; border-radius:7px; margin:3px 0; border:1px solid transparent; }
+.let { display:inline-block; width:26px; font-weight:700; color:var(--muted); }
+.card.open .opt.ok { background:var(--okbg); border-color:#9bd1a0; font-weight:600; }
+.card.open .opt.ok .let { color:var(--ok); }
+.card.open .opt:not(.ok) { color:#8a96a3; }
+.rev { margin-left:46px; font:inherit; font-size:.85rem; padding:6px 12px; border-radius:7px; border:1px solid #c4cfdb; background:#f7f9fb; cursor:pointer; color:var(--blu); }
+.why { display:none; margin:10px 0 2px 46px; padding:10px 14px; background:#f3f7fc; border-left:4px solid var(--ok); border-radius:6px; }
+.card.open .why { display:block; }
+footer { text-align:center; color:var(--muted); font-size:.8rem; padding:20px; }
+@media print { header { position:static; } .tools,.rev { display:none; } .why { display:block; }
+  .opt.ok { background:var(--okbg); font-weight:600; } .card { break-inside:avoid; box-shadow:none; border:1px solid #ddd; } }
+</style></head>
+<body>
+<header>
+  <div><h1>TPSIT 5A · Verifica sui sistemi distribuiti</h1>
+  <p>Correzione commentata · 30 domande · Unità 1 del libro di testo · 10/11/2026</p></div>
+  <div class="tools"><button onclick="all_(true)">Mostra tutte le soluzioni</button> <button onclick="all_(false)">Nascondi tutte</button></div>
+</header>
+<main>
+<h2 class="sez">Sistemi distribuiti</h2>
+<section class="card" id="q1">
+  <div class="qh"><span class="num">1</span><p class="q">Secondo il libro, un sistema informatico si dice distribuito se è verificata almeno una delle condizioni previste. Quale tra queste?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Più terminali utente accedono a un unico mainframe centrale</li><li class="opt"><span class="let">B</span>Il sistema funziona senza alcuna rete di comunicazione</li><li class="opt ok"><span class="let">C</span>Le applicazioni risiedono su più host che collaborano tra loro</li><li class="opt"><span class="let">D</span>Più processori condividono la stessa memoria nello stesso host</li><li class="opt"><span class="let">E</span>I dati sono replicati su più dischi dello stesso server</li></ol>
+  <button class="rev" onclick="toggle(1)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta C.</b> Il libro definisce <b>distribuito</b> un sistema in cui vale almeno una di due condizioni. La prima è l'<i>elaborazione distribuita</i>: le applicazioni risiedono su più host che collaborano tra loro.</div>
+</section>
+<section class="card" id="q2">
+  <div class="qh"><span class="num">2</span><p class="q">In un sistema distribuito, un&#x27;applicazione assume il ruolo di «attore» (actor) quando:</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>utilizza servizi messi a disposizione da altre applicazioni</li><li class="opt ok"><span class="let">B</span>in situazioni diverse fa sia da cliente sia da servente</li><li class="opt"><span class="let">C</span>fornisce servizi che vengono usati da altre applicazioni</li><li class="opt"><span class="let">D</span>coordina in modo centralizzato tutti i client e i server</li><li class="opt"><span class="let">E</span>è il cavo di rete che collega il client al server</li></ol>
+  <button class="rev" onclick="toggle(2)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta B.</b> <b>Attore</b> è un ruolo che cambia: in alcune situazioni l'applicazione chiede servizi (cliente), in altre li offre (servente).</div>
+</section>
+<section class="card" id="q3">
+  <div class="qh"><span class="num">3</span><p class="q">Che cosa distingue il grid computing dal cluster computing?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Il grid è un tipo di cavo per reti locali ad alta velocità</li><li class="opt ok"><span class="let">B</span>Il grid può usare nodi eterogenei, il cluster richiede nodi omogenei</li><li class="opt"><span class="let">C</span>Il grid usa una memoria condivisa tra tutti i nodi della griglia</li><li class="opt"><span class="let">D</span>Il grid richiede nodi omogenei montati tutti sullo stesso rack</li><li class="opt"><span class="let">E</span>Il grid è un sistema centralizzato basato su un unico mainframe</li></ol>
+  <button class="rev" onclick="toggle(3)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta B.</b> Il <b>cluster</b> collega computer <b>omogenei</b>, il <b>grid</b> usa macchine <b>eterogenee</b>, anche lontane tra loro.</div>
+</section>
+<section class="card" id="q4">
+  <div class="qh"><span class="num">4</span><p class="q">Secondo il libro, quali sono le due forme di trasparenza più importanti tra le otto della ISO 10746?</p></div>
+  <ol class="opts"><li class="opt ok"><span class="let">A</span>Trasparenza di accesso e di locazione</li><li class="opt"><span class="let">B</span>Trasparenza di prezzo e di licenza</li><li class="opt"><span class="let">C</span>Trasparenza di concorrenza e di replicazione</li><li class="opt"><span class="let">D</span>Trasparenza ai guasti e alle prestazioni</li><li class="opt"><span class="let">E</span>Trasparenza alla migrazione e di scalabilità</li></ol>
+  <button class="rev" onclick="toggle(4)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta A.</b> Delle otto trasparenze dello standard ISO 10746, il libro indica come più importanti le prime due: <b>accesso</b> e <b>locazione</b>.</div>
+</section>
+<section class="card" id="q5">
+  <div class="qh"><span class="num">5</span><p class="q">Un URL permette di raggiungere una risorsa senza conoscere l&#x27;indirizzo IP del server. Di quale forma di trasparenza è un esempio?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Trasparenza di colore</li><li class="opt"><span class="let">B</span>Trasparenza alla migrazione</li><li class="opt"><span class="let">C</span>Trasparenza di accesso</li><li class="opt"><span class="let">D</span>Trasparenza di replicazione</li><li class="opt ok"><span class="let">E</span>Trasparenza di locazione</li></ol>
+  <button class="rev" onclick="toggle(5)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta E.</b> Con l'URL raggiungo la risorsa senza sapere dove si trova fisicamente: il sistema mi nasconde la posizione, cioè la <b>trasparenza di locazione</b>.</div>
+</section>
+<section class="card" id="q6">
+  <div class="qh"><span class="num">6</span><p class="q">Quale tra questi è uno SVANTAGGIO dei sistemi distribuiti rispetto a quelli centralizzati?</p></div>
+  <ol class="opts"><li class="opt ok"><span class="let">A</span>Maggiori rischi di sicurezza, come l&#x27;intercettazione dei dati (sniffing)</li><li class="opt"><span class="let">B</span>Minore affidabilità, perché manca qualsiasi forma di ridondanza</li><li class="opt"><span class="let">C</span>Impossibilità per i computer di collegarsi a Internet</li><li class="opt"><span class="let">D</span>Impossibilità di integrare i sistemi legacy già presenti in azienda</li><li class="opt"><span class="let">E</span>Scarsa scalabilità, perché non si possono aggiungere nuove risorse</li></ol>
+  <button class="rev" onclick="toggle(6)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta A.</b> I dati che viaggiano in rete possono essere <b>intercettati</b> (sniffing): un sistema distribuito richiede misure di sicurezza che un sistema centralizzato non richiede.</div>
+</section>
+<h2 class="sez">Classificazione di Flynn</h2>
+<section class="card" id="q7">
+  <div class="qh"><span class="num">7</span><p class="q">Su quali due flussi di informazioni si basa la classificazione di Flynn?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Velocità della rete e marca del processore</li><li class="opt"><span class="let">B</span>Tipo di memoria e tipo di interconnessione</li><li class="opt"><span class="let">C</span>Numero di processori e quantità di memoria</li><li class="opt ok"><span class="let">D</span>Flusso delle istruzioni e flusso dei dati</li><li class="opt"><span class="let">E</span>Flusso di controllo e flusso dei dati</li></ol>
+  <button class="rev" onclick="toggle(7)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta D.</b> Flynn classifica le architetture contando i <b>flussi di istruzioni</b> (Single/Multiple Instruction) e i <b>flussi di dati</b> (Single/Multiple Data).</div>
+</section>
+<section class="card" id="q8">
+  <div class="qh"><span class="num">8</span><p class="q">Un personal computer con una sola CPU (macchina di Von Neumann) appartiene alla categoria:</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>SSID</li><li class="opt"><span class="let">B</span>MIMD</li><li class="opt"><span class="let">C</span>MISD</li><li class="opt ok"><span class="let">D</span>SISD</li><li class="opt"><span class="let">E</span>SIMD</li></ol>
+  <button class="rev" onclick="toggle(8)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta D.</b> Una sola CPU esegue un'istruzione alla volta su un dato alla volta: <b>S</b>ingle <b>I</b>nstruction, <b>S</b>ingle <b>D</b>ata.</div>
+</section>
+<section class="card" id="q9">
+  <div class="qh"><span class="num">9</span><p class="q">Per quali elaborazioni è particolarmente adatta un&#x27;architettura SIMD?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Elaborazioni diverse sugli stessi dati, come nella crittografia</li><li class="opt"><span class="let">B</span>Processi indipendenti che lavorano su dati indipendenti</li><li class="opt"><span class="let">C</span>Esecuzione sequenziale di un solo programma alla volta</li><li class="opt"><span class="let">D</span>Stampa di documenti su carta in ufficio</li><li class="opt ok"><span class="let">E</span>Calcoli vettoriali e matriciali, per esempio in ambito grafico</li></ol>
+  <button class="rev" onclick="toggle(9)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta E.</b> In un'architettura <b>SIMD</b> la stessa istruzione viene applicata in parallelo a molti dati: è l'ideale per vettori e matrici, come nella grafica.</div>
+</section>
+<section class="card" id="q10">
+  <div class="qh"><span class="num">10</span><p class="q">Che cosa sono i multicomputer?</p></div>
+  <ol class="opts"><li class="opt ok"><span class="let">A</span>Macchine MIMD a memoria privata che comunicano con send e receive</li><li class="opt"><span class="let">B</span>Macchine MIMD con un unico spazio di indirizzamento condiviso</li><li class="opt"><span class="let">C</span>Macchine SIMD con più processori comandati da un&#x27;unica unità</li><li class="opt"><span class="let">D</span>Macchine MISD con più ALU che lavorano sullo stesso flusso dati</li><li class="opt"><span class="let">E</span>Un singolo PC a cui sono collegati più monitor</li></ol>
+  <button class="rev" onclick="toggle(10)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta A.</b> I <b>multicomputer</b> sono macchine MIMD senza memoria condivisa: ogni nodo ha la propria memoria e comunica con gli altri scambiando messaggi (<i>send</i> e <i>receive</i>).</div>
+</section>
+<h2 class="sez">Middleware, microservizi, client e server</h2>
+<section class="card" id="q11">
+  <div class="qh"><span class="num">11</span><p class="q">Che cos&#x27;è il middleware?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Un livello del modello ISO/OSI che si trova tra il livello di rete e il trasporto</li><li class="opt ok"><span class="let">B</span>Uno strato software tra sistema operativo e applicazioni che gestisce comunicazione ed eterogeneità</li><li class="opt"><span class="let">C</span>Un programma antivirus installato sul computer client dell&#x27;utente</li><li class="opt"><span class="let">D</span>Un sistema operativo unico che deve essere installato su tutti i nodi della rete</li><li class="opt"><span class="let">E</span>Un componente hardware che collega fisicamente i nodi di un cluster di PC</li></ol>
+  <button class="rev" onclick="toggle(11)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta B.</b> Il <b>middleware</b> è lo strato tra sistema operativo e applicazioni che nasconde le differenze tra i sistemi (eterogeneità) e gestisce la comunicazione.</div>
+</section>
+<section class="card" id="q12">
+  <div class="qh"><span class="num">12</span><p class="q">Nell&#x27;architettura a microservizi:</p></div>
+  <ol class="opts"><li class="opt ok"><span class="let">A</span>ogni servizio svolge una funzione specifica e può avere il proprio database</li><li class="opt"><span class="let">B</span>i servizi non possono comunicare tra loro in nessun modo</li><li class="opt"><span class="let">C</span>i servizi comunicano tra loro solo tramite memoria condivisa</li><li class="opt"><span class="let">D</span>tutti i servizi condividono un unico grande database centralizzato</li><li class="opt"><span class="let">E</span>l&#x27;applicazione è sviluppata e distribuita come una singola entità</li></ol>
+  <button class="rev" onclick="toggle(12)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta A.</b> Con i <b>microservizi</b> l'applicazione è divisa in tanti servizi piccoli e indipendenti, ognuno con una funzione precisa e, se serve, con il proprio database.</div>
+</section>
+<section class="card" id="q13">
+  <div class="qh"><span class="num">13</span><p class="q">Se nel browser visualizzi il codice sorgente di una pagina generata con PHP:</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>vedi il codice PHP solo se la pagina è servita dalla porta 80</li><li class="opt ok"><span class="let">B</span>vedi solo il risultato dell&#x27;elaborazione, non il codice PHP</li><li class="opt"><span class="let">C</span>vedi il codice PHP completo, come succede con JavaScript</li><li class="opt"><span class="let">D</span>vedi il codice PHP, ma trasformato in commenti HTML</li><li class="opt"><span class="let">E</span>il browser si blocca e mostra una schermata nera</li></ol>
+  <button class="rev" onclick="toggle(13)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta B.</b> Il codice <b>PHP</b> viene eseguito sul server: al browser arriva solo l'HTML prodotto dall'elaborazione.</div>
+</section>
+<section class="card" id="q14">
+  <div class="qh"><span class="num">14</span><p class="q">Quale di queste elaborazioni si può fare SOLO lato server?</p></div>
+  <ol class="opts"><li class="opt ok"><span class="let">A</span>Interagire con un database remoto</li><li class="opt"><span class="let">B</span>Controllare i campi di un form prima dell&#x27;invio</li><li class="opt"><span class="let">C</span>Mostrare all&#x27;utente un messaggio di avviso</li><li class="opt"><span class="let">D</span>Modificare gli elementi della pagina web</li><li class="opt"><span class="let">E</span>Cambiare lo sfondo del desktop dell&#x27;utente</li></ol>
+  <button class="rev" onclick="toggle(14)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta A.</b> L'accesso a un database remoto (credenziali, connessione, query) avviene <b>sul server</b>: il client non dialoga direttamente con il database.</div>
+</section>
+<h2 class="sez">Modello client-server, porte e socket, P2P</h2>
+<section class="card" id="q15">
+  <div class="qh"><span class="num">15</span><p class="q">Nel modello client-server, quale affermazione è corretta?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Un host può essere solo server oppure solo client</li><li class="opt"><span class="let">B</span>Un processo server non può mai diventare client</li><li class="opt"><span class="let">C</span>Server e servizio sono due termini equivalenti</li><li class="opt"><span class="let">D</span>Il client è sempre il computer più potente della rete</li><li class="opt ok"><span class="let">E</span>Sono i processi, non gli host, a essere client o server</li></ol>
+  <button class="rev" onclick="toggle(15)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta E.</b> Client e server sono <b>ruoli dei processi</b>, non delle macchine: sullo stesso host possono girare sia processi client sia processi server.</div>
+</section>
+<section class="card" id="q16">
+  <div class="qh"><span class="num">16</span><p class="q">Nel modello client-server descritto nel libro, nella comunicazione multicast:</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>il server accetta una richiesta solo se nessun altro client è già connesso alla porta</li><li class="opt"><span class="let">B</span>il client si collega contemporaneamente a più server per ricevere la stessa risposta</li><li class="opt ok"><span class="let">C</span>il server accetta più client e sposta ogni connessione su una nuova porta gestita da un thread</li><li class="opt"><span class="let">D</span>il server si spegne automaticamente dopo aver risposto alla prima richiesta</li><li class="opt"><span class="let">E</span>tutti i client restano collegati alla porta 80 per l&#x27;intera durata della comunicazione</li></ol>
+  <button class="rev" onclick="toggle(16)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta C.</b> Nel libro <b>multicast</b> indica un server collegato a più client contemporaneamente: dopo aver accettato una richiesta la sposta su una nuova porta e avvia un thread, così la porta di ascolto resta libera. <i>Attenzione: in Sistemi e Reti "multicast" indica invece l'invio da un mittente a un gruppo di destinatari.</i></div>
+</section>
+<section class="card" id="q17">
+  <div class="qh"><span class="num">17</span><p class="q">Quali sono i tre livelli del modello client-server 3-tier?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Front-end, presentation tier, back-end</li><li class="opt"><span class="let">B</span>Client, middleware, mainframe</li><li class="opt ok"><span class="let">C</span>Presentation tier, middle tier, data tier</li><li class="opt"><span class="let">D</span>Tastiera, mouse, monitor</li><li class="opt"><span class="let">E</span>Fisico, rete, applicazione</li></ol>
+  <button class="rev" onclick="toggle(17)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta C.</b> Nel modello <b>3-tier</b> ci sono tre livelli: presentazione (interfaccia utente), middle tier (logica applicativa) e data tier (gestione dei dati).</div>
+</section>
+<section class="card" id="q18">
+  <div class="qh"><span class="num">18</span><p class="q">Nell&#x27;architettura 2-tier con modello thick-client:</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>client e server eseguono entrambi l&#x27;intera applicazione</li><li class="opt"><span class="let">B</span>il server gestisce logica e dati, il client solo la presentazione</li><li class="opt"><span class="let">C</span>il client gestisce anche i dati, il server solo la presentazione</li><li class="opt"><span class="let">D</span>il client non ha né schermo né tastiera</li><li class="opt ok"><span class="let">E</span>il server gestisce i dati, il client la presentazione e la logica applicativa</li></ol>
+  <button class="rev" onclick="toggle(18)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta E.</b> Nel modello <b>thick-client</b> il client è "pesante": gestisce interfaccia e logica applicativa, mentre il server si occupa solo dei dati.</div>
+</section>
+<section class="card" id="q19">
+  <div class="qh"><span class="num">19</span><p class="q">A quali livelli del modello ISO/OSI corrisponde il livello applicazione del modello TCP/IP?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Ai livelli 1 e 2</li><li class="opt"><span class="let">B</span>Al solo livello 7</li><li class="opt"><span class="let">C</span>Ai livelli 4 e 7</li><li class="opt ok"><span class="let">D</span>Ai livelli 5, 6 e 7</li><li class="opt"><span class="let">E</span>Ai livelli 6 e 7</li></ol>
+  <button class="rev" onclick="toggle(19)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta D.</b> Il modello TCP/IP riunisce in un unico <b>livello applicazione</b> i livelli OSI 5 (sessione), 6 (presentazione) e 7 (applicazione).</div>
+</section>
+<section class="card" id="q20">
+  <div class="qh"><span class="num">20</span><p class="q">Per identificare in modo univoco un processo in esecuzione su un host remoto serve:</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>il nome dell&#x27;host più l&#x27;indirizzo MAC</li><li class="opt"><span class="let">B</span>l&#x27;indirizzo MAC più il numero di porta</li><li class="opt ok"><span class="let">C</span>l&#x27;indirizzo IP più il numero di porta</li><li class="opt"><span class="let">D</span>il numero di serie della scheda madre</li><li class="opt"><span class="let">E</span>solo l&#x27;indirizzo IP dell&#x27;host</li></ol>
+  <button class="rev" onclick="toggle(20)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta C.</b> L'<b>indirizzo IP</b> identifica l'host e il <b>numero di porta</b> identifica il processo su quell'host: servono entrambi.</div>
+</section>
+<section class="card" id="q21">
+  <div class="qh"><span class="num">21</span><p class="q">Nell&#x27;esempio del libro, su quale porta un server riceve le richieste del servizio DNS?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>UDP 80</li><li class="opt"><span class="let">B</span>TCP 25</li><li class="opt ok"><span class="let">C</span>UDP 53</li><li class="opt"><span class="let">D</span>TCP 80</li><li class="opt"><span class="let">E</span>USB 3.0</li></ol>
+  <button class="rev" onclick="toggle(21)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta C.</b> Per tradurre un nome in indirizzo IP, il libro descrive una richiesta inviata alla <b>porta UDP 53</b> del server DNS.</div>
+</section>
+<section class="card" id="q22">
+  <div class="qh"><span class="num">22</span><p class="q">Che cos&#x27;è il «socket di benvenuto» di un server?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Il socket che il server crea per ogni client già accettato</li><li class="opt"><span class="let">B</span>Il socket del client usato per la fase di handshaking</li><li class="opt"><span class="let">C</span>La pagina iniziale del sito che accoglie i visitatori</li><li class="opt ok"><span class="let">D</span>Il socket su cui il server attende nuove richieste dei client</li><li class="opt"><span class="let">E</span>Il socket UDP che il server usa per i messaggi di saluto</li></ol>
+  <button class="rev" onclick="toggle(22)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta D.</b> Il <b>socket di benvenuto</b> è quello su cui il server resta in ascolto. Per ogni client accettato crea un nuovo socket di connessione, e quello di benvenuto torna libero per altre richieste.</div>
+</section>
+<section class="card" id="q23">
+  <div class="qh"><span class="num">23</span><p class="q">Nel P2P centralizzato (come Napster):</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>il server centrale memorizza tutti i file che i peer condividono</li><li class="opt"><span class="let">B</span>non esiste alcun server e ogni peer fa sia da client sia da server</li><li class="opt"><span class="let">C</span>alcuni supernodi, eletti dinamicamente, fanno da indice per gli altri</li><li class="opt ok"><span class="let">D</span>un directory server conserva l&#x27;indice delle risorse, ma i file restano sui peer</li><li class="opt"><span class="let">E</span>tutti i peer devono trovarsi nella stessa stanza</li></ol>
+  <button class="rev" onclick="toggle(23)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta D.</b> In <b>Napster</b> un server centrale conserva l'indice di chi possiede quali file, ma lo scambio dei file avviene <b>direttamente tra i peer</b>.</div>
+</section>
+<section class="card" id="q24">
+  <div class="qh"><span class="num">24</span><p class="q">Quale protocollo di trasporto scegli per un&#x27;applicazione in cui la perdita di dati è inaccettabile, come il trasferimento di file?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>RTP</li><li class="opt ok"><span class="let">B</span>TCP</li><li class="opt"><span class="let">C</span>UDP</li><li class="opt"><span class="let">D</span>IP</li><li class="opt"><span class="let">E</span>HTML</li></ol>
+  <button class="rev" onclick="toggle(24)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta B.</b> <b>TCP</b> è orientato alla connessione e affidabile: ritrasmette i segmenti persi e li consegna in ordine. UDP non lo garantisce.</div>
+</section>
+<h2 class="sez">DevOps e Continuous Integration/Delivery</h2>
+<section class="card" id="q25">
+  <div class="qh"><span class="num">25</span><p class="q">Che cos&#x27;è DevOps?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Un insieme di strumenti che sostituisce completamente il team delle operations</li><li class="opt"><span class="let">B</span>Un sistema operativo per smartphone</li><li class="opt"><span class="let">C</span>Un modello di sviluppo a cascata (waterfall) con fasi rigide e sequenziali</li><li class="opt"><span class="let">D</span>Uno standard ISO che stabilisce le regole per il rilascio del software</li><li class="opt ok"><span class="let">E</span>Una metodologia che fa collaborare sviluppo e operations per rilasci continui e affidabili</li></ol>
+  <button class="rev" onclick="toggle(25)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta E.</b> <b>DevOps</b> unisce <i>Development</i> e <i>Operations</i>: i due gruppi collaborano e automatizzano i passaggi per rilasciare software spesso e in modo affidabile.</div>
+</section>
+<section class="card" id="q26">
+  <div class="qh"><span class="num">26</span><p class="q">Che cos&#x27;è la Site Reliability Engineering (SRE)?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Una marca di router per reti domestiche</li><li class="opt"><span class="let">B</span>Un metodo per scrivere e mantenere aggiornata la documentazione del codice</li><li class="opt"><span class="let">C</span>La fase di test manuale che precede ogni rilascio del software in produzione</li><li class="opt ok"><span class="let">D</span>Un approccio che punta all&#x27;affidabilità dei sistemi automatizzando monitoraggio e gestione</li><li class="opt"><span class="let">E</span>Un protocollo di rete per sincronizzare gli orologi dei server di un data center</li></ol>
+  <button class="rev" onclick="toggle(26)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta D.</b> La <b>SRE</b> applica un approccio da ingegneri alla gestione dei sistemi: l'obiettivo è l'affidabilità, ottenuta automatizzando monitoraggio e operazioni.</div>
+</section>
+<section class="card" id="q27">
+  <div class="qh"><span class="num">27</span><p class="q">In che cosa consiste la Continuous Integration (CI)?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>Unire le modifiche di tutti gli sviluppatori solo nel merge day stabilito</li><li class="opt"><span class="let">B</span>Testare a mano tutto il codice una sola volta prima del rilascio annuale</li><li class="opt"><span class="let">C</span>Rilasciare in produzione, automaticamente, ogni modifica appena approvata</li><li class="opt"><span class="let">D</span>Installare i cavi di rete nel data center dell&#x27;azienda</li><li class="opt ok"><span class="let">E</span>Integrare spesso il codice nel repository condiviso, con build e test automatici</li></ol>
+  <button class="rev" onclick="toggle(27)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta E.</b> Con la <b>Continuous Integration</b> ogni modifica viene integrata spesso nel repository comune e verificata subito con build e test automatici.</div>
+</section>
+<section class="card" id="q28">
+  <div class="qh"><span class="num">28</span><p class="q">Che differenza c&#x27;è tra continuous delivery e continuous deployment?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>La delivery riguarda la scrittura del codice, il deployment l&#x27;esecuzione dei test</li><li class="opt"><span class="let">B</span>Sono la stessa fase con due nomi diversi e lo stesso livello di automazione</li><li class="opt ok"><span class="let">C</span>La delivery rende il codice validato pronto al rilascio, il deployment lo porta in produzione da solo</li><li class="opt"><span class="let">D</span>Il deployment rende il codice pronto al rilascio, la delivery lo porta in produzione da sola</li><li class="opt"><span class="let">E</span>La delivery è la consegna a domicilio dei nuovi server acquistati</li></ol>
+  <button class="rev" onclick="toggle(28)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta C.</b> <b>Continuous delivery</b>: il codice validato è sempre pronto per essere rilasciato, ma il rilascio si decide a mano. <b>Continuous deployment</b>: il rilascio in produzione è automatico.</div>
+</section>
+<section class="card" id="q29">
+  <div class="qh"><span class="num">29</span><p class="q">A che cosa serve un test di regressione?</p></div>
+  <ol class="opts"><li class="opt"><span class="let">A</span>A riportare il software alla prima versione che era stata installata</li><li class="opt ok"><span class="let">B</span>A verificare che le modifiche non abbiano rotto funzionalità che prima andavano</li><li class="opt"><span class="let">C</span>A misurare le prestazioni del server quando il carico di lavoro aumenta</li><li class="opt"><span class="let">D</span>Ad analizzare il codice sorgente senza eseguirlo (analisi statica)</li><li class="opt"><span class="let">E</span>A controllare l&#x27;ortografia dei commenti scritti nel codice</li></ol>
+  <button class="rev" onclick="toggle(29)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta B.</b> Il <b>test di regressione</b> ripete i test già esistenti dopo una modifica, per controllare che non si sia rotto qualcosa che prima funzionava.</div>
+</section>
+<section class="card" id="q30">
+  <div class="qh"><span class="num">30</span><p class="q">Nel modello GitFlow, quali sono i due branch principali?</p></div>
+  <ol class="opts"><li class="opt ok"><span class="let">A</span>master e develop</li><li class="opt"><span class="let">B</span>main e test</li><li class="opt"><span class="let">C</span>push e pull</li><li class="opt"><span class="let">D</span>feature e bugfix</li><li class="opt"><span class="let">E</span>release e hotfix</li></ol>
+  <button class="rev" onclick="toggle(30)">Mostra la soluzione</button>
+  <div class="why"><b>Risposta A.</b> In <b>GitFlow</b> i branch principali sono <b>master</b> (le versioni rilasciate) e <b>develop</b> (l'integrazione dello sviluppo). Da questi nascono i branch di feature, release e hotfix.</div>
+</section>
+</main>
+<footer>Liceo Tecnologico G. Galilei · TPSIT · classe 5A · a.s. 2026/27</footer>
+<script>
+function toggle(i) {
+  const c = document.getElementById('q' + i), b = c.querySelector('.rev');
+  c.classList.toggle('open');
+  b.textContent = c.classList.contains('open') ? 'Nascondi la soluzione' : 'Mostra la soluzione';
+}
+function all_(show) {
+  document.querySelectorAll('.card').forEach(c => {
+    c.classList.toggle('open', show);
+    c.querySelector('.rev').textContent = show ? 'Nascondi la soluzione' : 'Mostra la soluzione';
+  });
+}
+</script>
+</body></html>

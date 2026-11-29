@@ -1,0 +1,3 @@
+# Titolo | indirizzo | tipo | classe
+Il pseudocodice: guida con esempi | https://claude.ai/artifact/NYopB4cppykvKkBtDVMmSH | lezione | 
+Esercizi: pseudocodice e diagrammi di flusso | https://claude.ai/artifact/JBAACGV27573XzTkqvjrqy | esercizio | 

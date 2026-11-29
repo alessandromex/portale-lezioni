@@ -1,0 +1,2 @@
+# Titolo | indirizzo | tipo | classe
+Prima lezione: diagnosi dei prerequisiti | https://claude.ai/artifact/XUasEwAGtYKVYMiGQNVbyc | docente | 5A
