@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="4A">
+<meta name="portale-descrizione" content="Ereditarietà e polimorfismo in C++: la fattoria degli animali, l'Arena degli Eroi 2.0 e tre giochi in classe.">
+<title>Ereditarietà e polimorfismo in C++ – 4A</title>
+<style>
+:root{--bg:#f6f2ea;--paper:#fff;--ink:#1d1b22;--muted:#686274;--line:#e7e0d3;
+ --pri:#c2410c;--pri-c:#fff0e6;--blu:#1d4ed8;--blu-c:#e6eeff;--ver:#15803d;--ver-c:#e4f5ea;--vio:#7c3aed;--vio-c:#f1eaff;--ros:#b91c1c;--ros-c:#fde8e8;
+ --code:#17141f;--code-ink:#ece8f3;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,Menlo,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+code{font-family:var(--mono);font-size:.88em;background:#f1ebe0;padding:.1em .35em;border-radius:4px}
+button{font-family:var(--sans)}
+.hero{background:linear-gradient(135deg,#7c2d12,#c2410c 55%,#f59e0b);color:#fff;padding:58px 22px 50px}
+.hero .in{max-width:1160px;margin:0 auto}
+.kick{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.hero h1{font-size:clamp(2.1rem,5vw,3.3rem);line-height:1.05;margin:.25em 0 .35em}
+.hero p{max-width:760px;margin:0;opacity:.95}
+nav.ind{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+nav.ind .in{max-width:1160px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:8px 14px}
+nav.ind a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.88rem;padding:6px 11px;border-radius:8px}
+nav.ind a:hover{background:var(--pri-c);color:var(--pri)}
+main{max-width:1160px;margin:0 auto;padding:10px 18px 80px}
+section.cap{background:var(--paper);border-radius:18px;padding:32px clamp(16px,4vw,44px);margin:24px 0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.num{font:800 .85rem var(--mono);color:var(--pri);letter-spacing:.06em}
+h2{font-size:1.8rem;margin:.15em 0 .5em;line-height:1.15}h3{font-size:1.2rem;margin:1.2em 0 .4em}
+.libro{background:#fffaf0;border:1px solid #f1dcae;border-left:5px solid #d97706;border-radius:10px;padding:12px 16px;margin:16px 0;font-size:.95rem}
+.libro b.tag{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:#d97706;margin-right:6px}
+.libro .rif{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.card h4{margin:0 0 6px}
+.nota{background:var(--blu-c);border-left:5px solid var(--blu);border-radius:10px;padding:12px 16px;margin:14px 0}
+.att{background:var(--ros-c);border-left:5px solid var(--ros);border-radius:10px;padding:12px 16px;margin:14px 0}
+pre.cb{background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 var(--mono);margin:12px 0}
+.k{color:#ff9e64}.ty{color:#7dcfff}.s{color:#9ece6a}.c{color:#7f7a8f;font-style:italic}.vi{color:#f7768e;font-weight:700}
+table.t{border-collapse:collapse;width:100%;font-size:.94rem;margin:10px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.t th{background:#faf6ef}
+.ok{color:var(--ver);font-weight:700}.no{color:var(--ros);font-weight:700}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:800;font-size:.95rem;cursor:pointer;background:var(--pri);color:#fff}
+.btn.sec{background:#ece5d8;color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+svg.uml{width:100%;height:auto;display:block;margin:12px 0;font-family:var(--sans)}
+svg.uml rect.cl{fill:#fff;stroke:#3b3446;stroke-width:1.6}
+svg.uml .tit{font-weight:800;font-size:15px;text-anchor:middle}
+svg.uml .mem{font:12.5px var(--mono);fill:#3b3446}
+svg.uml .ov{fill:var(--pri);font-weight:700}
+details.code summary{cursor:pointer;font-weight:700;color:var(--pri)}
+.dl{display:inline-flex;gap:6px;align-items:center;text-decoration:none;font-weight:700;color:var(--pri);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:4px 6px 4px 0}
+
+/* fattoria */
+.fatt{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fcfaf6}
+.fatt-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vtog{display:flex;align-items:center;gap:8px;font:700 .95rem var(--mono);background:#fff;border:2px solid var(--vio);border-radius:10px;padding:6px 12px;cursor:pointer;margin-left:auto}
+.vtog input{width:18px;height:18px}
+.vett{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;min-height:128px;align-items:flex-end}
+.slot{width:128px;border:2px solid var(--line);border-radius:14px;background:#fff;text-align:center;padding:8px;position:relative;transition:.25s}
+.slot .em{font-size:2.6rem;line-height:1.2}
+.slot .ti{font:700 .8rem var(--mono);color:var(--blu)}
+.slot .ix{position:absolute;top:-10px;left:8px;background:#3b3446;color:#fff;font:700 .7rem var(--mono);border-radius:6px;padding:1px 6px}
+.slot.cur{border-color:var(--pri);transform:translateY(-8px);box-shadow:0 8px 18px rgba(194,65,12,.25)}
+.slot .x{position:absolute;top:2px;right:6px;border:0;background:none;cursor:pointer;color:#aaa;font-size:1rem}
+.punt{font:700 .9rem var(--mono);color:var(--pri);min-height:1.4em}
+.disp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.disp{grid-template-columns:1fr}}
+.metodi{display:grid;gap:6px}
+.met{font:13px var(--mono);border:1.5px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;transition:.25s}
+.met.hit{border-color:var(--pri);background:var(--pri-c);transform:scale(1.03)}
+.console{background:var(--code);color:#e4f5ea;font:14px/1.6 var(--mono);border-radius:12px;padding:12px 14px;min-height:150px}
+.console .l{animation:inl .3s}
+@keyframes inl{from{opacity:0;transform:translateX(-6px)}}
+
+/* è un / ha un */
+.isa{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.isa .it{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.isa .it p{margin:0 0 8px;font-weight:700}
+.isa .it button{border:1.5px solid var(--line);background:#faf6ef;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;margin-right:6px}
+.isa .it.giusto{border-color:var(--ver);background:var(--ver-c)}.isa .it.sbagliato{border-color:var(--ros);background:var(--ros-c)}
+
+/* quiz */
+.quiz{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fcfaf6}
+.sq{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sq div{border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;background:#fff}
+.sq div.turno{border-color:var(--pri);box-shadow:0 0 0 3px rgba(194,65,12,.18)}
+.sq div span{font:800 1.1rem var(--mono);margin-left:6px;color:var(--pri)}
+.qopz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:720px){.qopz{grid-template-columns:1fr}}
+.qopz button{text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 14px;font:700 1rem var(--mono);cursor:pointer}
+.qopz button.giusta{background:var(--ver-c);border-color:var(--ver)}.qopz button.sbagliata{background:var(--ros-c);border-color:var(--ros)}
+.qspieg{margin-top:12px;background:var(--blu-c);border-radius:10px;padding:10px 14px;display:none}
+
+/* arena */
+.arena{border:1px solid #2a2433;border-radius:18px;padding:16px;background:radial-gradient(800px 300px at 50% 0%,#3b2a1a,#17141f);color:#f4efe6}
+.arena .muted{color:#b8afc4}
+.ar-setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.ar-setup .s{background:#231e2c;border:1px solid #3a3346;border-radius:12px;padding:10px}
+.ar-setup input,.ar-setup select{width:100%;margin-top:6px;font:600 .95rem var(--sans);padding:7px 9px;border-radius:8px;border:1px solid #3a3346;background:#17141f;color:#fff}
+.eroi{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.eroe{background:#231e2c;border:2px solid #3a3346;border-radius:16px;padding:12px;text-align:center;position:relative;transition:.25s}
+.eroe .av{font-size:3rem}
+.eroe .nm{font-weight:800;font-size:1.05rem}
+.eroe .cl{font:700 .8rem var(--mono);color:#fbbf24}
+.eroe .bar{height:12px;background:#3a3346;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.eroe .bar i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#a3e635);transition:width .5s}
+.eroe .info{font:12px var(--mono);color:#b8afc4}
+.eroe.turno{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.3)}
+.eroe.bersaglio{cursor:pointer;border-color:#f87171;animation:pul 1s infinite}
+@keyframes pul{50%{box-shadow:0 0 0 6px rgba(248,113,113,.25)}}
+.eroe.morto{opacity:.35;filter:grayscale(1)}
+.eroe.colpito{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.eroe .dmg{position:absolute;top:30%;left:50%;transform:translateX(-50%);font:900 2rem var(--sans);color:#f87171;animation:sale 1s forwards;pointer-events:none}
+@keyframes sale{to{transform:translate(-50%,-50px);opacity:0}}
+.callbox{background:#0f0c14;border:1px solid #3a3346;border-radius:12px;padding:12px 14px;font:14px/1.6 var(--mono);margin:10px 0}
+.callbox .disp{display:block}
+.domanda-ar{background:#2c2537;border-radius:12px;padding:12px;margin:10px 0;display:none}
+.domanda-ar button{margin:4px 6px 0 0;border:1px solid #4a4256;background:#17141f;color:#fff;border-radius:8px;padding:7px 10px;font:700 .9rem var(--mono);cursor:pointer}
+.domanda-ar button.giusta{background:#14532d;border-color:#22c55e}.domanda-ar button.sbagliata{background:#7f1d1d;border-color:#f87171}
+.log{max-height:190px;overflow:auto;font:13px/1.55 var(--mono);background:#0f0c14;border-radius:12px;padding:10px 12px;color:#d6cfe2}
+.dado{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:12px;background:#fff;color:#111;font:900 1.7rem var(--sans);vertical-align:middle;margin-left:8px}
+ol.dom li{margin:6px 0}
+footer{max-width:1160px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div class="kick">Informatica · 4A · Programmazione a oggetti in C++</div>
+<h1>Ereditarietà e polimorfismo</h1>
+<p>Una classe può nascere da un'altra, ereditarne attributi e metodi e cambiare solo quello che serve. Partiamo dalla fattoria (cani, gatti e mucche), poi trasformiamo l'Arena degli Eroi in una gerarchia di guerrieri, maghi e arcieri, e chiudiamo con tre giochi da fare in classe.</p>
+</div></header>
+<nav class="ind"><div class="in">
+<a href="#idea">1 · L'idea</a><a href="#sintassi">2 · In C++</a><a href="#polimorfismo">3 · Polimorfismo</a><a href="#arena">4 · Arena 2.0</a><a href="#g1">Gioco 1 · È un o ha un?</a><a href="#g2">Gioco 2 · Indovina il metodo</a><a href="#g3">Gioco 3 · Arena polimorfica</a><a href="#esercizi">Esercizi</a>
+</div></nav>
+<main>
+
+<section class="cap" id="idea">
+<div class="num">01</div>
+<h2>L'idea: dal generale al particolare</h2>
+<p>Cane, gatto e mucca hanno cose in comune (un nome, sanno presentarsi, fanno un verso) e cose diverse (il verso è diverso, solo il cane riporta la pallina). Invece di scrivere tre classi uguali al 90%, scriviamo una classe <strong>base</strong> <code>Animale</code> con la parte comune e tre classi <strong>derivate</strong> che la <em>ereditano</em> e aggiungono o cambiano solo il resto.</p>
+<svg class="uml" viewBox="0 0 900 330" role="img" aria-label="Diagramma UML della gerarchia Animale">
+<defs><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#3b3446" stroke-width="1.3"/></marker></defs>
+<rect class="cl" x="320" y="10" width="260" height="122" rx="6"/><text class="tit" x="450" y="32">Animale</text><line x1="320" y1="42" x2="580" y2="42" stroke="#3b3446"/>
+<text class="mem" x="332" y="62"># nome : string</text><line x1="320" y1="72" x2="580" y2="72" stroke="#3b3446"/>
+<text class="mem" x="332" y="92">+ getNome() : string</text><text class="mem" x="332" y="108">+ verso() : string  «virtual»</text><text class="mem" x="332" y="124">+ presentati()</text>
+<rect class="cl" x="40" y="214" width="230" height="96" rx="6"/><text class="tit" x="155" y="236">Cane</text><line x1="40" y1="246" x2="270" y2="246" stroke="#3b3446"/><text class="mem ov" x="52" y="270">+ verso() : string</text><text class="mem" x="52" y="290">+ riporta()</text>
+<rect class="cl" x="335" y="214" width="230" height="96" rx="6"/><text class="tit" x="450" y="236">Gatto</text><line x1="335" y1="246" x2="565" y2="246" stroke="#3b3446"/><text class="mem ov" x="347" y="270">+ verso() : string</text>
+<rect class="cl" x="630" y="214" width="230" height="96" rx="6"/><text class="tit" x="745" y="236">Mucca</text><line x1="630" y1="246" x2="860" y2="246" stroke="#3b3446"/><text class="mem ov" x="642" y="270">+ verso() : string</text>
+<path d="M155,214 V172 H450 V134" fill="none" stroke="#3b3446" stroke-width="1.6" marker-end="url(#tri)"/>
+<path d="M450,214 V134" fill="none" stroke="#3b3446" stroke-width="1.6"/>
+<path d="M745,214 V172 H450" fill="none" stroke="#3b3446" stroke-width="1.6"/>
+<text x="470" y="166" font-size="12" fill="#686274">«è un»</text>
+</svg>
+<p style="font-size:.9rem;color:var(--muted)">UML: la freccia con il triangolo vuoto va dalla derivata alla base. <code>#</code> = protected, <code>+</code> = public; in arancione i metodi ridefiniti.</p>
+<div class="grid2">
+<div class="card"><h4>Generalizzazione</h4>Si raccolgono in una classe base gli elementi comuni a più classi: <code>Animale</code> generalizza Cane, Gatto e Mucca.</div>
+<div class="card"><h4>Specializzazione</h4>La classe derivata eredita tutto e può <strong>aggiungere</strong> (Cane ha <code>riporta()</code>) o <strong>ridefinire</strong> (ognuno ha il suo <code>verso()</code>).</div>
+<div class="card"><h4>La prova del «è un»</h4>Si usa l'ereditarietà solo se la frase «un Cane <em>è un</em> Animale» è vera. «Un'auto <em>ha un</em> motore» invece non è ereditarietà ma composizione: il motore è un attributo dell'auto.</div>
+</div>
+<div class="libro"><b class="tag">Dal libro</b>Generalizzazione ed ereditarietà, definizioni (superclasse e sottoclasse), modalità operative dell'ereditarietà, realizzazione di una gerarchia, ereditarietà multipla.<span class="rif">Camagni, Nikolassy, <em>Informatica in C++ e Java</em> (Hoepli), Unità 8, L4 «Ereditarietà, polimorfismo e relazioni tra le classi», pp. 390–407. Rappresentazione UML: Unità 8, p. 372.</span></div>
+</section>
+
+<section class="cap" id="sintassi">
+<div class="num">02</div>
+<h2>L'ereditarietà in C++</h2>
+<pre class="cb"><span class="k">class</span> <span class="ty">Animale</span> {
+<span class="k">protected</span>:                       <span class="c">// visibile nelle derivate, NON nel main</span>
+    <span class="ty">string</span> nome;
+<span class="k">public</span>:
+    Animale(<span class="ty">string</span> n) : nome(n) {}
+    <span class="ty">string</span> getNome() { <span class="k">return</span> nome; }
+    <span class="vi">virtual</span> <span class="ty">string</span> verso() { <span class="k">return</span> <span class="s">"..."</span>; }
+    <span class="k">void</span> presentati() { cout &lt;&lt; <span class="s">"Sono "</span> &lt;&lt; nome &lt;&lt; <span class="s">" e faccio "</span> &lt;&lt; verso() &lt;&lt; endl; }
+    <span class="vi">virtual</span> ~Animale() {}
+};
+
+<span class="k">class</span> <span class="ty">Cane</span> : <span class="k">public</span> <span class="ty">Animale</span> {        <span class="c">// Cane deriva da Animale</span>
+<span class="k">public</span>:
+    Cane(<span class="ty">string</span> n) : Animale(n) {}   <span class="c">// prima si costruisce la parte "Animale"</span>
+    <span class="ty">string</span> verso() <span class="k">override</span> { <span class="k">return</span> <span class="s">"Bau!"</span>; }   <span class="c">// ridefinizione</span>
+    <span class="k">void</span> riporta() { cout &lt;&lt; nome &lt;&lt; <span class="s">" riporta la pallina"</span> &lt;&lt; endl; } <span class="c">// usa nome: è protected</span>
+};</pre>
+<div class="grid2">
+<div class="card"><h4><code>: public Animale</code></h4>Cane eredita attributi e metodi di Animale. Con <code>public</code> ciò che era pubblico in Animale resta pubblico anche in Cane.</div>
+<div class="card"><h4>Costruttore</h4>Il costruttore della derivata chiama quello della base nella <em>lista di inizializzazione</em>: <code>Cane(string n) : Animale(n) {}</code>. Prima si costruisce la base, poi la derivata.</div>
+<div class="card"><h4><code>override</code></h4>Dice al compilatore: «sto ridefinendo un metodo virtuale della base». Se sbagliamo il nome o i parametri, dà errore invece di creare un metodo nuovo per sbaglio.</div>
+</div>
+<h3>Chi vede che cosa</h3>
+<table class="t"><tr><th>Membro di Animale</th><th>dentro Animale</th><th>dentro Cane</th><th>nel main</th></tr>
+<tr><td><code>public</code></td><td class="ok">sì</td><td class="ok">sì</td><td class="ok">sì</td></tr>
+<tr><td><code>protected</code></td><td class="ok">sì</td><td class="ok">sì</td><td class="no">no</td></tr>
+<tr><td><code>private</code></td><td class="ok">sì</td><td class="no">no (solo tramite get/set)</td><td class="no">no</td></tr></table>
+<div class="nota">Nell'Arena degli Eroi gli attributi erano <code>private</code>. Ora che Guerriero e Mago devono usarli, diventano <code>protected</code>: restano nascosti al <code>main</code> ma sono visibili alle classi figlie.</div>
+</section>
+
+<section class="cap" id="polimorfismo">
+<div class="num">03</div>
+<h2>Il polimorfismo: stessa chiamata, comportamenti diversi</h2>
+<p>Un puntatore alla classe base (<code>Animale*</code>) può puntare a un oggetto di qualsiasi classe derivata. Se il metodo è <code>virtual</code>, il programma sceglie <strong>durante l'esecuzione</strong> la versione giusta in base all'oggetto vero (<em>binding dinamico</em>). Senza <code>virtual</code> decide il compilatore guardando solo il tipo del puntatore (<em>binding statico</em>).</p>
+<div class="fatt">
+  <div class="fatt-top">
+    <b>Riempi il vettore:</b>
+    <button class="btn sec" data-a="Cane">🐶 Cane</button><button class="btn sec" data-a="Gatto">🐱 Gatto</button><button class="btn sec" data-a="Mucca">🐮 Mucca</button><button class="btn sec" data-a="Animale">❔ Animale</button>
+    <label class="vtog"><input type="checkbox" id="virt" checked> virtual string verso()</label>
+  </div>
+  <div class="vett" id="vett"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="esegui">▶ Esegui: for (Animale* a : fattoria) a-&gt;presentati();</button><button class="btn sec" id="svuota">Svuota</button></div>
+  <p class="punt" id="punt"></p>
+  <div class="disp">
+    <div><b>Quale verso() viene eseguito?</b><div class="metodi" id="metodi" style="margin-top:8px"></div></div>
+    <div><b>Console</b><div class="console" id="console"></div></div>
+  </div>
+</div>
+<div class="att"><b>Provate a togliere la spunta a <code>virtual</code></b> ed eseguite di nuovo: tutti dicono «...». Il metodo <code>presentati()</code> è scritto nella classe Animale e, senza <code>virtual</code>, chiama sempre <code>Animale::verso()</code>. Con <code>virtual</code> la chiamata «guarda» l'oggetto vero.</div>
+<pre class="cb"><span class="ty">vector</span>&lt;<span class="ty">Animale</span>*&gt; fattoria = { <span class="k">new</span> Cane(<span class="s">"Rex"</span>), <span class="k">new</span> Gatto(<span class="s">"Luna"</span>), <span class="k">new</span> Mucca(<span class="s">"Carolina"</span>) };
+<span class="k">for</span> (<span class="ty">Animale</span>* a : fattoria)
+    a-&gt;presentati();                 <span class="c">// Sono Rex e faccio Bau! / ... Miao! / ... Muuu!</span>
+<span class="k">for</span> (<span class="ty">Animale</span>* a : fattoria) <span class="k">delete</span> a;   <span class="c">// per questo il distruttore è virtual</span></pre>
+<div class="nota"><b>Perché è utile?</b> Il ciclo <code>for</code> non sa e non deve sapere quali animali ci sono. Se domani aggiungiamo la classe <code>Pecora</code>, il ciclo funziona senza cambiare una riga: basta che Pecora ridefinisca <code>verso()</code>. Attenzione: <code>a-&gt;riporta()</code> non compila, perché per il compilatore <code>a</code> è un <code>Animale*</code> e un animale qualunque non sa riportare la pallina.</div>
+<p><a class="dl" id="dl-animali" download="animali.cpp">⬇ animali.cpp</a> <span style="font-size:.88rem;color:var(--muted)">compilato e provato con g++ (C++17)</span></p>
+</section>
+
+<section class="cap" id="arena">
+<div class="num">04</div>
+<h2>L'Arena degli Eroi 2.0</h2>
+<p>Riprendiamo la classe <code>Eroe</code> dell'esercitazione. Ora diventa la base di tre classi, ognuna con un potere diverso ottenuto ridefinendo un solo metodo.</p>
+<svg class="uml" viewBox="0 0 900 360" role="img" aria-label="Gerarchia degli eroi">
+<defs><marker id="tri2" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#3b3446" stroke-width="1.3"/></marker></defs>
+<rect class="cl" x="300" y="8" width="300" height="160" rx="6"/><text class="tit" x="450" y="30">Eroe</text><line x1="300" y1="40" x2="600" y2="40" stroke="#3b3446"/>
+<text class="mem" x="312" y="58"># nome, vita, attacco</text><line x1="300" y1="68" x2="600" y2="68" stroke="#3b3446"/>
+<text class="mem" x="312" y="88">+ isVivo() : bool</text><text class="mem" x="312" y="106">+ classe() : string  «virtual»</text><text class="mem" x="312" y="124">+ subisciDanno(int)  «virtual»</text><text class="mem" x="312" y="142">+ attacca(Eroe&amp;) : int «virtual»</text><text class="mem" x="312" y="160">+ stampa()</text>
+<rect class="cl" x="20" y="232" width="260" height="110" rx="6"/><text class="tit" x="150" y="254">🛡️ Guerriero</text><line x1="20" y1="264" x2="280" y2="264" stroke="#3b3446"/><text class="mem ov" x="32" y="286">+ subisciDanno(int)</text><text class="mem" x="32" y="304">scudo: dimezza i danni</text>
+<rect class="cl" x="320" y="232" width="260" height="110" rx="6"/><text class="tit" x="450" y="254">🔮 Mago</text><line x1="320" y1="264" x2="580" y2="264" stroke="#3b3446"/><text class="mem" x="332" y="282">- mana = 3</text><text class="mem ov" x="332" y="300">+ attacca(Eroe&amp;) : int</text><text class="mem" x="332" y="318">palla di fuoco: 2 × attacco</text>
+<rect class="cl" x="620" y="232" width="260" height="110" rx="6"/><text class="tit" x="750" y="254">🏹 Arciere</text><line x1="620" y1="264" x2="880" y2="264" stroke="#3b3446"/><text class="mem ov" x="632" y="286">+ attacca(Eroe&amp;) : int</text><text class="mem" x="632" y="304">con 6 al dado: 3 × attacco</text>
+<path d="M150,232 V196 H450 V170" fill="none" stroke="#3b3446" stroke-width="1.6" marker-end="url(#tri2)"/><path d="M450,232 V170" fill="none" stroke="#3b3446" stroke-width="1.6"/><path d="M750,232 V196 H450" fill="none" stroke="#3b3446" stroke-width="1.6"/>
+</svg>
+<pre class="cb"><span class="k">class</span> <span class="ty">Mago</span> : <span class="k">public</span> <span class="ty">Eroe</span> {
+<span class="k">private</span>:
+    <span class="k">int</span> mana = 3;                                   <span class="c">// attributo in più</span>
+<span class="k">public</span>:
+    Mago(<span class="ty">string</span> n) : Eroe(n, 7) {}                  <span class="c">// attacco base 7</span>
+    <span class="ty">string</span> classe() <span class="k">override</span> { <span class="k">return</span> <span class="s">"Mago"</span>; }
+    <span class="k">int</span> attacca(<span class="ty">Eroe</span> &amp;avversario) <span class="k">override</span> {
+        <span class="k">if</span> (mana &gt; 0) {                                <span class="c">// palla di fuoco</span>
+            mana--;
+            <span class="k">int</span> danno = 2 * attacco + dado(6);
+            avversario.subisciDanno(danno);             <span class="c">// anche questa chiamata è polimorfica!</span>
+            <span class="k">return</span> danno;
+        }
+        <span class="k">return</span> Eroe::attacca(avversario);              <span class="c">// finito il mana: attacco della base</span>
+    }
+};</pre>
+<div class="nota"><code>Eroe::attacca(avversario)</code> richiama esplicitamente la versione della classe base: la derivata può <em>aggiungere</em> qualcosa al comportamento ereditato invece di riscriverlo da zero. Se il Mago colpisce un Guerriero, <code>avversario.subisciDanno()</code> esegue la versione del Guerriero con lo scudo: due chiamate polimorfiche una dentro l'altra.</div>
+<details class="code"><summary>Mostra tutto il programma arena2.cpp</summary><pre class="cb" id="src-arena"></pre></details>
+<p><a class="dl" id="dl-arena" download="arena2.cpp">⬇ arena2.cpp</a> <span style="font-size:.88rem;color:var(--muted)">compilato e provato con g++ (C++17): tre eroi tutti contro tutti</span></p>
+</section>
+
+<section class="cap" id="g1">
+<div class="num">GIOCO 1</div>
+<h2>È un o ha un?</h2>
+<p>Per ogni coppia decidete: è ereditarietà (<b>è un</b>) o un attributo (<b>ha un</b>)? Si può fare a voce alta per alzata di mano.</p>
+<div class="isa" id="isa"></div>
+<p id="isa-ris" style="font-weight:800"></p>
+</section>
+
+<section class="cap" id="g2">
+<div class="num">GIOCO 2</div>
+<h2>Indovina il metodo</h2>
+<p>A squadre: a turno ogni squadra legge il codice e sceglie che cosa stampa. Risposta giusta: 10 punti (5 se la squadra ha chiesto l'aiuto). Le domande «difficili» valgono doppio.</p>
+<div class="quiz">
+  <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+    <label>Squadre <select id="q-n"><option>2</option><option selected>3</option><option>4</option></select></label>
+    <button class="btn" id="q-start">Nuova partita</button>
+    <span id="q-cont" style="font-weight:700;color:var(--muted)"></span>
+  </div>
+  <div class="sq" id="q-sq"></div>
+  <div id="q-box" style="display:none">
+    <div id="q-liv" style="font:800 .8rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--pri)"></div>
+    <pre class="cb" id="q-code"></pre>
+    <b id="q-dom"></b>
+    <div class="qopz" id="q-opz"></div>
+    <div class="qspieg" id="q-spieg"></div>
+    <div style="margin-top:12px;display:flex;gap:8px"><button class="btn sec" id="q-aiuto">💡 Aiuto</button><button class="btn" id="q-next" style="display:none">Prossima domanda →</button></div>
+  </div>
+</div>
+</section>
+
+<section class="cap" id="g3">
+<div class="num">GIOCO 3</div>
+<h2>Arena polimorfica</h2>
+<p>Da 2 a 4 squadre, ognuna con un eroe. A ogni attacco il programma esegue <code>squadra[i]-&gt;attacca(*squadra[j])</code>. Prima di tirare il dado, la squadra di turno dice <b>quale versione di attacca() verrà eseguita</b>: se indovina, +5 danni.</p>
+<div class="arena" id="arena-gioco">
+  <div id="ar-setup">
+    <div class="ar-setup" id="ar-sq"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label>Squadre <select id="ar-n" style="font:600 .95rem var(--sans);padding:6px;border-radius:8px"><option>2</option><option selected>3</option><option>4</option></select></label><button class="btn" id="ar-via">⚔️ Inizia la battaglia</button></div>
+  </div>
+  <div id="ar-gioco" style="display:none">
+    <div class="eroi" id="ar-eroi"></div>
+    <div class="callbox" id="ar-call">…</div>
+    <div class="domanda-ar" id="ar-dom"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="ar-msg" style="font-weight:800"></span><span class="dado" id="ar-dado">🎲</span></div>
+    <h4 style="margin:14px 0 6px">Registro della battaglia</h4>
+    <div class="log" id="ar-log"></div>
+  </div>
+</div>
+</section>
+
+<section class="cap" id="esercizi">
+<div class="num">05</div>
+<h2>Esercizi</h2>
+<ol class="dom">
+<li>Nella fattoria aggiungete la classe <code>Pecora</code> e mettetene una nel vettore. Quante righe del <code>for</code> avete dovuto cambiare?</li>
+<li>Togliete <code>virtual</code> da <code>verso()</code> in <code>animali.cpp</code>, compilate ed eseguite. Spiegate il risultato con le parole «binding statico».</li>
+<li>Nell'Arena aggiungete la classe <code>Ladro</code>: ridefinisce <code>subisciDanno()</code> in modo da schivare il colpo (danno 0) quando il dado dà 5 o 6.</li>
+<li>Aggiungete al <code>Guerriero</code> un metodo <code>urloDiBattaglia()</code>. Si può chiamare con <code>squadra[0]-&gt;urloDiBattaglia()</code>? Perché?</li>
+<li>Disegnate in UML una gerarchia <code>Veicolo</code> → <code>Auto</code>, <code>Moto</code>, <code>Bicicletta</code> con un metodo virtuale <code>descrivi()</code> e almeno un attributo <code>protected</code>. Quale classe «ha un» <code>Motore</code>?</li>
+</ol>
+<div class="libro"><b class="tag">Dal libro</b>Esercizi di riepilogo nella «Verifica… le competenze» di Unità 8 L4 (p. 407), nella «Simulazione guidata di compito in classe» (p. 442) e nei «Saperi essenziali» (p. 439).</div>
+</section>
+</main>
+<footer>Prof. Alessandro Messina · Liceo Tecnologico G. Galilei, Albenga · Informatica 4A, a.s. 2026/27 · Continua l'esercitazione «L'Arena degli Eroi».<br>Riferimento: P. Camagni, R. Nikolassy, <em>Informatica in C++ e Java</em>, Hoepli, Unità 8.</footer>
+
+<script type="text/plain" id="cpp-animali">// Ereditarietà e polimorfismo: la fattoria
+// Compilare con: g++ -std=c++17 animali.cpp -o animali
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+// ----- classe base -----
+class Animale {
+protected:                 // visibile nelle classi derivate, non nel main
+    string nome;
+
+public:
+    Animale(string n) : nome(n) {}
+
+    string getNome() { return nome; }
+
+    virtual string verso() {           // virtual: le derivate possono ridefinirlo
+        return &quot;...&quot;;
+    }
+
+    void presentati() {                // metodo ereditato da tutti così com&#x27;è
+        cout &lt;&lt; &quot;Sono &quot; &lt;&lt; nome &lt;&lt; &quot; e faccio &quot; &lt;&lt; verso() &lt;&lt; endl;
+    }
+
+    virtual ~Animale() {}              // distruttore virtuale nelle classi base
+};
+
+// ----- classi derivate -----
+class Cane : public Animale {          // un Cane È UN Animale
+public:
+    Cane(string n) : Animale(n) {}     // chiama il costruttore della base
+    string verso() override { return &quot;Bau!&quot;; }
+    void riporta() { cout &lt;&lt; nome &lt;&lt; &quot; riporta la pallina&quot; &lt;&lt; endl; }  // metodo solo del Cane
+};
+
+class Gatto : public Animale {
+public:
+    Gatto(string n) : Animale(n) {}
+    string verso() override { return &quot;Miao!&quot;; }
+};
+
+class Mucca : public Animale {
+public:
+    Mucca(string n) : Animale(n) {}
+    string verso() override { return &quot;Muuu!&quot;; }
+};
+
+int main() {
+    Cane fido(&quot;Fido&quot;);
+    fido.presentati();                 // Sono Fido e faccio Bau!
+    fido.riporta();
+
+    // polimorfismo: un vettore di puntatori alla classe base
+    vector&lt;Animale*&gt; fattoria = { new Cane(&quot;Rex&quot;), new Gatto(&quot;Luna&quot;), new Mucca(&quot;Carolina&quot;) };
+
+    for (Animale* a : fattoria) {
+        a-&gt;presentati();               // stessa chiamata, comportamenti diversi
+    }
+
+    for (Animale* a : fattoria) delete a;
+    return 0;
+}
+</script>
+<script type="text/plain" id="cpp-arena">// L&#x27;Arena degli Eroi 2.0: ereditarietà e polimorfismo
+// Compilare con: g++ -std=c++17 arena2.cpp -o arena2
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;cstdlib&gt;   // rand, srand
+#include &lt;ctime&gt;     // time
+using namespace std;
+
+int dado(int facce) { return rand() % facce + 1; }
+
+// ===== classe base =====
+class Eroe {
+protected:                       // le derivate possono usarli
+    string nome;
+    int vita = 100;
+    int attacco = 10;
+
+public:
+    Eroe(string n, int a) : nome(n), attacco(a) {}
+
+    string getNome() { return nome; }
+    int getVita() { return vita; }
+    bool isVivo() { return vita &gt; 0; }
+
+    virtual string classe() { return &quot;Eroe&quot;; }
+
+    virtual void subisciDanno(int danno) {
+        vita -= danno;
+        if (vita &lt; 0) vita = 0;
+    }
+
+    virtual int attacca(Eroe &amp;avversario) {       // attacco normale
+        int danno = attacco + dado(6);
+        avversario.subisciDanno(danno);
+        return danno;
+    }
+
+    void stampa() {
+        cout &lt;&lt; nome &lt;&lt; &quot; (&quot; &lt;&lt; classe() &lt;&lt; &quot;) vita: &quot; &lt;&lt; vita &lt;&lt; endl;
+    }
+
+    virtual ~Eroe() {}
+};
+
+// ===== classi derivate =====
+class Guerriero : public Eroe {
+public:
+    Guerriero(string n) : Eroe(n, 9) {}
+    string classe() override { return &quot;Guerriero&quot;; }
+    void subisciDanno(int danno) override {        // lo scudo dimezza i danni
+        Eroe::subisciDanno(danno / 2);
+    }
+};
+
+class Mago : public Eroe {
+private:
+    int mana = 3;                                  // attributo solo del Mago
+public:
+    Mago(string n) : Eroe(n, 7) {}
+    string classe() override { return &quot;Mago&quot;; }
+    int attacca(Eroe &amp;avversario) override {       // palla di fuoco finché c&#x27;è mana
+        if (mana &gt; 0) {
+            mana--;
+            int danno = 2 * attacco + dado(6);
+            avversario.subisciDanno(danno);
+            return danno;
+        }
+        return Eroe::attacca(avversario);          // poi attacco normale della base
+    }
+};
+
+class Arciere : public Eroe {
+public:
+    Arciere(string n) : Eroe(n, 10) {}
+    string classe() override { return &quot;Arciere&quot;; }
+    int attacca(Eroe &amp;avversario) override {       // con 6 al dado: colpo critico
+        int d = dado(6);
+        int danno = (d == 6) ? 3 * attacco : attacco + d;
+        avversario.subisciDanno(danno);
+        return danno;
+    }
+};
+
+int main() {
+    srand(time(0));
+    vector&lt;Eroe*&gt; squadra = { new Guerriero(&quot;Aria&quot;), new Mago(&quot;Merlino&quot;), new Arciere(&quot;Robin&quot;) };
+
+    for (Eroe* e : squadra) e-&gt;stampa();
+
+    // tutti contro tutti finché resta un solo eroe vivo
+    int turno = 1, vivi = squadra.size();
+    while (vivi &gt; 1) {
+        cout &lt;&lt; &quot;--- Turno &quot; &lt;&lt; turno++ &lt;&lt; &quot; ---&quot; &lt;&lt; endl;
+        for (size_t i = 0; i &lt; squadra.size(); i++) {
+            if (!squadra[i]-&gt;isVivo()) continue;
+            size_t j = (i + 1) % squadra.size();               // il prossimo eroe vivo
+            while (!squadra[j]-&gt;isVivo() || j == i) j = (j + 1) % squadra.size();
+            int danno = squadra[i]-&gt;attacca(*squadra[j]);      // POLIMORFISMO
+            cout &lt;&lt; squadra[i]-&gt;getNome() &lt;&lt; &quot; colpisce &quot; &lt;&lt; squadra[j]-&gt;getNome()
+                 &lt;&lt; &quot;: &quot; &lt;&lt; danno &lt;&lt; &quot; danni&quot; &lt;&lt; endl;
+            vivi = 0;
+            for (Eroe* e : squadra) if (e-&gt;isVivo()) vivi++;
+            if (vivi == 1) break;
+        }
+    }
+    for (Eroe* e : squadra) e-&gt;stampa();
+    for (Eroe* e : squadra) if (e-&gt;isVivo()) cout &lt;&lt; &quot;Vince &quot; &lt;&lt; e-&gt;getNome() &lt;&lt; &quot;!&quot; &lt;&lt; endl;
+
+    for (Eroe* e : squadra) delete e;
+    return 0;
+}
+</script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const unesc = s => { const t = document.createElement("textarea"); t.innerHTML = s; return t.value; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mescola = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* sorgenti scaricabili */
+["animali","arena"].forEach(k => {
+  const src = unesc($("#cpp-" + k).textContent);
+  const a = $("#dl-" + k); a.href = URL.createObjectURL(new Blob([src], {type:"text/plain"}));
+  if (k === "arena") $("#src-arena").textContent = src;
+});
+
+/* ===================== FATTORIA POLIMORFICA ===================== */
+(function(){
+  const TIPI = {Cane:{em:"🐶",verso:"Bau!",nomi:["Rex","Fido","Pluto","Lilly"]}, Gatto:{em:"🐱",verso:"Miao!",nomi:["Luna","Micio","Briciola"]},
+                Mucca:{em:"🐮",verso:"Muuu!",nomi:["Carolina","Bianca","Margherita"]}, Animale:{em:"❔",verso:"...",nomi:["Generico"]}};
+  let fattoria = [["Cane","Rex"],["Gatto","Luna"],["Mucca","Carolina"]], corre = false;
+  const metodi = ["Animale","Cane","Gatto","Mucca"];
+  $("#metodi").innerHTML = metodi.map(m => `<div class="met" id="m-${m}">${m}::verso() { return "${TIPI[m].verso}"; }</div>`).join("");
+  function disegna(cur = -1){
+    $("#vett").innerHTML = fattoria.map(([t,n],i) => `<div class="slot ${i === cur ? "cur" : ""}"><span class="ix">[${i}]</span><button class="x" data-i="${i}" title="Togli">×</button><div class="em">${TIPI[t].em}</div><div class="ti">new ${t}("${esc(n)}")</div></div>`).join("") || '<span style="color:var(--muted)">Vettore vuoto: aggiungete degli animali.</span>';
+    document.querySelectorAll(".slot .x").forEach(b => b.onclick = () => { if (corre) return; fattoria.splice(+b.dataset.i, 1); disegna(); });
+  }
+  document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    if (corre || fattoria.length >= 7) return;
+    const t = b.dataset.a, usati = fattoria.filter(x => x[0] === t).length;
+    fattoria.push([t, TIPI[t].nomi[usati % TIPI[t].nomi.length]]); disegna();
+  });
+  $("#svuota").onclick = () => { if (corre) return; fattoria = []; disegna(); $("#console").innerHTML = ""; };
+  $("#esegui").onclick = async () => {
+    if (corre || !fattoria.length) return; corre = true;
+    const v = $("#virt").checked, con = $("#console"); con.innerHTML = "";
+    for (let i = 0; i < fattoria.length; i++){
+      const [t,n] = fattoria[i]; disegna(i);
+      const chi = v ? t : "Animale";
+      $("#punt").innerHTML = `a = fattoria[${i}] → punta a un <b>${t}</b> · a-&gt;presentati() chiama verso() → ${v ? "binding dinamico" : "binding statico"}: <b>${chi}::verso()</b>`;
+      document.querySelectorAll(".met").forEach(m => m.classList.remove("hit"));
+      await sleep(450); $("#m-" + chi).classList.add("hit");
+      await sleep(650);
+      con.insertAdjacentHTML("beforeend", `<div class="l">Sono ${esc(n)} e faccio ${TIPI[chi].verso}</div>`);
+      await sleep(500);
+    }
+    document.querySelectorAll(".met").forEach(m => m.classList.remove("hit"));
+    disegna(); $("#punt").textContent = v ? "Con virtual ognuno usa il proprio verso(): questo è il polimorfismo." : "Senza virtual il compilatore ha scelto Animale::verso() per tutti, guardando solo il tipo del puntatore.";
+    corre = false;
+  };
+  disegna();
+})();
+
+/* ===================== GIOCO 1: È UN / HA UN ===================== */
+(function(){
+  const COPPIE = [
+    ["Cane","Animale","isa"],["Auto","Motore","has"],["Studente","Persona","isa"],["Classe","Studente","has"],
+    ["Mago","Eroe","isa"],["Eroe","Pozione","has"],["Quadrato","Figura geometrica","isa"],["Smartphone","Batteria","has"],
+    ["Guerriero","Eroe","isa"],["Libro","Pagina","has"],["Triangolo","Poligono","isa"],["Scuola","Laboratorio","has"]];
+  let fatte = 0, giuste = 0;
+  $("#isa").innerHTML = mescola(COPPIE.slice()).map(([a,b,r],i) => `<div class="it" data-r="${r}"><p>${a} … ${b}</p><button data-v="isa">${a} è un ${b}</button><button data-v="has">${a} ha un ${b}</button></div>`).join("");
+  document.querySelectorAll("#isa .it").forEach(it => it.querySelectorAll("button").forEach(b => b.onclick = () => {
+    if (it.classList.contains("giusto") || it.classList.contains("sbagliato")) return;
+    const ok = b.dataset.v === it.dataset.r; it.classList.add(ok ? "giusto" : "sbagliato"); fatte++; if (ok) giuste++;
+    if (!ok) it.insertAdjacentHTML("beforeend", `<div style="font-size:.85rem;margin-top:6px">Risposta giusta: ${it.dataset.r === "isa" ? "è un → ereditarietà" : "ha un → attributo"}</div>`);
+    $("#isa-ris").textContent = `${giuste}/${fatte} giuste` + (fatte === COPPIE.length ? (giuste === fatte ? " · perfetto! 🎉" : " · ripassate le sbagliate") : "");
+  }));
+})();
+
+/* ===================== GIOCO 2: INDOVINA IL METODO ===================== */
+const BASE = `class Animale {
+protected:
+    string nome;
+public:
+    Animale(string n) : nome(n) {}
+    VIRTstring verso() { return "..."; }
+};
+class Cane : public Animale {
+public:
+    Cane(string n) : Animale(n) {}
+    string verso() { return "Bau!"; }
+    void riporta() { cout << "pallina"; }
+};
+class Gatto : public Animale {
+public:
+    Gatto(string n) : Animale(n) {}
+    string verso() { return "Miao!"; }
+};
+`;
+const cls = v => BASE.replace("VIRT", v ? "virtual " : "");
+const DOMANDE = [
+  {liv:1, code: cls(true) + `\nAnimale* a = new Gatto("Luna");\ncout << a->verso();`, r:["Miao!","...","Bau!","Errore di compilazione"], s:"verso() è virtual: conta l'oggetto vero (un Gatto), non il tipo del puntatore."},
+  {liv:1, code: cls(false) + `\nAnimale* a = new Gatto("Luna");\ncout << a->verso();`, r:["...","Miao!","Bau!","Errore di compilazione"], s:"Senza virtual il compilatore guarda il tipo del puntatore (Animale*) e sceglie Animale::verso()."},
+  {liv:1, code: cls(false) + `\nGatto g("Luna");\ncout << g.verso();`, r:["Miao!","...","Errore di compilazione","Luna"], s:"La variabile è proprio un Gatto: si usa Gatto::verso() anche senza virtual."},
+  {liv:1, code: cls(true) + `\nAnimale a("Bob");\ncout << a.verso();`, r:["...","Bau!","Bob","Errore di compilazione"], s:"È un Animale vero e proprio: usa la sua versione."},
+  {liv:1, code: cls(true) + `\nAnimale* a = new Cane("Rex");\na->riporta();`, r:["Errore di compilazione","pallina","Non stampa niente","...", ], s:"Per il compilatore a è un Animale*: Animale non ha il metodo riporta(), quindi non compila."},
+  {liv:1, code: cls(true) + `\nCane c("Rex");\ncout << c.nome;`, r:["Errore di compilazione","Rex","...","Bau!"], s:"nome è protected: si vede dentro Animale e Cane, ma non nel main."},
+  {liv:1, code: cls(true) + `\n// dentro Cane si può scrivere:\nvoid saluta() { cout << nome; }`, r:["Sì: nome è protected","No: nome è privato di Animale","Solo se Cane è friend","Solo con this->Animale::nome"], s:"protected significa proprio questo: visibile nelle classi derivate."},
+  {liv:1, code: cls(true) + `\nvector<Animale*> v = { new Cane("Rex"), new Gatto("Luna") };\nfor (Animale* a : v) cout << a->verso() << " ";`, r:["Bau! Miao!","... ...","Rex Luna","Miao! Bau!"], s:"Ogni elemento usa la propria versione di verso(): polimorfismo."},
+  {liv:2, code: `class Animale {\npublic:\n    Animale() { cout << "A"; }\n};\nclass Cane : public Animale {\npublic:\n    Cane() { cout << "C"; }\n};\n\nCane c;`, r:["AC","CA","C","A"], s:"Prima si costruisce la parte della classe base, poi quella della derivata."},
+  {liv:2, code: cls(true) + `\nAnimale a = Cane("Rex");   // NON è un puntatore\ncout << a.verso();`, r:["...","Bau!","Errore di compilazione","Rex"], s:"Copiando un Cane in una variabile Animale si «taglia» la parte Cane (slicing): resta un Animale. Il polimorfismo funziona con puntatori e riferimenti."},
+  {liv:1, code: `// Arena 2.0\nEroe* e = new Mago("Merlino");   // mana = 3\nint d = e->attacca(avversario);`, r:["Mago::attacca() – palla di fuoco","Eroe::attacca() – attacco normale","Errore: Eroe non è un Mago","Guerriero::subisciDanno()"], s:"attacca() è virtual e l'oggetto è un Mago con mana: parte la palla di fuoco."},
+  {liv:2, code: `// Arena 2.0: un Guerriero con vita 100\n// subisce un attacco da 20 danni\nEroe* g = new Guerriero("Aria");\ng->subisciDanno(20);\ncout << g->getVita();`, r:["90","80","100","Errore di compilazione"], s:"Guerriero ridefinisce subisciDanno() e dimezza il danno: 100 − 10 = 90."},
+  {liv:1, code: `class Arciere : public Eroe {\npublic:\n    Arciere(string n) : Eroe(n, 10) {}\n};`, r:["Chiama il costruttore di Eroe con nome e attacco 10","Crea un secondo Eroe dentro l'Arciere","Assegna 10 alla vita","È un errore: i costruttori non si ereditano"], s:"La lista di inizializzazione passa i parametri al costruttore della classe base."},
+  {liv:2, code: `class Eroe {\npublic:\n    virtual int attacca(Eroe &a) { ... }\n};\nclass Mago : public Eroe {\npublic:\n    int attaca(Eroe &a) override { ... }   // attenzione!\n};`, r:["Errore di compilazione grazie a override","Funziona: il Mago attacca con la sua versione","Funziona ma usa Eroe::attacca()","Il programma va in crash"], s:"attaca è scritto male: con override il compilatore se ne accorge, perché nella base non c'è un metodo virtuale con quel nome."}
+];
+(function(){
+  let squadre = [], turno = 0, ordine = [], idx = 0, aiuto = false, giocata = false;
+  const sqDraw = () => { $("#q-sq").innerHTML = squadre.map((s,i) => `<div class="${i === turno ? "turno" : ""}">${s.n}<span>${s.p}</span></div>`).join(""); };
+  function mostra(){
+    if (idx >= ordine.length) {
+      const max = Math.max(...squadre.map(s => s.p)), vinc = squadre.filter(s => s.p === max).map(s => s.n).join(" e ");
+      $("#q-box").style.display = "none"; $("#q-cont").textContent = `Fine! Vince ${vinc} con ${max} punti 🏆`; return;
+    }
+    const q = DOMANDE[ordine[idx]]; aiuto = false; giocata = false;
+    $("#q-cont").textContent = `Domanda ${idx + 1} di ${ordine.length} · tocca a ${squadre[turno].n}`;
+    $("#q-liv").textContent = q.liv === 2 ? "⭐ difficile · vale doppio" : "normale";
+    $("#q-code").textContent = q.code; $("#q-dom").textContent = q.code.includes("dentro Cane si può") ? "Si può?" : (q.code.includes("Arciere(string n)") ? "Che cosa fa la riga del costruttore?" : (q.code.includes("attaca") ? "Che cosa succede?" : "Che cosa viene stampato / eseguito?"));
+    $("#q-spieg").style.display = "none"; $("#q-next").style.display = "none"; $("#q-aiuto").style.display = "";
+    const opz = mescola(q.r.slice());
+    $("#q-opz").innerHTML = opz.map(o => `<button>${esc(o)}</button>`).join("");
+    $("#q-opz").querySelectorAll("button").forEach(b => b.onclick = () => {
+      if (giocata) return; giocata = true;
+      const ok = b.textContent === q.r[0];
+      $("#q-opz").querySelectorAll("button").forEach(x => { if (x.textContent === q.r[0]) x.classList.add("giusta"); });
+      if (!ok) b.classList.add("sbagliata");
+      const punti = ok ? (aiuto ? 5 : 10) * q.liv : 0; squadre[turno].p += punti;
+      $("#q-spieg").innerHTML = (ok ? `✅ Giusto! +${punti} punti. ` : "❌ Sbagliato. ") + esc(q.s); $("#q-spieg").style.display = "block";
+      $("#q-next").style.display = ""; $("#q-aiuto").style.display = "none"; sqDraw();
+    });
+    sqDraw();
+  }
+  $("#q-aiuto").onclick = () => {
+    if (aiuto || giocata) return; aiuto = true;
+    const sb = [...$("#q-opz").querySelectorAll("button")].filter(b => b.textContent !== DOMANDE[ordine[idx]].r[0]);
+    mescola(sb).slice(0, 2).forEach(b => { b.disabled = true; b.style.opacity = ".35"; });
+  };
+  $("#q-next").onclick = () => { idx++; turno = (turno + 1) % squadre.length; mostra(); };
+  $("#q-start").onclick = () => {
+    const n = +$("#q-n").value; squadre = Array.from({length:n}, (_,i) => ({n:["🔴 Rossi","🔵 Blu","🟢 Verdi","🟡 Gialli"][i], p:0}));
+    const per = Math.floor(12 / n) * n; ordine = mescola(DOMANDE.map((_,i) => i)).slice(0, Math.min(per, DOMANDE.length)); idx = 0; turno = 0;
+    $("#q-box").style.display = "block"; mostra();
+  };
+})();
+
+/* ===================== GIOCO 3: ARENA POLIMORFICA ===================== */
+(function(){
+  const CLASSI = {
+    Guerriero:{av:"🛡️", att:9, potere:"Scudo: subisce metà dei danni (ridefinisce subisciDanno)"},
+    Mago:{av:"🔮", att:7, potere:"Palla di fuoco: 2 × attacco + dado finché ha mana (3)"},
+    Arciere:{av:"🏹", att:10, potere:"Con 6 al dado: colpo critico 3 × attacco"},
+    Eroe:{av:"🧑", att:10, potere:"Nessun potere: usa i metodi della classe base"}
+  };
+  const SQ = ["🔴 Rossi","🔵 Blu","🟢 Verdi","🟡 Gialli"], NOMI = ["Aria","Merlino","Robin","Tuono"], DEF = ["Guerriero","Mago","Arciere","Eroe"];
+  let eroi = [], t = 0, fase = "", log = [];
+  function setup(){
+    const n = +$("#ar-n").value;
+    $("#ar-sq").innerHTML = Array.from({length:n}, (_,i) => `<div class="s"><b>${SQ[i]}</b><input value="${NOMI[i]}" maxlength="14" aria-label="nome eroe"><select>${Object.keys(CLASSI).map(c => `<option ${c === DEF[i] ? "selected" : ""}>${c}</option>`).join("")}</select></div>`).join("");
+  }
+  $("#ar-n").onchange = setup; setup();
+  $("#ar-via").onclick = () => {
+    eroi = [...$("#ar-sq").querySelectorAll(".s")].map((s,i) => { const c = s.querySelector("select").value; return {sq:SQ[i], nome:s.querySelector("input").value || NOMI[i], cl:c, vita:100, att:CLASSI[c].att, mana: c === "Mago" ? 3 : 0}; });
+    $("#ar-setup").style.display = "none"; $("#ar-gioco").style.display = "block";
+    t = 0; log = []; scriviLog(`vector&lt;Eroe*&gt; squadra = { ${eroi.map(e => `new ${e.cl}("${esc(e.nome)}")`).join(", ")} };`);
+    turno();
+  };
+  const vivi = () => eroi.filter(e => e.vita > 0);
+  function disegna(bersagli = []){
+    $("#ar-eroi").innerHTML = eroi.map((e,i) => `<div class="eroe ${i === t && e.vita > 0 ? "turno" : ""} ${e.vita <= 0 ? "morto" : ""} ${bersagli.includes(i) ? "bersaglio" : ""}" data-i="${i}">
+      <div class="av">${CLASSI[e.cl].av}</div><div class="nm">${esc(e.nome)}</div><div class="cl">${e.cl} · ${e.sq}</div>
+      <div class="bar"><i style="width:${e.vita}%"></i></div><div class="info">vita ${e.vita} · attacco ${e.att}${e.cl === "Mago" ? " · mana " + e.mana : ""}</div>
+      <div class="info" style="margin-top:4px">${CLASSI[e.cl].potere}</div></div>`).join("");
+  }
+  function scriviLog(h){ log.unshift(h); $("#ar-log").innerHTML = log.map(x => `<div>${x}</div>`).join(""); }
+  function turno(){
+    if (vivi().length <= 1) return fine();
+    while (eroi[t].vita <= 0) t = (t + 1) % eroi.length;
+    const a = eroi[t], bers = eroi.map((e,i) => i).filter(i => i !== t && eroi[i].vita > 0);
+    disegna(bers);
+    $("#ar-call").innerHTML = `Turno di <b>${a.sq}</b>: scegliete chi attaccare (cliccate un eroe lampeggiante).`;
+    $("#ar-msg").textContent = ""; $("#ar-dom").style.display = "none"; $("#ar-dado").textContent = "🎲";
+    document.querySelectorAll(".eroe.bersaglio").forEach(el => el.onclick = () => domanda(+el.dataset.i));
+  }
+  function domanda(j){
+    const a = eroi[t], b = eroi[j];
+    disegna();
+    $("#ar-call").innerHTML = `<span style="color:#7dcfff">squadra[${t}]</span>-&gt;attacca(*<span style="color:#7dcfff">squadra[${j}]</span>);   <span style="color:#7f7a8f">// squadra[${t}] è un Eroe* che punta a un ${a.cl}</span>`;
+    const giuste = a.cl === "Mago" ? (a.mana > 0 ? ["Mago::attacca()"] : ["Mago::attacca()","Eroe::attacca()"]) : (a.cl === "Arciere" ? ["Arciere::attacca()"] : ["Eroe::attacca()"]);
+    const opz = ["Eroe::attacca()","Guerriero::attacca()","Mago::attacca()","Arciere::attacca()"];
+    const d = $("#ar-dom"); d.style.display = "block";
+    d.innerHTML = `<b>${a.sq}, quale versione di attacca() viene eseguita?</b><br>` + opz.map(o => `<button>${o}</button>`).join("") + `<div id="ar-sp" style="margin-top:8px"></div>`;
+    d.querySelectorAll("button").forEach(btn => btn.onclick = () => {
+      if (d.dataset.fatto === "1") return; d.dataset.fatto = "1";
+      const ok = giuste.includes(btn.textContent);
+      d.querySelectorAll("button").forEach(x => { if (giuste.includes(x.textContent)) x.classList.add("giusta"); });
+      if (!ok) btn.classList.add("sbagliata");
+      let sp;
+      if (a.cl === "Guerriero") sp = "Il Guerriero non ridefinisce attacca(): usa quella ereditata da Eroe. Il suo potere è in subisciDanno().";
+      else if (a.cl === "Eroe") sp = "È un Eroe semplice: usa la versione della classe base.";
+      else if (a.cl === "Mago" && a.mana === 0) sp = "Viene chiamato Mago::attacca(), ma il mana è finito: dentro c'è return Eroe::attacca(avversario). Valgono sia Mago::attacca() che Eroe::attacca().";
+      else sp = `attacca() è virtual: il puntatore è un Eroe* ma l'oggetto è un ${a.cl}, quindi parte ${a.cl}::attacca().`;
+      d.querySelector("#ar-sp").innerHTML = (ok ? "✅ Giusto: +5 danni! " : "❌ No. ") + sp + `<br><button class="btn" id="ar-tira" style="margin-top:8px">🎲 Tira il dado</button>`;
+      $("#ar-tira").onclick = () => attacco(j, ok);
+    });
+    d.dataset.fatto = "0";
+  }
+  async function attacco(j, bonus){
+    $("#ar-tira").disabled = true;
+    const a = eroi[t], b = eroi[j], dd = $("#ar-dado");
+    for (let k = 0; k < 8; k++) { dd.textContent = 1 + Math.floor(Math.random()*6); await sleep(70); }
+    const dado = 1 + Math.floor(Math.random()*6); dd.textContent = dado;
+    let danno, come;
+    if (a.cl === "Mago" && a.mana > 0) { a.mana--; danno = 2 * a.att + dado; come = `Mago::attacca() → palla di fuoco 2×${a.att}+${dado}`; }
+    else if (a.cl === "Arciere") { danno = dado === 6 ? 3 * a.att : a.att + dado; come = dado === 6 ? `Arciere::attacca() → COLPO CRITICO 3×${a.att}` : `Arciere::attacca() → ${a.att}+${dado}`; }
+    else { danno = a.att + dado; come = (a.cl === "Mago" ? "Mago::attacca() → mana finito → " : "") + `Eroe::attacca() → ${a.att}+${dado}`; }
+    if (bonus) { danno += 5; come += " +5 bonus"; }
+    let subito = danno, sub = "Eroe::subisciDanno()";
+    if (b.cl === "Guerriero") { subito = Math.floor(danno / 2); sub = `Guerriero::subisciDanno() → scudo: ${danno}/2`; }
+    b.vita = Math.max(0, b.vita - subito);
+    $("#ar-msg").textContent = `${a.nome} colpisce ${b.nome}: ${subito} danni`;
+    scriviLog(`<b>${esc(a.nome)}</b> → <b>${esc(b.nome)}</b>: ${come} = ${danno} · ${sub} → vita ${b.vita}`);
+    $("#ar-dom").style.display = "none";
+    disegna();
+    const el = $(`.eroe[data-i="${j}"]`); el.classList.add("colpito"); el.insertAdjacentHTML("beforeend", `<div class="dmg">−${subito}</div>`);
+    if (b.vita === 0) scriviLog(`💀 ${esc(b.nome)} è fuori: isVivo() restituisce false`);
+    await sleep(1300);
+    t = (t + 1) % eroi.length; turno();
+  }
+  function fine(){
+    const v = vivi()[0]; disegna();
+    $("#ar-call").innerHTML = `🏆 Vince <b>${v ? esc(v.nome) + " (" + v.cl + ", " + v.sq + ")" : "nessuno"}</b>! <button class="btn" id="ar-ancora" style="margin-left:10px">Nuova battaglia</button>`;
+    $("#ar-ancora").onclick = () => { $("#ar-setup").style.display = "block"; $("#ar-gioco").style.display = "none"; };
+  }
+})();
+</script>
+</body>
+</html>
