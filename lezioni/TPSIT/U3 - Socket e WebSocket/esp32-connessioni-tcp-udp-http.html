@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="5A">
+<meta name="portale-descrizione" content="ESP32 + DHT11: client e server TCP, UDP, HTTP in C++. Differenze TCP/UDP, pro e contro, schemi.">
+<title>ESP32 in rete: TCP, UDP e HTTP – Unità 3</title>
+<style>
+:root{
+  --bg:#eef1f5; --paper:#fff; --ink:#18212d; --muted:#5b6778; --line:#d9dee6;
+  --blu:#1f5fbf; --blu-c:#e5efff; --arancio:#e0700b; --arancio-c:#fff1e3;
+  --verde:#1d8a52; --verde-c:#e3f5ea; --viola:#6b45c2; --viola-c:#efe9ff;
+  --rosso:#c43c3c; --rosso-c:#fde8e8; --code-bg:#0f1722; --code-ink:#dfe6ef;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+code{font-family:var(--mono);font-size:.88em;background:#eef1f5;padding:.1em .35em;border-radius:4px}
+a{color:var(--blu)}
+.top{background:linear-gradient(135deg,#13294b,#1f5fbf);color:#fff;padding:56px 24px 48px}
+.top .in{max-width:1080px;margin:0 auto}
+.kicker{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.top h1{font-size:clamp(2rem,4.5vw,3rem);line-height:1.1;margin:.3em 0 .4em}
+.top p{max-width:760px;opacity:.92;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:999px;font-size:.85rem}
+nav.indice{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav.indice .in{max-width:1080px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px}
+nav.indice a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.9rem;padding:6px 12px;border-radius:8px}
+nav.indice a:hover{background:var(--blu-c);color:var(--blu)}
+main{max-width:1080px;margin:0 auto;padding:16px 20px 80px}
+section.cap{background:var(--paper);border-radius:16px;padding:36px clamp(18px,4vw,48px);margin:28px 0;box-shadow:0 1px 3px rgba(20,30,50,.06)}
+.num{font:800 .9rem var(--mono);color:var(--blu);letter-spacing:.05em}
+h2{font-size:1.8rem;margin:.2em 0 .6em;line-height:1.2}
+h3{font-size:1.25rem;margin:0}
+.libro{display:block;background:#fffaf0;border:1px solid #f1d9a8;border-left:5px solid var(--arancio);border-radius:10px;padding:14px 18px;margin:18px 0;font-size:.96rem}
+.libro-tag{display:inline-block;font:700 .72rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--arancio);margin-bottom:4px;margin-right:8px}
+.libro .rif{display:block;font-size:.82rem;color:var(--muted);margin-top:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h4{margin:0 0 6px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#f5f7fa;font-weight:700}
+td.ok{color:var(--verde);font-weight:600} td.no{color:var(--rosso);font-weight:600}
+.wrap{overflow-x:auto}
+svg.diag{width:100%;height:auto;display:block;margin:18px 0;font-family:var(--sans)}
+svg.mini{max-width:680px;margin:14px auto}
+svg .t{font-size:14px;font-weight:700;fill:#18212d;text-anchor:middle}
+svg .ts{font-size:12px;fill:#3b4656;text-anchor:middle}
+svg .ts.l{text-anchor:start} svg .ts.r{text-anchor:end} svg .c{text-anchor:middle}
+svg .h{font-size:15px;font-weight:800;fill:#18212d} svg .h.c{text-anchor:middle}
+svg .tb{font-size:11.5px;font-weight:800;fill:#fff;text-anchor:middle}
+svg .lv{font-size:13px;font-weight:700;fill:#5b6778}
+svg .hd text{font-size:12.5px;fill:#18212d;text-anchor:middle}
+svg .b-ar{fill:#fff1e3;stroke:#e0700b;stroke-width:1.5}
+svg .b-bl{fill:#e5efff;stroke:#1f5fbf;stroke-width:1.5}
+svg .b-vi{fill:#efe9ff;stroke:#6b45c2;stroke-width:1.5}
+svg .b-gr{fill:#f2f4f7;stroke:#8a95a5;stroke-width:1.2}
+svg .b-tcp{fill:#dce8fb;stroke:#1f5fbf;stroke-width:1.2}
+svg .b-tcp2{fill:#c9dcf8;stroke:#1f5fbf;stroke-width:1.2}
+svg .b-udp{fill:#e3f5ea;stroke:#1d8a52;stroke-width:1.2}
+svg .ar{stroke:#5b6778;stroke-width:1.6;fill:none} svg .ar2{stroke:#18212d;stroke-width:1.6}
+svg .dash{stroke-dasharray:6 5}
+svg .vita{stroke:#9aa5b5;stroke-width:1.5;stroke-dasharray:4 4}
+svg .sep{stroke:#d9dee6;stroke-width:1.5}
+svg .m-ctl{stroke:#1f5fbf;stroke-width:2} svg .m-dat{stroke:#e0700b;stroke-width:2.6} svg .m-udp{stroke:#1d8a52;stroke-width:2.6}
+svg .nota{fill:#f5f7fa;stroke:#d9dee6}
+svg .perso{font-size:22px;font-weight:800;fill:#c43c3c}
+svg .rombo{fill:#fff;stroke:#5b6778;stroke-width:1.4}
+figure.code{margin:18px 0;border-radius:12px;overflow:hidden;background:var(--code-bg)}
+figure.code figcaption{background:#1a2433;color:#aebbd0;font:600 .82rem var(--mono);padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+figure.code button{background:#2b3a52;color:#dfe6ef;border:0;border-radius:6px;font:600 .75rem var(--sans);padding:4px 10px;cursor:pointer}
+pre{margin:0;padding:16px 18px;overflow-x:auto;color:var(--code-ink);font:13.5px/1.55 var(--mono)}
+pre code{background:none;padding:0;font-size:inherit}
+.tk-c{color:#7f8ea3;font-style:italic} .tk-s{color:#a5d98b} .tk-k{color:#82b1ff;font-weight:600}
+.tk-p{color:#f0a868} .tk-n{color:#f3cf6f} .tk-t{color:#7fdbca}
+.modo{border-top:1px solid var(--line);padding-top:28px;margin-top:28px}
+.modo-h{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.lettera{flex:none;width:46px;height:46px;border-radius:12px;background:var(--blu);color:#fff;font:800 1.4rem var(--sans);display:grid;place-items:center}
+.sotto{margin:0;color:var(--muted);font:600 .88rem var(--mono)}
+.rete{background:#f5f7fa;border-radius:10px;padding:12px 16px}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:720px){.pc{grid-template-columns:1fr}}
+.pc>div{border-radius:12px;padding:12px 16px}
+.pc h4{margin:0 0 4px;font-size:.95rem;text-transform:uppercase;letter-spacing:.05em}
+.pc ul{margin:0;padding-left:20px} .pc li{margin:4px 0}
+.pro{background:var(--verde-c)} .pro h4{color:var(--verde)}
+.contro{background:var(--rosso-c)} .contro h4{color:var(--rosso)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tabs a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.9rem;color:var(--ink)}
+.tabs a b{color:var(--blu)}
+.sim{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px}
+.sim-ctrl{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.sim-ctrl button{background:var(--blu);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:700 .95rem var(--sans);cursor:pointer}
+.sim-ctrl input{width:180px}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:720px){.lanes{grid-template-columns:1fr}}
+.lane{border-radius:12px;padding:12px 14px;min-height:220px}
+.lane.tcp{background:var(--blu-c)} .lane.udp{background:var(--verde-c)}
+.lane h4{margin:0 0 8px}
+.ev{font:13px/1.5 var(--mono);padding:2px 0;opacity:0;transform:translateY(4px);transition:.25s}
+.ev.on{opacity:1;transform:none}
+.ev.lost{color:var(--rosso)} .ev.retx{color:var(--arancio)} .ev.ok{color:var(--verde)}
+.stat{margin-top:8px;font-weight:700;font-size:.92rem}
+.box-nota{background:var(--viola-c);border-left:5px solid var(--viola);border-radius:10px;padding:12px 16px;margin:16px 0}
+ol.dom li{margin:6px 0}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:.85rem}
+@media print{nav.indice,.sim,figure.code button{display:none} section.cap{box-shadow:none;break-inside:auto} body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<div class="kicker">TPSIT · 5A · Unità 3 · I socket e la comunicazione con i protocolli TCP/UDP</div>
+<h1>L'ESP32 in rete: tutte le strade per inviare una lettura</h1>
+<p>Lo stesso sensore DHT11 della stazione meteo, programmato in C++ dall'IDE Arduino, comunica con il server <code style="background:rgba(255,255,255,.15);color:#fff">192.168.2.178</code> in sei modi diversi: client e server TCP, invio e ricezione UDP, client e server HTTP. Per ognuno: schema, codice, che cosa passa in rete, pro e contro.</p>
+<div class="chips"><span>ESP32 + DHT11</span><span>WiFiClient · WiFiServer</span><span>WiFiUDP</span><span>HTTPClient · WebServer</span><span>TCP vs UDP</span></div>
+</div></header>
+
+<nav class="indice"><div class="in">
+<a href="#progetto">1 · Il progetto</a><a href="#teoria">2 · Richiami dal libro</a><a href="#tcpudp">3 · TCP o UDP</a><a href="#modi">4 · Sei connessioni in C++</a><a href="#altre">5 · Altre schede</a><a href="#scelta">6 · Come scegliere</a><a href="#lab">7 · Laboratorio e verifica</a>
+</div></nav>
+
+<main>
+
+<section class="cap" id="progetto">
+<div class="num">01</div>
+<h2>Il progetto e la domanda guida</h2>
+<p>L'ESP32 legge dal DHT11 temperatura e umidità e prepara il messaggio <code>{"id":"aula3","t":22.5,"h":48}</code> (formato JSON, Unità 2). Il dato deve arrivare in rete. <strong>Domanda guida:</strong> quale tipo di connessione conviene usare, e chi deve prendere l'iniziativa, l'ESP32 o chi vuole il dato?</p>
+<p>Lo schema mostra dove si collocano le sei modalità nella pila TCP/IP. Lo sketch scrive solo il livello applicazione e sceglie il trasporto; IP e Wi-Fi li gestisce la libreria <code>WiFi.h</code>.</p>
+<svg viewBox="0 -14 860 330" class="diag" role="img" aria-label="Pila dei protocolli e modalità di connessione">
+<defs><marker id="fr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6778"/></marker></defs>
+<text x="20" y="40" class="lv">5 · Applicazione</text>
+<rect x="190" y="14" width="150" height="44" rx="8" class="b-ar"/><text x="265" y="34" class="t">nostro protocollo</text><text x="265" y="50" class="ts">JSON + \n</text>
+<rect x="352" y="14" width="140" height="44" rx="8" class="b-bl"/><text x="422" y="34" class="t">HTTP</text><text x="422" y="50" class="ts">HTTPClient · WebServer</text>
+<rect x="504" y="14" width="140" height="44" rx="8" class="b-vi"/><text x="574" y="34" class="t">WebSocket</text><text x="574" y="50" class="ts">dopo handshake HTTP</text>
+<rect x="656" y="14" width="184" height="44" rx="8" class="b-ar"/><text x="748" y="34" class="t">nostro protocollo</text><text x="748" y="50" class="ts">un datagramma = un messaggio</text>
+<text x="20" y="112" class="lv">4 · Trasporto</text>
+<rect x="190" y="84" width="454" height="48" rx="8" class="b-tcp"/><text x="417" y="105" class="t">TCP · stream socket</text><text x="417" y="122" class="ts">WiFiClient · WiFiServer</text>
+<rect x="656" y="84" width="184" height="48" rx="8" class="b-udp"/><text x="748" y="105" class="t">UDP · datagram socket</text><text x="748" y="122" class="ts">WiFiUDP</text>
+<text x="20" y="182" class="lv">3 · Rete</text>
+<rect x="190" y="158" width="650" height="40" rx="8" class="b-gr"/><text x="515" y="183" class="t">IP · 192.168.2.45 (ESP32) → 192.168.2.178 (server)</text>
+<text x="20" y="240" class="lv">1-2 · Wi-Fi</text>
+<rect x="190" y="218" width="650" height="40" rx="8" class="b-gr"/><text x="515" y="243" class="t">Wi-Fi 2,4 GHz · libreria WiFi.h</text>
+<rect x="239" y="-2" width="52" height="20" rx="10" fill="#18212d"/><text x="265" y="12" class="tb">A · B</text><rect x="396" y="-2" width="52" height="20" rx="10" fill="#18212d"/><text x="422" y="12" class="tb">E · F</text><rect x="548" y="-2" width="52" height="20" rx="10" fill="#18212d"/><text x="574" y="12" class="tb">G</text><rect x="722" y="-2" width="52" height="20" rx="10" fill="#18212d"/><text x="748" y="12" class="tb">C · D</text>
+<text x="20" y="300" class="ts l">Le etichette nere indicano le modalità della sezione 4 (G = WebSocket, già visto nella lezione precedente).</text>
+</svg>
+<div class="grid2">
+<div class="card"><h4>L'ESP32 è il client</h4><p style="margin:0">prende l'iniziativa e invia quando ha una lettura (<em>push</em> verso il server): modalità <b>A</b> (TCP), <b>C</b> (UDP), <b>E</b> (HTTP).</p></div>
+<div class="card"><h4>L'ESP32 è il server</h4><p style="margin:0">aspetta e risponde quando qualcuno chiede (<em>pull</em> da parte del client): modalità <b>B</b> (TCP), <b>D</b> (UDP), <b>F</b> (HTTP).</p></div>
+</div>
+</section>
+
+<section class="cap" id="teoria">
+<div class="num">02</div>
+<h2>Richiami teorici dal libro</h2>
+<p>I concetti che servono per leggere il codice. Il riferimento principale è l'Unità 3 del libro di TPSIT; per HTTP e porte si richiama anche il libro di Sistemi e Reti.</p>
+<aside class="libro"><span class="libro-tag">Richiamo dal libro</span><strong>Applicazione distribuita e protocollo.</strong> Un'applicazione distribuita è formata da elementi cooperanti in esecuzione su macchine diverse della rete; un protocollo di comunicazione è l'insieme delle regole che gli interlocutori devono rispettare per capirsi. Qui gli elementi sono lo sketch dell'ESP32 e i programmi sul server; il JSON terminato da <code>\n</code> è un protocollo applicativo inventato da noi.<span class='rif'>Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, U3 L1 «I socket e i protocolli per la comunicazione», p. 164 e segg.</span></aside>
+<aside class="libro"><span class="libro-tag">Richiamo dal libro</span><strong>Porte.</strong> La porta (16 bit, 0–65535) identifica il processo dentro l'host: <em>well-known</em> 0–1023 (80 = HTTP), <em>registrate</em> 1024–49151 (le nostre 5000, 5001, 8080), <em>dinamiche</em> 49152–65535 (le porte effimere che il sistema assegna al client). La porta TCP 5000 e la porta UDP 5000 sono porte diverse.<span class='rif'>Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, U3 L1. Vedi anche Anelli, Macchi, <em>Gateway – Sistemi e Reti</em> vol. 3, DeA Scuola, U2 Approfondimento «Sicurezza e utilizzo delle porte», p. 72.</span></aside>
+<aside class="libro"><span class="libro-tag">Richiamo dal libro</span><strong>Socket e association.</strong> Socket = coppia &lt;indirizzo IP : porta&gt;. Association = &lt;protocollo, IP locale, porta locale, IP remoto, porta remota&gt;: identifica in modo univoco una comunicazione, per questo due ESP32 possono usare la stessa porta locale verso lo stesso server.<span class='rif'>Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, U3 L1.</span></aside>
+<aside class="libro"><span class="libro-tag">Richiamo dal libro</span><strong>Stream socket e datagram socket.</strong> Le socket API (BSD UNIX) offrono il tipo <code>SOCK_STREAM</code> (TCP, orientato alla connessione, affidabile) e <code>SOCK_DGRAM</code> (UDP, senza connessione). Primitive: <code>socket()</code>, <code>bind()</code>, <code>listen()</code>, <code>accept()</code>, <code>connect()</code>, <code>send()/write()</code>, <code>recv()/read()</code>, <code>close()</code>; per UDP <code>sendto()</code> e <code>recvfrom()</code>. Nel server TCP il <em>connection socket</em> attende i client e <code>accept()</code> crea un <em>data socket</em> per ciascuno.<span class='rif'>Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, U3 L2 «La connessione tramite socket», p. 171 e segg.</span></aside>
+<aside class="libro"><span class="libro-tag">Richiamo dal libro</span><strong>Unicast, broadcast, multicast.</strong> TCP è sempre unicast (un mittente, un destinatario). Con UDP un datagramma può raggiungere tutti gli host della rete (broadcast) o un gruppo (multicast, indirizzi di classe D 224.0.0.0–239.255.255.255).<span class='rif'>Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, U3 L2.</span></aside>
+<aside class="libro"><span class="libro-tag">Richiamo dal libro</span><strong>HTTP e modello client-server.</strong> HTTP è un protocollo di livello applicazione che usa TCP sulla porta 80: richiesta (metodo, URL, intestazioni, corpo) e risposta (codice di stato, intestazioni, corpo).<span class='rif'>Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, U1 L3 «Le applicazioni web e il modello client-server», p. 22. Anelli, Macchi, <em>Gateway – Sistemi e Reti</em> vol. 3, DeA Scuola, U1 §3 «Architettura Client-Server», p. 6 e §4 «Il protocollo HTTP», p. 8; laboratorio con Putty sulla porta 80, pp. 28–35.</span></aside>
+<h3 style="margin-top:22px">Dalle primitive del libro alle librerie Arduino</h3>
+<div class="wrap"><table>
+<tr><th>Primitiva (libro)</th><th>TCP sull'ESP32</th><th>UDP sull'ESP32</th></tr>
+<tr><td><code>socket()</code></td><td><code>WiFiClient c;</code> / <code>WiFiServer s(5000);</code></td><td><code>WiFiUDP udp;</code></td></tr>
+<tr><td><code>bind()</code></td><td>client: automatica (porta effimera) · server: nel costruttore</td><td><code>udp.begin(porta)</code></td></tr>
+<tr><td><code>listen()</code></td><td><code>s.begin()</code></td><td>—</td></tr>
+<tr><td><code>accept()</code></td><td><code>s.available()</code> (non bloccante)</td><td>—</td></tr>
+<tr><td><code>connect()</code></td><td><code>c.connect(ip, porta)</code></td><td>— (la destinazione va in ogni datagramma)</td></tr>
+<tr><td><code>send()</code> / <code>sendto()</code></td><td><code>c.print()</code>, <code>c.write()</code></td><td><code>beginPacket(ip,porta)</code> + <code>print()</code> + <code>endPacket()</code></td></tr>
+<tr><td><code>recv()</code> / <code>recvfrom()</code></td><td><code>c.available()</code>, <code>c.readStringUntil()</code></td><td><code>parsePacket()</code> + <code>read()</code>, mittente in <code>remoteIP()</code> / <code>remotePort()</code></td></tr>
+<tr><td><code>close()</code></td><td><code>c.stop()</code></td><td><code>udp.stop()</code></td></tr>
+</table></div>
+</section>
+
+<section class="cap" id="tcpudp">
+<div class="num">03</div>
+<h2>TCP o UDP: le differenze</h2>
+<div class="wrap"><table>
+<tr><th></th><th>TCP · stream socket</th><th>UDP · datagram socket</th></tr>
+<tr><td>Connessione</td><td>sì: 3-way handshake prima dei dati, chiusura con FIN</td><td>no: ogni datagramma viaggia da solo</td></tr>
+<tr><td>Affidabilità</td><td class="ok">acknowledgement e ritrasmissione dei segmenti persi</td><td class="no">nessuna: ciò che si perde è perso</td></tr>
+<tr><td>Ordine</td><td class="ok">garantito (numeri di sequenza)</td><td class="no">non garantito</td></tr>
+<tr><td>Dati</td><td>flusso continuo di byte: i confini dei messaggi non esistono</td><td>messaggi separati: un datagramma = un messaggio</td></tr>
+<tr><td>Intestazione</td><td>almeno 20 byte</td><td>8 byte</td></tr>
+<tr><td>Controllo di flusso e congestione</td><td>sì (finestra)</td><td>no</td></tr>
+<tr><td>Destinatari</td><td>solo unicast</td><td>unicast, broadcast, multicast</td></tr>
+<tr><td>Usato da</td><td>HTTP, HTTPS, WebSocket, MQTT, SSH</td><td>DNS, DHCP, NTP, streaming e voce, giochi</td></tr>
+</table></div>
+<h3>Le intestazioni a confronto</h3>
+<p>Ogni campo in più nell'intestazione TCP serve a uno dei servizi che UDP non offre: i numeri di sequenza ordinano i byte, l'acknowledgement conferma la ricezione, i flag gestiscono apertura e chiusura, la finestra regola la velocità.</p>
+<svg viewBox="0 0 860 300" class="diag" role="img" aria-label="Intestazioni TCP e UDP">
+<text x="20" y="22" class="h">Intestazione TCP · almeno 20 byte</text>
+<g class="hd">
+<rect x="20" y="32" width="400" height="30" class="b-tcp"/><rect x="420" y="32" width="400" height="30" class="b-tcp"/>
+<text x="220" y="52">porta sorgente (16 bit)</text><text x="620" y="52">porta destinazione (16 bit)</text>
+<rect x="20" y="62" width="800" height="30" class="b-tcp2"/><text x="420" y="82">numero di sequenza (32 bit) · ordina i byte</text>
+<rect x="20" y="92" width="800" height="30" class="b-tcp2"/><text x="420" y="112">numero di acknowledgement (32 bit) · conferma la ricezione</text>
+<rect x="20" y="122" width="200" height="30" class="b-tcp"/><rect x="220" y="122" width="200" height="30" class="b-tcp"/><rect x="420" y="122" width="400" height="30" class="b-tcp"/>
+<text x="120" y="142">lungh. · riservati</text><text x="320" y="142">flag SYN ACK FIN…</text><text x="620" y="142">finestra (controllo di flusso)</text>
+<rect x="20" y="152" width="400" height="30" class="b-tcp"/><rect x="420" y="152" width="400" height="30" class="b-tcp"/>
+<text x="220" y="172">checksum</text><text x="620" y="172">puntatore urgente</text>
+</g>
+<text x="20" y="214" class="h">Intestazione UDP · 8 byte</text>
+<g class="hd">
+<rect x="20" y="224" width="400" height="30" class="b-udp"/><rect x="420" y="224" width="400" height="30" class="b-udp"/>
+<text x="220" y="244">porta sorgente</text><text x="620" y="244">porta destinazione</text>
+<rect x="20" y="254" width="400" height="30" class="b-udp"/><rect x="420" y="254" width="400" height="30" class="b-udp"/>
+<text x="220" y="274">lunghezza</text><text x="620" y="274">checksum</text>
+</g>
+<text x="820" y="22" class="ts r">← 32 bit →</text>
+</svg>
+<h3>Una lettura, vista sul filo</h3>
+<svg viewBox="0 0 860 400" class="diag" role="img" aria-label="Diagrammi di sequenza TCP e UDP">
+<defs>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0700b"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d8a52"/></marker>
+</defs>
+<text x="210" y="22" class="h c">TCP · una lettura</text>
+<text x="60" y="48" class="t">ESP32</text><text x="360" y="48" class="t">server :5000</text>
+<line x1="60" y1="58" x2="60" y2="390" class="vita"/><line x1="360" y1="58" x2="360" y2="390" class="vita"/>
+<line x1="60" y1="78" x2="358" y2="100" class="m-ctl" marker-end="url(#a1)"/><text x="210" y="82" class="ts c">SYN</text>
+<line x1="360" y1="110" x2="62" y2="132" class="m-ctl" marker-end="url(#a1)"/><text x="210" y="114" class="ts c">SYN + ACK</text>
+<line x1="60" y1="142" x2="358" y2="164" class="m-ctl" marker-end="url(#a1)"/><text x="210" y="146" class="ts c">ACK</text>
+<rect x="378" y="74" width="120" height="90" rx="6" class="nota"/><text x="438" y="102" class="ts c">3-way</text><text x="438" y="118" class="ts c">handshake</text><text x="438" y="134" class="ts c">connect() /</text><text x="438" y="150" class="ts c">accept()</text>
+<line x1="60" y1="186" x2="358" y2="208" class="m-dat" marker-end="url(#a2)"/><text x="210" y="190" class="ts c">{"id":"aula3","t":22.5,...}\n</text>
+<line x1="360" y1="218" x2="62" y2="240" class="m-dat" marker-end="url(#a2)"/><text x="210" y="222" class="ts c">OK 42\n  (+ ACK)</text>
+<line x1="60" y1="262" x2="358" y2="284" class="m-ctl" marker-end="url(#a1)"/><text x="210" y="266" class="ts c">ACK · FIN</text>
+<line x1="360" y1="294" x2="62" y2="316" class="m-ctl" marker-end="url(#a1)"/><text x="210" y="298" class="ts c">FIN + ACK</text>
+<line x1="60" y1="326" x2="358" y2="348" class="m-ctl" marker-end="url(#a1)"/><text x="210" y="330" class="ts c">ACK</text>
+<text x="210" y="380" class="ts c">≈ 9 segmenti: 2 portano i nostri dati</text>
+<line x1="540" y1="10" x2="540" y2="392" class="sep"/>
+<text x="700" y="22" class="h c">UDP · una lettura</text>
+<text x="590" y="48" class="t">ESP32</text><text x="810" y="48" class="t">server :5001</text>
+<line x1="590" y1="58" x2="590" y2="390" class="vita"/><line x1="810" y1="58" x2="810" y2="390" class="vita"/>
+<line x1="590" y1="86" x2="808" y2="108" class="m-udp" marker-end="url(#a3)"/><text x="700" y="90" class="ts c">datagramma JSON</text>
+<line x1="810" y1="124" x2="592" y2="146" class="m-udp dash" marker-end="url(#a3)"/><text x="700" y="128" class="ts c">"OK 42" (facoltativo)</text>
+<text x="700" y="176" class="ts c">nessuna connessione,</text><text x="700" y="192" class="ts c">nessun ACK automatico</text>
+<line x1="590" y1="232" x2="740" y2="246" class="m-udp" marker-end="url(#a3)"/><text x="672" y="232" class="ts c">datagramma</text>
+<text x="752" y="252" class="perso">✕</text><text x="700" y="278" class="ts c">perso: nessuno lo sa</text><text x="700" y="294" class="ts c">e nessuno lo rimanda</text>
+<text x="700" y="380" class="ts c">1 datagramma (+ 1 risposta)</text>
+</svg>
+<div class="pc"><div class="pro"><h4>TCP · pro</h4><ul><li>affidabile e ordinato: adatto a dati da conservare (registro nel database, allarmi)</li><li>l'errore si vede subito: <code>connect()</code> fallisce se il server è spento</li><li>è la base di HTTP e WebSocket: si usa per ogni servizio web</li></ul></div><div class="contro"><h4>TCP · contro</h4><ul><li>più lento ad avviarsi (handshake) e più traffico di servizio</li><li>più memoria e più energia sull'ESP32 (importante a batteria)</li><li>servono separatori per delimitare i messaggi</li></ul></div></div>
+<div class="pc"><div class="pro"><h4>UDP · pro</h4><ul><li>leggero e immediato: un datagramma, nessuna attesa</li><li>consente broadcast e multicast</li><li>se il server non c'è, l'ESP32 non si blocca</li></ul></div><div class="contro"><h4>UDP · contro</h4><ul><li>perdite, duplicati e ordine sbagliato vanno gestiti dall'applicazione</li><li>nessun controllo di congestione</li><li>nessuna conferma: per saperlo serve una risposta applicativa con timeout</li></ul></div></div>
+
+<div class="sim" id="sim">
+<h3>Prova: che cosa succede se la rete perde pacchetti?</h3>
+<p style="margin:.3em 0 0;color:var(--muted);font-size:.92rem">Modello semplificato: 6 letture, RTT 10 ms, timeout di ritrasmissione TCP 200 ms, ≈ 9 segmenti per lettura in TCP e 1 datagramma in UDP. Aumentate la perdita e confrontate.</p>
+<div class="sim-ctrl" style="margin-top:12px">
+<label>Perdita: <input type="range" id="perdita" min="0" max="50" value="20"> <b id="perdita-v">20 %</b></label>
+<button id="avvia">Invia 6 letture</button>
+</div>
+<div class="lanes">
+<div class="lane tcp"><h4>TCP · client (A)</h4><div id="l-tcp"></div><div class="stat" id="s-tcp"></div></div>
+<div class="lane udp"><h4>UDP · datagrammi (C)</h4><div id="l-udp"></div><div class="stat" id="s-udp"></div></div>
+</div>
+</div>
+</section>
+
+<section class="cap" id="modi">
+<div class="num">04</div>
+<h2>Sei connessioni in C++ sull'ESP32</h2>
+<p>Tutti gli sketch usano lo stesso circuito (DHT11: VCC → 3V3, DATA → GPIO 4, GND → GND) e le librerie <em>DHT sensor library</em> e <em>Adafruit Unified Sensor</em>; <code>WiFi.h</code>, <code>WiFiUdp.h</code>, <code>HTTPClient.h</code>, <code>WebServer.h</code> e <code>ESPmDNS.h</code> sono già comprese nel pacchetto <em>esp32</em> di Espressif. Gli sketch A, C ed E sono quelli del progetto della stazione meteo; B, D ed F sono nuovi.</p>
+<div class="tabs"><a href="#modo-A"><b>A</b> · ESP32 client TCP</a><a href="#modo-B"><b>B</b> · ESP32 server TCP</a><a href="#modo-C"><b>C</b> · ESP32 che invia datagrammi UDP</a><a href="#modo-D"><b>D</b> · ESP32 che riceve comandi UDP</a><a href="#modo-E"><b>E</b> · ESP32 client HTTP</a><a href="#modo-F"><b>F</b> · ESP32 web server</a></div>
+<section class="modo" id="modo-A">
+<header class="modo-h"><span class="lettera">A</span><div><h3>ESP32 client TCP</h3><p class="sotto">WiFiClient · connect()</p></div></header>
+<p>È la versione del progetto <code>dht11_tcp.ino</code>: l'ESP32 prende l'iniziativa, apre una connessione verso il server, invia una riga JSON, legge la risposta e chiude.</p>
+<svg viewBox="0 0 660 126" class="diag mini" role="img" aria-label="Schema modalità A"><defs><marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#18212d"/></marker></defs><rect x="20" y="30" width="170" height="56" rx="10" class="b-ar"/><text x="105.0" y="54" class="t">ESP32 · client</text><text x="105.0" y="72" class="ts">porta effimera 52311</text><rect x="470" y="30" width="170" height="56" rx="10" class="b-gr"/><text x="555.0" y="54" class="t">Server PC</text><text x="555.0" y="72" class="ts">192.168.2.178:5000</text><line x1="192" y1="48" x2="466" y2="48" class="ar2" marker-end="url(#mA)"/><text x="329.0" y="40" class="ts c">connect() → JSON</text><line x1="468" y1="72" x2="194" y2="72" class="ar2" marker-end="url(#mA)"/><text x="331.0" y="90" class="ts c">OK 42</text></svg>
+<figure class="code"><figcaption>dht11_tcp.ino · ESP32 client TCP</figcaption><pre><code class="cpp">#include &lt;WiFi.h&gt;
+#include &lt;DHT.h&gt;
+
+const char*    WIFI_SSID     = &quot;NOME_RETE&quot;;       // da modificare
+const char*    WIFI_PASSWORD = &quot;PASSWORD_RETE&quot;;
+const char*    SERVER_IP     = &quot;192.168.2.178&quot;;   // il server della scuola
+const uint16_t SERVER_PORT   = 5000;              // tcp_server.php
+
+DHT dht(4, DHT11);                                // DATA sul GPIO 4
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.println(WiFi.localIP());                 // IP dato dal DHCP
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (isnan(t) || isnan(h)) { delay(2000); return; }
+
+  char msg[80];
+  snprintf(msg, sizeof(msg), &quot;{\&quot;id\&quot;:\&quot;aula3\&quot;,\&quot;t\&quot;:%.1f,\&quot;h\&quot;:%.0f}&quot;, t, h);
+
+  WiFiClient client;                              // socket() di tipo stream
+  if (client.connect(SERVER_IP, SERVER_PORT)) {   // connect(): 3-way handshake
+    client.println(msg);                          // write() + &#x27;\n&#x27; di fine messaggio
+    String r = client.readStringUntil(&#x27;\n&#x27;);      // read(): &quot;OK 42&quot; (timeout 1 s)
+    Serial.printf(&quot;%s -&gt; %s\n&quot;, msg, r.c_str());
+    client.stop();                                // close(): FIN
+  } else {
+    Serial.println(&quot;Server non raggiungibile&quot;);   // TCP ce lo dice subito
+  }
+  delay(5000);
+}</code></pre></figure>
+<p class="rete"><strong>In rete.</strong> Per ogni lettura: 3 segmenti di handshake, il JSON, la risposta, 4 segmenti di chiusura. Il server vede l'association <code>TCP, 192.168.2.178:5000, 192.168.2.45:52311</code>.</p>
+<div class="pc"><div class="pro"><h4>Pro</h4><ul><li>ogni lettura arriva, in ordine, o l'ESP32 sa che non è arrivata (<code>connect()</code> restituisce falso)</li><li>l'ESP32 non deve avere un IP fisso: è lui a chiamare</li><li>attraversa NAT e firewall verso l'esterno senza configurazioni</li><li>protocollo applicativo semplice, deciso da noi</li></ul></div><div class="contro"><h4>Contro</h4><ul><li>handshake e chiusura a ogni lettura: molti segmenti di servizio per pochi byte di dati</li><li>TCP è uno <em>stream</em>: serve un separatore (<code>\n</code>) per sapere dove finisce un messaggio</li><li>serve un programma server sempre acceso (<code>tcp_server.php</code>)</li><li>il protocollo è nostro: nessun altro software lo conosce</li></ul></div></div>
+</section><section class="modo" id="modo-B">
+<header class="modo-h"><span class="lettera">B</span><div><h3>ESP32 server TCP</h3><p class="sotto">WiFiServer · listen() / accept()</p></div></header>
+<p>Ruoli invertiti: l'ESP32 resta in ascolto sulla porta 5000 e risponde a chi gli chiede la lettura con il comando <code>LEGGI</code>. Così più PC possono interrogare lo stesso sensore quando vogliono.</p>
+<svg viewBox="0 0 660 126" class="diag mini" role="img" aria-label="Schema modalità B"><defs><marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#18212d"/></marker></defs><rect x="20" y="30" width="170" height="56" rx="10" class="b-gr"/><text x="105.0" y="54" class="t">PC / altro ESP32</text><text x="105.0" y="72" class="ts">client</text><rect x="470" y="30" width="170" height="56" rx="10" class="b-ar"/><text x="555.0" y="54" class="t">ESP32 · server</text><text x="555.0" y="72" class="ts">192.168.2.50:5000</text><line x1="192" y1="48" x2="466" y2="48" class="ar2" marker-end="url(#mB)"/><text x="329.0" y="40" class="ts c">"LEGGI\n"</text><line x1="468" y1="72" x2="194" y2="72" class="ar2" marker-end="url(#mB)"/><text x="331.0" y="90" class="ts c">{"t":22.5,"h":48}</text></svg>
+<figure class="code"><figcaption>dht11_server_tcp.ino · ESP32 server TCP</figcaption><pre><code class="cpp">#include &lt;WiFi.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* WIFI_SSID     = &quot;NOME_RETE&quot;;
+const char* WIFI_PASSWORD = &quot;PASSWORD_RETE&quot;;
+
+// Un server deve stare a un indirizzo noto: IP statico (fuori dal range DHCP)
+IPAddress ip(192, 168, 2, 50), gateway(192, 168, 2, 1), maschera(255, 255, 255, 0);
+
+WiFiServer server(5000);        // socket() + bind() sulla porta 5000
+DHT dht(4, DHT11);
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  WiFi.config(ip, gateway, maschera);             // prima di WiFi.begin()
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  server.begin();                                 // listen()
+  Serial.printf(&quot;In ascolto su %s:5000\n&quot;, WiFi.localIP().toString().c_str());
+}
+
+void loop() {
+  WiFiClient client = server.available();         // accept(): NON bloccante
+  if (!client) return;                            // nessuno ha chiamato
+
+  client.setTimeout(1000);
+  String cmd = client.readStringUntil(&#x27;\n&#x27;);      // il nostro protocollo: una riga
+  cmd.trim();
+
+  if (cmd == &quot;LEGGI&quot;) {
+    float t = dht.readTemperature();              // la libreria tiene il valore
+    float h = dht.readHumidity();                 // per 2 s: niente letture troppo fitte
+    client.printf(&quot;{\&quot;t\&quot;:%.1f,\&quot;h\&quot;:%.0f}\n&quot;, t, h);
+  } else {
+    client.println(&quot;ERR comando sconosciuto&quot;);
+  }
+  client.stop();                                  // close() del data socket
+}</code></pre></figure>
+<p class="rete"><strong>In rete.</strong> Prova dal PC del laboratorio: <code>ncat 192.168.2.50 5000</code>, poi si scrive <code>LEGGI</code> e Invio. <code>server.available()</code> è l'<code>accept()</code> del libro, ma non blocca il <code>loop()</code>: se nessuno ha chiamato restituisce un client vuoto.</p>
+<div class="pc"><div class="pro"><h4>Pro</h4><ul><li>il dato si legge solo quando serve (<em>pull</em>): niente traffico inutile</li><li>più client possono interrogare lo stesso sensore</li><li>affidabile come ogni connessione TCP</li></ul></div><div class="contro"><h4>Contro</h4><ul><li>l'ESP32 deve avere un indirizzo noto: IP statico o prenotazione DHCP (oppure mDNS)</li><li>da Internet non si raggiunge: è dietro al NAT del router (servirebbe un port forwarding, rischioso)</li><li>questo sketch serve un client alla volta</li><li>chi interroga deve conoscere il nostro protocollo</li></ul></div></div>
+</section><section class="modo" id="modo-C">
+<header class="modo-h"><span class="lettera">C</span><div><h3>ESP32 che invia datagrammi UDP</h3><p class="sotto">WiFiUDP · beginPacket() / endPacket()</p></div></header>
+<p>Versione <code>dht11_udp.ino</code>, con in più l'invio in <strong>broadcast</strong>: lo stesso datagramma arriva a tutti gli host della rete 192.168.2.0/24 in ascolto sulla porta 5002 (per esempio dei display in aula).</p>
+<svg viewBox="0 0 660 126" class="diag mini" role="img" aria-label="Schema modalità C"><defs><marker id="mC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#18212d"/></marker></defs><rect x="20" y="30" width="150" height="56" rx="10" class="b-ar"/><text x="95.0" y="54" class="t">ESP32</text><text x="95.0" y="72" class="ts">sendto()</text><rect x="480" y="0" width="160" height="56" rx="10" class="b-gr"/><text x="560.0" y="24" class="t">server :5001</text><text x="560.0" y="42" class="ts">unicast</text><rect x="480" y="64" width="160" height="56" rx="10" class="b-udp"/><text x="560.0" y="88" class="t">tutti gli host</text><text x="560.0" y="106" class="ts">broadcast .255:5002</text><line x1="172" y1="50" x2="476" y2="28" class="ar2" marker-end="url(#mC)"/><text x="324.0" y="30" class="ts c">datagramma</text><line x1="172" y1="66" x2="476" y2="92" class="ar2" marker-end="url(#mC)"/><text x="324.0" y="98" class="ts c">datagramma</text></svg>
+<figure class="code"><figcaption>dht11_udp.ino · unicast e broadcast</figcaption><pre><code class="cpp">#include &lt;WiFi.h&gt;
+#include &lt;WiFiUdp.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* WIFI_SSID     = &quot;NOME_RETE&quot;;
+const char* WIFI_PASSWORD = &quot;PASSWORD_RETE&quot;;
+const char* SERVER_IP     = &quot;192.168.2.178&quot;;
+
+WiFiUDP udp;                                     // socket() di tipo datagram
+DHT dht(4, DHT11);
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  udp.begin(5001);                               // bind() sulla porta locale
+}
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (isnan(t) || isnan(h)) { delay(2000); return; }
+
+  char msg[80];
+  snprintf(msg, sizeof(msg), &quot;{\&quot;id\&quot;:\&quot;aula3\&quot;,\&quot;t\&quot;:%.1f,\&quot;h\&quot;:%.0f}&quot;, t, h);
+
+  // 1) UNICAST: un datagramma al server (sendto)
+  udp.beginPacket(SERVER_IP, 5001);              // destinatario scritto nel datagramma
+  udp.print(msg);
+  udp.endPacket();                               // parte subito: nessun handshake
+
+  // 2) BROADCAST: lo stesso datagramma a TUTTI gli host della LAN
+  udp.beginPacket(WiFi.broadcastIP(), 5002);     // es. 192.168.2.255
+  udp.print(msg);
+  udp.endPacket();
+
+  delay(5000);   // se un datagramma si perde, tra 5 s ne parte un altro
+}</code></pre></figure>
+<p class="rete"><strong>In rete.</strong> Un datagramma = un messaggio: niente separatore, niente connessione. Il libro presenta anche il <strong>multicast</strong> (gruppi 224.0.0.0 – 239.255.255.255): con <code>beginPacket(IPAddress(239,1,2,3), 5002)</code> si raggiungono solo gli host iscritti al gruppo.</p>
+<div class="pc"><div class="pro"><h4>Pro</h4><ul><li>leggero: 8 byte di intestazione, un solo datagramma per lettura</li><li>nessun ritardo di handshake: parte subito</li><li>unico modo per broadcast e multicast (un invio, tanti destinatari)</li><li>se il server è spento l'ESP32 non si blocca</li></ul></div><div class="contro"><h4>Contro</h4><ul><li>nessuna garanzia: un datagramma perso non viene ritrasmesso</li><li>nessun controllo d'ordine: i datagrammi possono arrivare scambiati</li><li>l'ESP32 non sa se qualcuno ha ricevuto (a meno di una risposta applicativa)</li><li>il broadcast resta nella LAN: i router non lo inoltrano</li></ul></div></div>
+</section><section class="modo" id="modo-D">
+<header class="modo-h"><span class="lettera">D</span><div><h3>ESP32 che riceve comandi UDP</h3><p class="sotto">WiFiUDP · parsePacket() / remoteIP()</p></div></header>
+<p>L'ESP32 aspetta datagrammi sulla porta 4210. Quando arriva <code>LEGGI</code> risponde al mittente, il cui indirizzo e porta sono scritti nel datagramma ricevuto.</p>
+<svg viewBox="0 0 660 126" class="diag mini" role="img" aria-label="Schema modalità D"><defs><marker id="mD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#18212d"/></marker></defs><rect x="20" y="30" width="170" height="56" rx="10" class="b-gr"/><text x="105.0" y="54" class="t">PC / app</text><text x="105.0" y="72" class="ts">client UDP</text><rect x="470" y="30" width="170" height="56" rx="10" class="b-ar"/><text x="555.0" y="54" class="t">ESP32 :4210</text><text x="555.0" y="72" class="ts">recvfrom()</text><line x1="192" y1="48" x2="466" y2="48" class="ar2" marker-end="url(#mD)"/><text x="329.0" y="40" class="ts c">"LEGGI"</text><line x1="468" y1="72" x2="194" y2="72" class="ar2" marker-end="url(#mD)"/><text x="331.0" y="90" class="ts c">risposta a remoteIP:remotePort</text></svg>
+<figure class="code"><figcaption>dht11_server_udp.ino · ESP32 che risponde in UDP</figcaption><pre><code class="cpp">#include &lt;WiFi.h&gt;
+#include &lt;WiFiUdp.h&gt;
+#include &lt;DHT.h&gt;
+
+WiFiUDP udp;
+DHT dht(4, DHT11);
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  WiFi.begin(&quot;NOME_RETE&quot;, &quot;PASSWORD_RETE&quot;);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  udp.begin(4210);                               // bind(): porta su cui ascoltiamo
+  Serial.printf(&quot;UDP su %s:4210\n&quot;, WiFi.localIP().toString().c_str());
+}
+
+void loop() {
+  int n = udp.parsePacket();                     // recvfrom(): è arrivato qualcosa?
+  if (n &lt;= 0) return;
+
+  char buf[32];
+  int len = udp.read(buf, sizeof(buf) - 1);
+  buf[len] = &#x27;\0&#x27;;
+
+  // la risposta va a chi ha scritto: IP e porta sono nel datagramma ricevuto
+  udp.beginPacket(udp.remoteIP(), udp.remotePort());
+  if (strcmp(buf, &quot;LEGGI&quot;) == 0) {
+    udp.printf(&quot;{\&quot;t\&quot;:%.1f,\&quot;h\&quot;:%.0f}&quot;, dht.readTemperature(), dht.readHumidity());
+  } else {
+    udp.print(&quot;ERR&quot;);
+  }
+  udp.endPacket();                               // sendto()
+}</code></pre></figure>
+<p class="rete"><strong>In rete.</strong> Le primitive sono le stesse del client: nel datagram socket <em>chi fa da server lo decide l'ordine delle chiamate</em> (prima si riceve, poi si risponde). Prova dal PC: <code>ncat -u 192.168.2.50 4210</code> e si scrive <code>LEGGI</code>.</p>
+<div class="pc"><div class="pro"><h4>Pro</h4><ul><li>risposta rapidissima, ideale per interrogare molti sensori in fila</li><li>nessuna connessione da mantenere: poca memoria sull'ESP32</li><li>si può fare la <em>discovery</em>: un PC manda <code>LEGGI</code> in broadcast e tutti gli ESP32 rispondono</li></ul></div><div class="contro"><h4>Contro</h4><ul><li>domanda o risposta possono perdersi: il client deve usare un timeout e riprovare</li><li>chiunque nella LAN può inviare comandi: nessuna autenticazione</li><li>anche qui l'ESP32 deve avere un indirizzo noto</li></ul></div></div>
+</section><section class="modo" id="modo-E">
+<header class="modo-h"><span class="lettera">E</span><div><h3>ESP32 client HTTP</h3><p class="sotto">HTTPClient · GET e POST</p></div></header>
+<p>Versione <code>dht11_http.ino</code>: l'ESP32 parla un protocollo <strong>standard</strong>. Sotto c'è sempre un socket TCP verso la porta 80, ma lo gestisce la libreria: il programma vede solo URL, metodo, codice di stato e corpo.</p>
+<svg viewBox="0 0 660 126" class="diag mini" role="img" aria-label="Schema modalità E"><defs><marker id="mE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#18212d"/></marker></defs><rect x="20" y="30" width="170" height="56" rx="10" class="b-ar"/><text x="105.0" y="54" class="t">ESP32 · HTTPClient</text><text x="105.0" y="72" class="ts">client</text><rect x="470" y="30" width="170" height="56" rx="10" class="b-bl"/><text x="555.0" y="54" class="t">Apache :80</text><text x="555.0" y="72" class="ts">salva.php</text><line x1="192" y1="48" x2="466" y2="48" class="ar2" marker-end="url(#mE)"/><text x="329.0" y="40" class="ts c">POST /meteo/salva.php</text><line x1="468" y1="72" x2="194" y2="72" class="ar2" marker-end="url(#mE)"/><text x="331.0" y="90" class="ts c">200 OK {"esito":"ok"}</text></svg>
+<figure class="code"><figcaption>dht11_http.ino · POST del JSON a salva.php</figcaption><pre><code class="cpp">#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;DHT.h&gt;
+
+const char* URL_SALVA = &quot;http://192.168.2.178/meteo/salva.php&quot;;
+DHT dht(4, DHT11);
+
+// setup(): Wi-Fi come negli altri sketch
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (isnan(t) || isnan(h)) { delay(2000); return; }
+
+  char json[80];
+  snprintf(json, sizeof(json), &quot;{\&quot;id\&quot;:\&quot;aula3\&quot;,\&quot;t\&quot;:%.1f,\&quot;h\&quot;:%.0f}&quot;, t, h);
+
+  HTTPClient http;
+  http.begin(URL_SALVA);                          // dall&#x27;URL ricava host e porta 80
+  http.addHeader(&quot;Content-Type&quot;, &quot;application/json&quot;);
+  int codice = http.POST(json);                   // connect + richiesta + risposta
+  if (codice &gt; 0) {
+    Serial.printf(&quot;HTTP %d: %s\n&quot;, codice, http.getString().c_str());
+  } else {                                        // codice &lt; 0: errore di rete
+    Serial.printf(&quot;Errore: %s\n&quot;, http.errorToString(codice).c_str());
+  }
+  http.end();                                     // chiude il socket TCP
+  delay(5000);
+}</code></pre></figure><figure class="code"><figcaption>GET · leggere dati dal server</figcaption><pre><code class="cpp">// GET: l&#x27;ESP32 CHIEDE dati al server (qui l&#x27;ultima lettura salvata)
+HTTPClient http;
+http.begin(&quot;http://192.168.2.178/meteo/storico.php?n=1&quot;);   // parametri nell&#x27;URL
+int codice = http.GET();
+if (codice == HTTP_CODE_OK) {                               // 200
+  String corpo = http.getString();   // [{&quot;id&quot;:42,&quot;sensore&quot;:&quot;aula3&quot;,&quot;temperatura&quot;:&quot;22.5&quot;,...}]
+  Serial.println(corpo);
+}
+http.end();</code></pre></figure><figure class="code"><figcaption>Che cosa fa la libreria · HTTP scritto a mano su WiFiClient</figcaption><pre><code class="cpp">// La STESSA richiesta POST scritta a mano su un socket TCP:
+// HTTP è solo testo che viaggia dentro una connessione TCP verso la porta 80
+WiFiClient c;
+if (c.connect(&quot;192.168.2.178&quot;, 80)) {
+  c.print(&quot;POST /meteo/salva.php HTTP/1.1\r\n&quot;);           // riga di richiesta
+  c.print(&quot;Host: 192.168.2.178\r\n&quot;);                      // intestazioni
+  c.print(&quot;Content-Type: application/json\r\n&quot;);
+  c.printf(&quot;Content-Length: %d\r\n&quot;, strlen(json));
+  c.print(&quot;Connection: close\r\n&quot;);
+  c.print(&quot;\r\n&quot;);                                          // riga vuota
+  c.print(json);                                            // corpo
+  String stato = c.readStringUntil(&#x27;\n&#x27;);                   // &quot;HTTP/1.1 200 OK&quot;
+  Serial.println(stato);
+  c.stop();
+}</code></pre></figure>
+<p class="rete"><strong>In rete.</strong> La richiesta è testo: riga di richiesta, intestazioni, riga vuota, corpo. Il server risponde con una riga di stato (<code>200 OK</code>, <code>400 Bad Request</code>…) e il suo corpo JSON.</p>
+<div class="pc"><div class="pro"><h4>Pro</h4><ul><li>protocollo standard: sul server basta Apache con una pagina PHP, nessun programma da tenere acceso</li><li>codici di stato già pronti per gestire gli errori</li><li>passa da proxy e firewall; con HTTPS (<code>WiFiClientSecure</code>) i dati sono cifrati</li><li>si collega a servizi esistenti (API REST, cloud IoT)</li></ul></div><div class="contro"><h4>Contro</h4><ul><li>intestazioni testuali: centinaia di byte per pochi byte di dati</li><li>una connessione TCP per ogni richiesta (salvo keep-alive)</li><li>il server non può inviare dati all'ESP32 se l'ESP32 non li chiede</li><li>librerie più pesanti in memoria del socket grezzo</li></ul></div></div>
+</section><section class="modo" id="modo-F">
+<header class="modo-h"><span class="lettera">F</span><div><h3>ESP32 web server</h3><p class="sotto">WebServer · server.on() / handleClient()</p></div></header>
+<p>L'ESP32 diventa un piccolo server HTTP: dal telefono o dalla LIM si apre <code>http://meteo-aula3.local/</code> e la pagina chiede ogni 3 secondi <code>GET /dati</code>, che restituisce il JSON.</p>
+<svg viewBox="0 0 660 126" class="diag mini" role="img" aria-label="Schema modalità F"><defs><marker id="mF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#18212d"/></marker></defs><rect x="20" y="30" width="170" height="56" rx="10" class="b-gr"/><text x="105.0" y="54" class="t">Browser</text><text x="105.0" y="72" class="ts">telefono / LIM</text><rect x="470" y="30" width="170" height="56" rx="10" class="b-ar"/><text x="555.0" y="54" class="t">ESP32 · WebServer</text><text x="555.0" y="72" class="ts">meteo-aula3.local:80</text><line x1="192" y1="48" x2="466" y2="48" class="ar2" marker-end="url(#mF)"/><text x="329.0" y="40" class="ts c">GET /dati</text><line x1="468" y1="72" x2="194" y2="72" class="ar2" marker-end="url(#mF)"/><text x="331.0" y="90" class="ts c">200 OK {"t":22.5,"h":48}</text></svg>
+<figure class="code"><figcaption>dht11_webserver.ino · pagina web e API sull&#x27;ESP32</figcaption><pre><code class="cpp">#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;ESPmDNS.h&gt;
+#include &lt;DHT.h&gt;
+
+WebServer server(80);                 // server HTTP sulla porta 80
+DHT dht(4, DHT11);
+
+const char PAGINA[] = R&quot;rawliteral(
+&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body&gt;
+&lt;h1&gt;Aula 3&lt;/h1&gt;&lt;p id=&quot;v&quot;&gt;...&lt;/p&gt;
+&lt;script&gt;
+setInterval(async () =&gt; {
+  const d = await (await fetch(&#x27;/dati&#x27;)).json();
+  document.getElementById(&#x27;v&#x27;).textContent = d.t + &#x27; °C  &#x27; + d.h + &#x27; %&#x27;;
+}, 3000);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+)rawliteral&quot;;
+
+void paginaHome() {
+  server.send(200, &quot;text/html&quot;, PAGINA);
+}
+
+void paginaDati() {                   // GET /dati -&gt; JSON
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (isnan(t) || isnan(h)) {
+    server.send(503, &quot;application/json&quot;, &quot;{\&quot;errore\&quot;:\&quot;sensore\&quot;}&quot;);
+    return;
+  }
+  char json[48];
+  snprintf(json, sizeof(json), &quot;{\&quot;t\&quot;:%.1f,\&quot;h\&quot;:%.0f}&quot;, t, h);
+  server.send(200, &quot;application/json&quot;, json);
+}
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  WiFi.begin(&quot;NOME_RETE&quot;, &quot;PASSWORD_RETE&quot;);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  MDNS.begin(&quot;meteo-aula3&quot;);          // http://meteo-aula3.local/
+  server.on(&quot;/&quot;, paginaHome);         // instradamento: percorso -&gt; funzione
+  server.on(&quot;/dati&quot;, paginaDati);
+  server.onNotFound([]() { server.send(404, &quot;text/plain&quot;, &quot;Non trovato&quot;); });
+  server.begin();
+  Serial.println(WiFi.localIP());
+}
+
+void loop() {
+  server.handleClient();              // accept + lettura richiesta + risposta
+}</code></pre></figure>
+<p class="rete"><strong>In rete.</strong> <code>server.on("/dati", paginaDati)</code> associa un percorso a una funzione (instradamento). <code>handleClient()</code> fa accept, legge la richiesta e chiama la funzione giusta. mDNS evita di dover ricordare l'IP.</p>
+<div class="pc"><div class="pro"><h4>Pro</h4><ul><li>basta un browser: nessun server esterno, nessun database</li><li>si può anche comandare la scheda (es. <code>/led?stato=1</code>)</li><li>JSON su <code>/dati</code>: è già una piccola API REST</li></ul></div><div class="contro"><h4>Contro</h4><ul><li>la pagina vive nella memoria dell'ESP32: niente storico</li><li>raggiungibile solo dalla LAN (NAT), e senza password chiunque la apre</li><li>polling: il browser chiede anche quando il dato non è cambiato</li><li>pochi client contemporanei, la scheda ha risorse limitate</li></ul></div></div>
+</section>
+<div class="box-nota"><strong>G · WebSocket.</strong> Quando servono dati in tempo reale nei due sensi si usa il WebSocket: una sola connessione TCP aperta dopo un handshake HTTP, su cui viaggiano frame in qualsiasi momento. È trattato nella lezione «Socket e WebSocket» con lo sketch <code>dht11_websocket.ino</code>.
+<figure class="code" style="margin-bottom:0"><figcaption>dht11_websocket.ino (estratto)</figcaption><pre><code class="cpp">WebSocketsClient webSocket;                       // libreria di M. Sattler
+webSocket.begin(&quot;192.168.2.178&quot;, 8080, &quot;/&quot;);      // handshake HTTP -&gt; 101
+webSocket.setReconnectInterval(3000);
+// loop(): webSocket.loop();  webSocket.sendTXT(msg);  // un frame, socket già aperto</code></pre></figure></div>
+</section>
+
+<section class="cap" id="altre">
+<div class="num">05</div>
+<h2>E con le altre schede Arduino?</h2>
+<p>Le classi di rete di Arduino implementano tutte la stessa interfaccia <code>Client</code> / <code>Server</code> / <code>UDP</code>: il codice cambia soprattutto negli <code>#include</code> e nella parte di collegamento alla rete.</p>
+<div class="wrap"><table>
+<tr><th>Scheda</th><th>Libreria</th><th>TCP client / server</th><th>UDP</th><th>HTTP client</th></tr>
+<tr><td>ESP32 (questa lezione)</td><td><code>WiFi.h</code></td><td><code>WiFiClient</code> / <code>WiFiServer</code></td><td><code>WiFiUDP</code></td><td><code>HTTPClient</code> (inclusa)</td></tr>
+<tr><td>Arduino UNO R4 WiFi</td><td><code>WiFiS3.h</code></td><td><code>WiFiClient</code> / <code>WiFiServer</code></td><td><code>WiFiUDP</code></td><td>libreria <em>ArduinoHttpClient</em></td></tr>
+<tr><td>UNO / Mega + Ethernet Shield</td><td><code>Ethernet.h</code></td><td><code>EthernetClient</code> / <code>EthernetServer</code></td><td><code>EthernetUDP</code></td><td>libreria <em>ArduinoHttpClient</em></td></tr>
+</table></div>
+<p>Su Ethernet, al posto di <code>WiFi.begin()</code> si scrive <code>Ethernet.begin(mac)</code> (con DHCP) oppure <code>Ethernet.begin(mac, ip)</code> (IP statico): il resto del codice di rete resta uguale.</p>
+</section>
+
+<section class="cap" id="scelta">
+<div class="num">06</div>
+<h2>Come scegliere</h2>
+<svg viewBox="0 0 860 430" class="diag" role="img" aria-label="Diagramma di flusso per scegliere la connessione">
+<defs><marker id="ff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6778"/></marker></defs>
+<rect x="330" y="8" width="200" height="40" rx="20" class="b-gr"/><text x="430" y="33" class="t">Devo trasmettere la lettura</text>
+<line x1="430" y1="48" x2="430" y2="70" class="ar" marker-end="url(#ff)"/>
+<polygon points="430,72 580,112 430,152 280,112" class="rombo"/><text x="430" y="108" class="t">Chi prende</text><text x="430" y="124" class="t">l'iniziativa?</text>
+<line x1="280" y1="112" x2="190" y2="112" class="ar" marker-end="url(#ff)"/><text x="235" y="104" class="ts c">l'ESP32</text>
+<line x1="580" y1="112" x2="670" y2="112" class="ar" marker-end="url(#ff)"/><text x="625" y="104" class="ts c">chi legge</text>
+<polygon points="110,72 190,112 110,152 30,112" class="rombo"/><text x="110" y="108" class="ts c">ogni lettura</text><text x="110" y="122" class="ts c">deve arrivare?</text>
+<polygon points="750,72 830,112 750,152 670,112" class="rombo"/><text x="750" y="108" class="ts c">chi legge è</text><text x="750" y="122" class="ts c">un browser?</text>
+<line x1="110" y1="152" x2="110" y2="190" class="ar" marker-end="url(#ff)"/><text x="122" y="174" class="ts l">sì</text>
+<line x1="30" y1="112" x2="10" y2="112" class="ar"/><line x1="10" y1="112" x2="10" y2="380" class="ar"/><line x1="10" y1="380" x2="28" y2="380" class="ar" marker-end="url(#ff)"/><text x="16" y="100" class="ts l">no</text>
+<polygon points="110,192 200,232 110,272 20,232" class="rombo"/><text x="110" y="228" class="ts c">c'è già un</text><text x="110" y="242" class="ts c">server web?</text>
+<line x1="110" y1="272" x2="110" y2="300" class="ar" marker-end="url(#ff)"/><text x="122" y="290" class="ts l">sì</text>
+<line x1="200" y1="232" x2="268" y2="232" class="ar" marker-end="url(#ff)"/><text x="232" y="224" class="ts c">no</text>
+<rect x="30" y="302" width="160" height="52" rx="10" class="b-bl"/><text x="110" y="324" class="t">E · HTTP client</text><text x="110" y="341" class="ts">POST a salva.php</text>
+<rect x="270" y="206" width="170" height="52" rx="10" class="b-tcp"/><text x="355" y="228" class="t">A · client TCP</text><text x="355" y="245" class="ts">protocollo nostro</text>
+<rect x="30" y="364" width="190" height="52" rx="10" class="b-udp"/><text x="125" y="386" class="t">C · UDP (anche broadcast)</text><text x="125" y="403" class="ts">perdite accettabili</text>
+<line x1="270" y1="232" x2="270" y2="232" class="ar"/>
+<rect x="280" y="296" width="250" height="52" rx="10" class="b-vi"/><text x="405" y="318" class="t">G · WebSocket</text><text x="405" y="335" class="ts">tempo reale nei due sensi</text>
+<line x1="355" y1="258" x2="380" y2="294" class="ar dash" marker-end="url(#ff)"/><text x="410" y="282" class="ts l">serve il push?</text>
+<line x1="750" y1="152" x2="750" y2="190" class="ar" marker-end="url(#ff)"/><text x="762" y="174" class="ts l">sì</text>
+<rect x="650" y="192" width="200" height="52" rx="10" class="b-bl"/><text x="750" y="214" class="t">F · web server su ESP32</text><text x="750" y="231" class="ts">GET /dati</text>
+<line x1="670" y1="112" x2="640" y2="112" class="ar"/><line x1="640" y1="112" x2="640" y2="310" class="ar"/><line x1="640" y1="310" x2="658" y2="310" class="ar" marker-end="url(#ff)"/>
+<text x="628" y="150" class="ts r">no</text>
+<polygon points="750,270 840,310 750,350 660,310" class="rombo"/><text x="750" y="306" class="ts c">serve sapere</text><text x="750" y="320" class="ts c">se è arrivata?</text>
+<rect x="580" y="372" width="130" height="50" rx="10" class="b-tcp"/><text x="645" y="394" class="t">B · server TCP</text><text x="645" y="411" class="ts">"LEGGI\n"</text>
+<rect x="725" y="372" width="130" height="50" rx="10" class="b-udp"/><text x="790" y="394" class="t">D · server UDP</text><text x="790" y="411" class="ts">"LEGGI"</text>
+<line x1="700" y1="330" x2="660" y2="370" class="ar" marker-end="url(#ff)"/><text x="664" y="344" class="ts r">sì</text>
+<line x1="790" y1="338" x2="790" y2="370" class="ar" marker-end="url(#ff)"/><text x="802" y="358" class="ts l">no</text>
+</svg>
+<div class="wrap"><table>
+<tr><th></th><th>A · client TCP</th><th>B · server TCP</th><th>C · UDP invio</th><th>D · UDP server</th><th>E · client HTTP</th><th>F · web server</th></tr>
+<tr><td>Chi inizia</td><td>ESP32</td><td>PC</td><td>ESP32</td><td>PC</td><td>ESP32</td><td>browser</td></tr>
+<tr><td>Porta</td><td>5000/tcp (server)</td><td>5000/tcp (ESP32)</td><td>5001/udp, 5002/udp</td><td>4210/udp (ESP32)</td><td>80/tcp (server)</td><td>80/tcp (ESP32)</td></tr>
+<tr><td>Affidabile</td><td class="ok">sì</td><td class="ok">sì</td><td class="no">no</td><td class="no">no</td><td class="ok">sì</td><td class="ok">sì</td></tr>
+<tr><td>IP fisso per l'ESP32</td><td>no</td><td>sì</td><td>no</td><td>sì</td><td>no</td><td>no, se c'è mDNS</td></tr>
+<tr><td>Protocollo applicativo</td><td>nostro</td><td>nostro</td><td>nostro</td><td>nostro</td><td>standard</td><td>standard</td></tr>
+<tr><td>Software sul server</td><td>programma sempre acceso</td><td>client di prova</td><td>programma sempre acceso</td><td>client di prova</td><td>Apache + PHP</td><td>nessuno</td></tr>
+<tr><td>Dal browser</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td class="no">no</td><td>—</td><td class="ok">sì</td></tr>
+<tr><td>Uso tipico</td><td>registro dati in LAN</td><td>sensore interrogato da più PC</td><td>molte letture, display, discovery</td><td>interrogazione rapida di tanti sensori</td><td>salvataggio su web e cloud</td><td>pannello locale senza server</td></tr>
+</table></div>
+<p style="font-size:.92rem;color:var(--muted)">Il browser non può aprire socket TCP o UDP grezzi per motivi di sicurezza: può usare solo HTTP e WebSocket.</p>
+<div class="box-nota"><strong>Sicurezza.</strong> In tutte le modalità i dati viaggiano in chiaro e nessuno controlla chi invia o chi legge. Per uscire dalla LAN servono almeno HTTPS (<code>WiFiClientSecure</code>) e una chiave o un token nella richiesta; non si apre una porta del router verso l'ESP32. Vedi Sistemi e Reti, U6 «VPN e protocolli sicuri» (TLS e HTTPS, pp. 248–252) e U10 «La sicurezza dei sistemi IoT» (p. 377).</div>
+</section>
+
+<section class="cap" id="lab">
+<div class="num">07</div>
+<h2>Laboratorio e verifica</h2>
+<h3>Attività a gruppi</h3>
+<ol class="dom">
+<li><strong>Server TCP sull'ESP32 (B).</strong> Caricate lo sketch, interrogatelo dal PC con <code>ncat 192.168.2.50 5000</code> e scrivete l'association che vedete. Che cosa succede se due PC chiamano insieme?</li>
+<li><strong>Server UDP (D).</strong> Interrogatelo con <code>ncat -u</code>. Poi scollegate per un attimo l'access point mentre inviate <code>LEGGI</code>: chi si accorge dell'errore?</li>
+<li><strong>Broadcast (C).</strong> Avviate su due PC <code>ncat -u -l 5002</code>: ricevono entrambi lo stesso datagramma?</li>
+<li><strong>HTTP a mano (E).</strong> Confrontate con Wireshark (filtro <code>tcp.port == 80</code>) la richiesta di <code>HTTPClient</code> con quella scritta a mano: quanti byte di intestazione per 30 byte di JSON?</li>
+<li><strong>Web server (F).</strong> Aprite <code>http://meteo-aula3.local/</code> dal telefono e, con gli strumenti per sviluppatori, contate le richieste <code>GET /dati</code> in un minuto. Come si potrebbero ridurre?</li>
+</ol>
+<p><em>Nota:</em> <code>ncat</code> è il client di rete di Nmap; in alternativa si possono usare <code>tcp_client.php</code> del progetto o Packet Sender.</p>
+<h3>Domande di ripasso</h3>
+<ol class="dom">
+<li>Quali primitive del libro corrispondono a <code>WiFiServer server(5000)</code>, <code>server.begin()</code> e <code>server.available()</code>?</li>
+<li>Perché nella modalità B l'ESP32 ha bisogno di un indirizzo IP statico e nella A no?</li>
+<li>Perché nel client TCP serve il carattere <code>\n</code> e nel client UDP no?</li>
+<li>Nel server UDP, come fa l'ESP32 a sapere a chi rispondere? Quale primitiva del libro corrisponde?</li>
+<li>Elencate tre campi dell'intestazione TCP che mancano in UDP e il servizio che ciascuno rende possibile.</li>
+<li>HTTP usa TCP o UDP? Scrivete la richiesta che <code>http.POST(json)</code> invia al server.</li>
+<li>Per un allarme antincendio quale modalità scegliete? E per un display che mostra solo la temperatura attuale? Motivate.</li>
+<li>Perché un web server sull'ESP32 non è raggiungibile da casa, e perché aprire una porta sul router sarebbe una cattiva idea?</li>
+</ol>
+</section>
+</main>
+
+<footer>Prof. Alessandro Messina · Liceo Tecnologico G. Galilei, Albenga · TPSIT 5A, a.s. 2026/27.<br>
+Riferimenti: Camagni, Nikolassy, <em>Tecnologie e progettazione di sistemi informatici e di telecomunicazioni</em> vol. 3, Hoepli, Unità 3 (L1 p. 164, L2 p. 171, Esercizi in Laboratorio p. 178) e Unità 1 (L3 p. 22); Anelli, Macchi, <em>Gateway – Sistemi e Reti</em> vol. 3, DeA Scuola, Unità 1 (pp. 4–35), Unità 2 (p. 72), Unità 6 (pp. 248–252), Unità 10 (pp. 373–377).<br>
+Gli sketch B, D ed F sono nuovi e vanno provati sulla scheda prima della lezione; A, C ed E sono quelli del progetto <code>Unita3_Socket_WebSocket_DHT11</code>.</footer>
+
+<script>
+// --- evidenziazione del codice C++ (senza librerie esterne)
+(function(){
+  const KW = /^(void|int|float|char|const|unsigned|long|uint8_t|uint16_t|size_t|bool|if|else|while|for|return|switch|case|break|default|true|false|auto|static)$/;
+  const TY = /^(String|WiFiClient|WiFiServer|WiFiUDP|HTTPClient|WebServer|DHT|IPAddress|WebSocketsClient|Serial|WiFi|MDNS)$/;
+  const RE = /(R"(\w*)\([\s\S]*?\)\2")|(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#\w+)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)\b/g;
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.querySelectorAll('code.cpp').forEach(el => {
+    const src = el.textContent; let out = '', last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))) {
+      out += esc(src.slice(last, m.index)); last = RE.lastIndex;
+      const t = esc(m[0]);
+      if (m[1] || m[4]) out += '<span class="tk-s">' + t + '</span>';
+      else if (m[3]) out += '<span class="tk-c">' + t + '</span>';
+      else if (m[5]) out += '<span class="tk-p">' + t + '</span>';
+      else if (m[6]) out += '<span class="tk-n">' + t + '</span>';
+      else if (KW.test(m[7])) out += '<span class="tk-k">' + t + '</span>';
+      else if (TY.test(m[7])) out += '<span class="tk-t">' + t + '</span>';
+      else out += t;
+    }
+    el.innerHTML = out + esc(src.slice(last));
+  });
+  // pulsante Copia
+  document.querySelectorAll('figure.code').forEach(f => {
+    const b = document.createElement('button'); b.textContent = 'Copia';
+    b.onclick = () => {
+      const txt = f.querySelector('code').textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+        .then(() => { b.textContent = 'Copiato'; setTimeout(() => b.textContent = 'Copia', 1500); })
+        .catch(() => { b.textContent = 'Seleziona e copia'; });
+    };
+    f.querySelector('figcaption').appendChild(b);
+  });
+})();
+
+// --- simulatore perdita pacchetti
+(function(){
+  const r = document.getElementById('perdita'), rv = document.getElementById('perdita-v');
+  r.oninput = () => rv.textContent = r.value + ' %';
+  const RTT = 10, RTO = 200, SEG = 9;
+  let timers = [];
+  function riga(box, testo, cls, ritardo) {
+    timers.push(setTimeout(() => {
+      const d = document.createElement('div'); d.className = 'ev ' + cls; d.textContent = testo;
+      box.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+    }, ritardo));
+  }
+  document.getElementById('avvia').onclick = () => {
+    timers.forEach(clearTimeout); timers = [];
+    const p = r.value / 100;
+    const lt = document.getElementById('l-tcp'), lu = document.getElementById('l-udp');
+    const st = document.getElementById('s-tcp'), su = document.getElementById('s-udp');
+    lt.innerHTML = lu.innerHTML = st.textContent = su.textContent = '';
+    let tT = 0, segT = 0, okU = 0, tU = 0;
+    for (let i = 1; i <= 6; i++) {
+      // TCP: ogni segmento perso viene ritrasmesso dopo il timeout
+      let persi = 0;
+      for (let s = 0; s < SEG; s++) { while (Math.random() < p) persi++; }
+      const durata = 3 * RTT + persi * RTO;
+      tT += durata; segT += SEG + persi;
+      if (persi) riga(lt, `#${i} ${persi} segmenti persi → ritrasmessi`, 'retx', i * 350 - 150);
+      riga(lt, `#${i} arrivata · ${durata} ms · ${SEG + persi} segmenti`, 'ok', i * 350);
+      // UDP: un datagramma, se si perde è perso
+      tU += RTT / 2;
+      if (Math.random() < p) riga(lu, `#${i} datagramma perso ✕`, 'lost', i * 350);
+      else { okU++; riga(lu, `#${i} arrivata · ${RTT / 2} ms · 1 datagramma`, 'ok', i * 350); }
+    }
+    timers.push(setTimeout(() => {
+      st.textContent = `Arrivate 6 su 6 · tempo in rete ${tT} ms · ${segT} segmenti`;
+      su.textContent = `Arrivate ${okU} su 6 · tempo in rete ${tU} ms · 6 datagrammi`;
+    }, 6 * 350 + 300));
+  };
+})();
+</script>
+</body>
+</html>
