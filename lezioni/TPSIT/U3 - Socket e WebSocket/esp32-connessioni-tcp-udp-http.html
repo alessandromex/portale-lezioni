@@ -511,7 +511,7 @@ WebServer server(80);                 // server HTTP sulla porta 80
 DHT dht(4, DHT11);
 
 const char PAGINA[] = R&quot;rawliteral(
-&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;body&gt;
+&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;/head&gt;&lt;body&gt;
 &lt;h1&gt;Aula 3&lt;/h1&gt;&lt;p id=&quot;v&quot;&gt;...&lt;/p&gt;
 &lt;script&gt;
 setInterval(async () =&gt; {
