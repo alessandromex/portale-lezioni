@@ -1,0 +1,40 @@
+{
+  "id": "socket-tcp-udp",
+  "titolo": "Socket, TCP e UDP",
+  "materia": "TPSIT 5A",
+  "fonte": "Camagni, Nikolassy, TPSIT vol. 3, Unità 3; lezione «L'ESP32 in rete»",
+  "categorie": [
+    {"nome": "Porte e socket", "colore": "#2563eb", "icona": "🔢"},
+    {"nome": "TCP", "colore": "#16a34a", "icona": "🤝"},
+    {"nome": "UDP", "colore": "#eab308", "icona": "📨"},
+    {"nome": "Primitive", "colore": "#9333ea", "icona": "🧩"},
+    {"nome": "HTTP", "colore": "#ea580c", "icona": "🌐"},
+    {"nome": "ESP32", "colore": "#db2777", "icona": "📟"}
+  ],
+  "domande": [
+    {"c":0,"d":"Da che cosa è formato un socket?","r":["Indirizzo IP e numero di porta","Indirizzo MAC e porta","Solo il numero di porta","Nome host e password"],"s":"Il socket identifica un processo su un host della rete."},
+    {"c":0,"d":"In quale intervallo sono le porte well-known?","r":["0 – 1023","1024 – 49151","49152 – 65535","0 – 255"],"s":"Per esempio 80 per HTTP e 22 per SSH."},
+    {"c":0,"d":"Quanti bit occupa il numero di porta?","r":["16","8","32","48"],"s":"Quindi da 0 a 65535."},
+    {"c":0,"d":"Quali elementi formano l'association?","r":["Protocollo, IP e porta locali, IP e porta remoti","Solo i due indirizzi IP","IP e MAC del client","Porta e protocollo"],"s":"Identifica in modo univoco una comunicazione."},
+    {"c":1,"d":"Come si apre una connessione TCP?","r":["Con il three-way handshake SYN, SYN+ACK, ACK","Con un solo datagramma","Con un broadcast","Non serve aprirla"],"s":"Si chiude con lo scambio dei segmenti FIN."},
+    {"c":1,"d":"Che cosa garantisce TCP?","r":["Consegna affidabile e in ordine","Il broadcast","L'assenza di intestazione","La consegna più veloce possibile"],"s":"Lo fa con numeri di sequenza, acknowledgement e ritrasmissioni."},
+    {"c":1,"d":"Quanto è lunga, al minimo, l'intestazione TCP?","r":["20 byte","8 byte","4 byte","64 byte"],"s":"Quella di UDP è di 8 byte."},
+    {"c":1,"d":"Perché nel client TCP serve un separatore come \\n tra i messaggi?","r":["Perché TCP è un flusso di byte senza confini tra i messaggi","Perché TCP perde l'ultimo byte","Perché è richiesto dall'HTTP","Perché il server lo usa come password"],"s":"In UDP invece ogni datagramma è un messaggio."},
+    {"c":2,"d":"Che cosa succede in UDP se un datagramma si perde?","r":["Nessuno lo ritrasmette","Viene ritrasmesso dopo un timeout","La connessione si chiude","Il router lo rimanda"],"s":"L'affidabilità, se serve, deve gestirla l'applicazione."},
+    {"c":2,"d":"Quale di questi servizi usa UDP?","r":["DNS","HTTP","SSH","HTTPS"],"s":"Anche DHCP, NTP e lo streaming."},
+    {"c":2,"d":"Quale tipo di invio è possibile solo con UDP?","r":["Broadcast e multicast","Unicast","Invio cifrato","Invio di testo"],"s":"TCP è sempre tra due soli interlocutori."},
+    {"c":2,"d":"Che tipo di socket usa UDP?","r":["Datagram socket (SOCK_DGRAM)","Stream socket (SOCK_STREAM)","Raw socket","WebSocket"],"s":"TCP usa invece lo stream socket."},
+    {"c":3,"d":"Quale primitiva mette un server TCP in attesa di connessioni?","r":["listen()","connect()","sendto()","close()"],"s":"Poi accept() accetta la singola connessione."},
+    {"c":3,"d":"Che cosa restituisce accept() in un server TCP?","r":["Un nuovo data socket per il client","Il numero di client connessi","Un datagramma","L'indirizzo del server"],"s":"Il connection socket resta in ascolto per altri client."},
+    {"c":3,"d":"Quale primitiva usa il client TCP per collegarsi al server?","r":["connect()","bind()","listen()","accept()"],"s":"Su ESP32: client.connect(ip, porta)."},
+    {"c":3,"d":"Con quale primitiva un socket UDP riceve un datagramma e il suo mittente?","r":["recvfrom()","accept()","listen()","connect()"],"s":"Su ESP32: parsePacket(), read() e remoteIP()/remotePort()."},
+    {"c":4,"d":"Su quale protocollo di trasporto e porta lavora HTTP?","r":["TCP, porta 80","UDP, porta 80","TCP, porta 22","UDP, porta 53"],"s":"HTTPS usa la porta 443."},
+    {"c":4,"d":"Che cosa significa il codice di stato 404?","r":["Risorsa non trovata","Tutto bene","Errore del server","Accesso vietato"],"s":"200 = OK, 500 = errore interno del server, 403 = vietato."},
+    {"c":4,"d":"Quale metodo HTTP si usa per inviare il JSON della lettura a salva.php?","r":["POST","GET","DELETE","HEAD"],"s":"Il JSON viaggia nel corpo della richiesta."},
+    {"c":4,"d":"Perché il browser non può aprire socket TCP o UDP «grezzi»?","r":["Per motivi di sicurezza: può usare solo HTTP e WebSocket","Perché non conosce gli indirizzi IP","Perché i socket funzionano solo su Linux","Perché TCP è troppo lento"],"s":"Per questo l'ESP32 server web (modalità F) usa HTTP."},
+    {"c":5,"d":"Quale classe usa l'ESP32 per un client TCP?","r":["WiFiClient","WiFiUDP","HTTPClient","WebServer"],"s":"WiFiServer è il lato server."},
+    {"c":5,"d":"Perché un ESP32 server ha bisogno di un indirizzo noto?","r":["Perché i client devono sapere dove collegarsi","Perché altrimenti non si connette al Wi-Fi","Perché il DHCP non funziona con TCP","Non ne ha bisogno"],"s":"Si usa un IP statico, una prenotazione DHCP oppure mDNS."},
+    {"c":5,"d":"Quale libreria permette di raggiungere l'ESP32 come meteo-aula3.local?","r":["ESPmDNS","WiFiUdp","HTTPClient","DHT"],"s":"mDNS risolve i nomi .local nella rete locale."},
+    {"c":5,"d":"Con quale istruzione l'ESP32 invia un datagramma in broadcast?","r":["udp.beginPacket(WiFi.broadcastIP(), 5002)","client.connect(\"255.255.255.255\", 80)","server.begin()","http.POST(json)"],"s":"Il broadcast resta nella LAN: i router non lo inoltrano."}
+  ]
+}

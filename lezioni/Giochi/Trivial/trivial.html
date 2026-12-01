@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="portale-tipo" content="attività">
+<meta name="portale-descrizione" content="Gioco da tavolo a squadre tipo Trivial per il ripasso, con mazzi di domande intercambiabili per materia (JSON o CSV).">
+<title>Trivial della classe – gioco di ripasso</title>
+<style>
+:root{--bg:#10142a;--panel:#1a2042;--ink:#f3f4fb;--muted:#a8afd0;--line:#2c3466;--acc:#facc15;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:ui-monospace,Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 50% 0%,#2a3170,transparent),var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+button{font-family:var(--sans);cursor:pointer}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:800;font-size:1rem;background:var(--acc);color:#1b1b1b}
+.btn.sec{background:#2c3466;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+h1{margin:0;font-size:clamp(1.6rem,3vw,2.4rem)}
+.muted{color:var(--muted)}
+/* setup */
+#setup{max-width:860px;margin:0 auto;padding:40px 20px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
+.box h2{margin:0 0 10px;font-size:1.15rem}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0}
+select,input[type=text],input[type=number]{font:600 1rem var(--sans);padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#0f1330;color:var(--ink)}
+.squadre{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.squadre label{display:flex;gap:8px;align-items:center}
+.squadre i{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #fff}
+.catlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.catlist span{padding:5px 12px;border-radius:999px;font-weight:700;font-size:.9rem;color:#fff}
+details{margin-top:10px}
+details pre{background:#0f1330;border-radius:10px;padding:12px;overflow:auto;font:12.5px/1.5 var(--mono)}
+/* gioco */
+#gioco{display:none;grid-template-columns:minmax(0,1fr) 330px;gap:18px;padding:16px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:1000px){#gioco{grid-template-columns:1fr}}
+.tavolo{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px}
+svg#board{width:100%;height:auto;display:block;max-height:86vh}
+.casella{cursor:default;transition:transform .2s}
+.casella.dest{cursor:pointer;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.pedina{transition:transform .28s ease}
+.lato{display:flex;flex-direction:column;gap:12px}
+.team{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.team.turno{border-color:var(--acc);box-shadow:0 0 0 3px rgba(250,204,21,.25)}
+.team .nome{font-weight:800}
+.team .pt{font-size:.85rem;color:var(--muted)}
+.team svg{flex:none}
+#dado{width:92px;height:92px;border-radius:20px;background:#fff;color:#111;display:grid;place-items:center;font:900 3rem var(--sans);margin:0 auto;box-shadow:0 6px 0 #c9c9c9}
+#dado.gira{animation:gira .5s linear infinite}
+@keyframes gira{0%{transform:rotate(0)}50%{transform:rotate(180deg) scale(.9)}100%{transform:rotate(360deg)}}
+#msg{text-align:center;min-height:3em;font-weight:700}
+.legenda{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.82rem}
+.legenda span{display:flex;gap:6px;align-items:center}
+.legenda i{width:12px;height:12px;border-radius:3px;flex:none}
+/* domanda */
+#modal{position:fixed;inset:0;background:rgba(5,8,20,.78);display:none;place-items:center;z-index:50;padding:16px}
+#modal.on{display:grid}
+.carta{width:min(860px,100%);background:#fff;color:#151826;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:entra .35s}
+@keyframes entra{from{transform:scale(.85) rotate(-2deg);opacity:0}}
+.carta .testa{padding:16px 22px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.carta .testa .spic{background:rgba(255,255,255,.25);border-radius:999px;padding:3px 10px;font-size:.85rem}
+.carta .corpo{padding:22px 26px}
+.carta .q{font-size:clamp(1.25rem,2.4vw,1.7rem);font-weight:800;line-height:1.3;margin-bottom:16px}
+.opz{display:grid;gap:10px}
+.opz button{text-align:left;border:2px solid #e2e4ee;background:#f7f8fc;border-radius:14px;padding:13px 16px;font:600 1.08rem var(--sans);color:#151826;display:flex;gap:12px;align-items:center}
+.opz button b{width:30px;height:30px;border-radius:8px;background:#151826;color:#fff;display:grid;place-items:center;flex:none}
+.opz button:hover:not(:disabled){border-color:#8b93c9}
+.opz button.giusta{background:#dcfce7;border-color:#16a34a}
+.opz button.sbagliata{background:#fee2e2;border-color:#dc2626}
+.opz button:disabled{cursor:default}
+.timer{height:8px;background:#e5e7ef;border-radius:4px;overflow:hidden;margin-bottom:14px}
+.timer i{display:block;height:100%;background:#f59e0b;width:100%}
+.spieg{margin-top:14px;background:#f1f5f9;border-radius:12px;padding:12px 14px;display:none}
+.piede{display:flex;gap:10px;justify-content:flex-end;padding:0 26px 22px;flex-wrap:wrap}
+.aperta{display:none}
+/* vittoria */
+#vince{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,20,.85);z-index:60;text-align:center}
+#vince.on{display:grid}
+#vince h2{font-size:clamp(2rem,6vw,4rem);margin:.2em 0}
+.coriandolo{position:fixed;top:-20px;width:10px;height:16px;z-index:61;animation:cade linear forwards}
+@keyframes cade{to{transform:translateY(110vh) rotate(720deg)}}
+.top-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px 0;max-width:1500px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<!-- ======================== PREPARAZIONE ======================== -->
+<div id="setup">
+  <h1>🎲 Trivial della classe</h1>
+  <p class="muted">Gioco di ripasso a squadre da proiettare sulla LIM. Si tira il dado, si avanza sul percorso e si risponde alla domanda della categoria della casella. Risposta giusta: si gioca ancora; se la casella è uno spicchio ⭐ si conquista lo spicchio del suo colore. Vince la prima squadra che raccoglie gli spicchi richiesti.</p>
+
+  <div class="box">
+    <h2>1 · Mazzo di domande</h2>
+    <div class="row">
+      <select id="mazzo-sel"></select>
+      <label class="btn sec" style="font-weight:700">📂 Carica dal computer (JSON o CSV)<input type="file" id="mazzo-file" accept=".json,.csv,.txt" hidden></label>
+    </div>
+    <div id="mazzo-info" class="muted"></div>
+    <div class="catlist" id="mazzo-cat"></div>
+    <details><summary>Come creare un mazzo per un'altra materia</summary>
+      <p>Il gioco resta uguale: cambia solo il file delle domande. Due possibilità.</p>
+      <p><b>CSV (da Excel o Fogli Google)</b>: una riga per domanda, separatore <code>;</code> o <code>,</code>. Colonne: <code>categoria; domanda; risposta giusta; sbagliata 1; sbagliata 2; sbagliata 3; spiegazione</code>. Le categorie diverse (al massimo 6) prendono i colori in ordine. Si può lasciare vuota qualche risposta sbagliata.</p>
+      <p><b>JSON</b>: stesso formato dei mazzi già presenti (la prima risposta di <code>r</code> è quella giusta, le opzioni vengono mescolate). Per aggiungerlo al portale: copiare il file nella cartella <code>mazzi</code> e aggiungere una riga in <code>mazzi/indice.json</code>.</p>
+      <div class="row"><button class="btn sec" id="modello-csv">⬇ Modello CSV</button><button class="btn sec" id="modello-json">⬇ Modello JSON</button></div>
+    </details>
+  </div>
+
+  <div class="box">
+    <h2>2 · Squadre</h2>
+    <div class="row"><label>Numero di squadre <select id="n-sq"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+    <div class="squadre" id="squadre"></div>
+  </div>
+
+  <div class="box">
+    <h2>3 · Regole</h2>
+    <div class="row">
+      <label>Spicchi per vincere <select id="obiettivo"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <label>Tempo per rispondere <select id="tempo"><option value="0">senza limite</option><option value="20">20 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+      <label><input type="checkbox" id="aperte"> risposte aperte (opzioni nascoste, decide il docente)</label>
+    </div>
+  </div>
+  <button class="btn" id="inizia" style="font-size:1.2rem;padding:14px 26px">Inizia la partita ▶</button>
+</div>
+
+<!-- ======================== PARTITA ======================== -->
+<div class="top-bar" id="topbar" style="display:none"><b id="titolo-mazzo"></b><span><button class="btn sec" id="esci">⟲ Nuova partita</button></span></div>
+<div id="gioco">
+  <div class="tavolo"><svg id="board" viewBox="0 0 800 800"></svg></div>
+  <div class="lato">
+    <div class="box" style="margin:0;text-align:center">
+      <div id="dado">🎲</div>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" id="tira">Tira il dado</button>
+      </div>
+      <p id="msg"></p>
+    </div>
+    <div id="teams" class="lato"></div>
+    <div class="box legenda" id="legenda" style="margin:0"></div>
+  </div>
+</div>
+
+<div id="modal"><div class="carta">
+  <div class="testa" id="c-testa"><span id="c-cat"></span><span class="spic" id="c-spic"></span></div>
+  <div class="corpo">
+    <div class="timer" id="c-timer"><i></i></div>
+    <div class="q" id="c-q"></div>
+    <div class="opz" id="c-opz"></div>
+    <div class="aperta" id="c-aperta"><button class="btn" id="c-mostra">Mostra la risposta</button><p id="c-risp" style="font-size:1.3rem;font-weight:800;display:none"></p></div>
+    <div class="spieg" id="c-spieg"></div>
+  </div>
+  <div class="piede" id="c-piede"></div>
+</div></div>
+
+<div id="vince"><div><div style="font-size:5rem">🏆</div><h2 id="v-nome"></h2><p class="muted" id="v-det"></p><button class="btn" onclick="location.reload()">Nuova partita</button></div></div>
+
+<script type="application/json" id="mazzo-predefinito">{"id": "php-database", "titolo": "PHP e database", "materia": "Informatica 5A", "fonte": "Camagni, Nikolassy, Database SQL & php (Hoepli), Unità 1, 3 e 4", "categorie": [{"nome": "Basi di dati ed E/R", "colore": "#2563eb", "icona": "🗂️"}, {"nome": "SQL: DDL e DML", "colore": "#16a34a", "icona": "🛠️"}, {"nome": "SELECT e JOIN", "colore": "#eab308", "icona": "🔎"}, {"nome": "Sintassi PHP", "colore": "#9333ea", "icona": "🐘"}, {"nome": "Form e sessioni", "colore": "#ea580c", "icona": "📝"}, {"nome": "PHP + MySQL", "colore": "#db2777", "icona": "🔌"}], "domande": [{"c": 0, "d": "Che cos'è un DBMS?", "r": ["Il software che gestisce il database e l'accesso ai dati", "Un linguaggio per scrivere pagine web", "Il file che contiene le tabelle", "Un tipo particolare di chiave"], "s": "DataBase Management System: crea, gestisce e protegge i dati e ne permette l'accesso a più utenti."}, {"c": 0, "d": "Che cos'è la chiave primaria di una tabella?", "r": ["L'attributo (o insieme di attributi) che identifica in modo univoco ogni riga", "Sempre la prima colonna della tabella", "L'attributo che collega a un'altra tabella", "Un indice in ordine alfabetico"], "s": "Due righe non possono avere lo stesso valore della chiave primaria."}, {"c": 0, "d": "Che cos'è una chiave esterna?", "r": ["Un attributo che fa riferimento alla chiave primaria di un'altra tabella", "Una chiave che si trova in un altro database", "La password dell'amministratore", "Una chiave formata da più attributi"], "s": "Le chiavi esterne realizzano le associazioni tra tabelle."}, {"c": 0, "d": "Nel diagramma E/R con la grafica a rombi, come si disegna un'entità?", "r": ["Con un rettangolo", "Con un rombo", "Con un'ellisse", "Con una freccia"], "s": "Rettangolo = entità, rombo = associazione, ellisse o pallino = attributo."}, {"c": 0, "d": "Come si traduce nello schema logico un'associazione 1:N tra Classe e Studente?", "r": ["Si mette la chiave di Classe come chiave esterna nella tabella Studente", "Si crea sempre una terza tabella", "Si mette la chiave di Studente nella tabella Classe", "Si uniscono le due tabelle in una"], "s": "La chiave esterna va dal lato «molti»."}, {"c": 0, "d": "Come si traduce un'associazione N:N nello schema logico?", "r": ["Con una nuova tabella che contiene le chiavi delle due entità", "Con una chiave esterna in una delle due tabelle", "Con un attributo multivalore", "Non si può rappresentare"], "s": "Esempio: Studente–Corso diventa la tabella Iscrizione(ID_studente, ID_corso)."}, {"c": 0, "d": "Quando una tabella è in prima forma normale (1FN)?", "r": ["Quando tutti gli attributi sono atomici, senza gruppi ripetuti", "Quando non ha dipendenze transitive", "Quando ha una chiave composta", "Quando ha meno di dieci colonne"], "s": "Le dipendenze parziali si eliminano nella 2FN, quelle transitive nella 3FN."}, {"c": 0, "d": "Che cosa garantisce il vincolo di integrità referenziale?", "r": ["Che una chiave esterna non punti a una riga inesistente", "Che la password sia cifrata", "Che ogni tabella abbia almeno una riga", "Che i nomi delle colonne siano unici"], "s": "Per esempio non si può cancellare una classe se ci sono ancora studenti collegati, salvo regole di cascata."}, {"c": 1, "d": "Quale di questi comandi fa parte del DDL (Data Definition Language)?", "r": ["CREATE TABLE", "INSERT", "SELECT", "UPDATE"], "s": "Il DDL definisce la struttura: CREATE, ALTER, DROP. INSERT e UPDATE sono DML."}, {"c": 1, "d": "Quale comando aggiunge una riga a una tabella?", "r": ["INSERT INTO … VALUES …", "ADD ROW …", "UPDATE … SET …", "APPEND …"], "s": "INSERT INTO users (nome, pwd, conta_pres) VALUES ('elena', 'xyz', 0);"}, {"c": 1, "d": "Che cosa fa «UPDATE users SET conta_pres = 0;» senza WHERE?", "r": ["Azzera conta_pres in tutte le righe", "Non modifica nessuna riga", "Modifica solo la prima riga", "Dà un errore di sintassi"], "s": "Senza WHERE UPDATE e DELETE agiscono su tutta la tabella."}, {"c": 1, "d": "Che cosa fa «DELETE FROM users WHERE ID_utente = 3;»?", "r": ["Cancella la riga con ID_utente uguale a 3", "Cancella la colonna ID_utente", "Cancella l'intera tabella users", "Svuota il campo ID_utente della riga 3"], "s": "DELETE elimina righe, non colonne."}, {"c": 1, "d": "Quale comando elimina una tabella con tutta la sua struttura?", "r": ["DROP TABLE", "DELETE TABLE", "REMOVE TABLE", "ERASE TABLE"], "s": "DROP fa parte del DDL."}, {"c": 1, "d": "Che cosa significa AUTO_INCREMENT su ID_utente?", "r": ["Il DBMS assegna automaticamente un numero crescente a ogni nuova riga", "Il valore aumenta di 1 a ogni SELECT", "L'utente deve scrivere l'ID più alto", "La colonna può contenere solo numeri pari"], "s": "Per questo nella INSERT non si scrive l'ID."}, {"c": 1, "d": "Che cosa indica il tipo VARCHAR(30)?", "r": ["Una stringa di lunghezza variabile fino a 30 caratteri", "Un numero con 30 cifre", "Una stringa di esattamente 30 caratteri", "Una data"], "s": "CHAR(30) avrebbe invece lunghezza fissa."}, {"c": 1, "d": "In una query SQL come si scrive un valore testuale?", "r": ["Tra apici singoli: 'sara'", "Senza apici: sara", "Tra parentesi quadre: [sara]", "Con il dollaro: $sara"], "s": "I valori numerici invece si scrivono senza apici."}, {"c": 2, "d": "Che cosa significa l'asterisco in «SELECT * FROM users»?", "r": ["Tutte le colonne", "Tutte le tabelle", "Tutte le righe in ordine", "Nessuna colonna"], "s": "Le righe si filtrano con WHERE, le colonne si scelgono dopo SELECT."}, {"c": 2, "d": "A che cosa serve la clausola WHERE?", "r": ["A filtrare le righe", "A scegliere le colonne", "A ordinare il risultato", "A unire due tabelle"], "s": "Esempio: WHERE conta_pres <> 0."}, {"c": 2, "d": "Che cosa fa «ORDER BY conta_pres DESC»?", "r": ["Ordina dal valore più alto al più basso", "Ordina dal più basso al più alto", "Ordina a caso", "Raggruppa per conta_pres"], "s": "ASC (crescente) è il valore predefinito."}, {"c": 2, "d": "Che cosa restituisce COUNT(*)?", "r": ["Il numero di righe", "La somma dei valori", "Il numero di colonne", "Il valore massimo"], "s": "COUNT, SUM, AVG, MIN e MAX sono funzioni aggregate."}, {"c": 2, "d": "A che cosa serve GROUP BY?", "r": ["A raggruppare le righe con lo stesso valore per applicare le funzioni aggregate", "Ad ordinare le righe", "A unire due tabelle", "A eliminare le righe doppie da una tabella"], "s": "Esempio: SELECT nome, COUNT(*) … GROUP BY nome."}, {"c": 2, "d": "Qual è la differenza tra WHERE e HAVING?", "r": ["WHERE filtra le righe, HAVING filtra i gruppi dopo GROUP BY", "Sono sinonimi", "HAVING filtra le colonne", "WHERE si usa solo con le JOIN"], "s": "Esempio: … GROUP BY nome HAVING COUNT(*) > 1."}, {"c": 2, "d": "Che cosa restituisce una INNER JOIN tra users e accessi?", "r": ["Solo le coppie di righe che hanno una corrispondenza nelle due tabelle", "Tutte le righe di users, anche senza accessi", "Il prodotto cartesiano senza condizioni", "Solo le righe senza corrispondenza"], "s": "Le LEFT/RIGHT JOIN (congiunzioni esterne) mantengono anche le righe senza corrispondenza."}, {"c": 2, "d": "Quando è vera la condizione «telefono IS NULL»?", "r": ["Quando il campo non ha alcun valore", "Quando contiene la parola NULL", "Quando contiene il numero zero", "Sempre"], "s": "NULL non si confronta con =, ma con IS NULL o IS NOT NULL."}, {"c": 3, "d": "Con quale simbolo inizia il nome di ogni variabile PHP?", "r": ["$", "#", "@", "&"], "s": "Esempio: $somma = 0;"}, {"c": 3, "d": "Qual è l'operatore che concatena due stringhe in PHP?", "r": ["Il punto (.)", "Il più (+)", "La e commerciale (&)", "La virgola (,)"], "s": "$c = $a . $b;"}, {"c": 3, "d": "Con $nome = \"Ana\", che cosa stampa echo \"Ciao $nome\";?", "r": ["Ciao Ana", "Ciao $nome", "Un errore", "Ciao"], "s": "Tra doppi apici le variabili vengono sostituite dal loro valore."}, {"c": 3, "d": "Con $nome = \"Ana\", che cosa stampa echo 'Ciao $nome';?", "r": ["Ciao $nome", "Ciao Ana", "Un errore", "Niente"], "s": "Tra apici singoli le variabili non vengono sostituite."}, {"c": 3, "d": "Quanto vale (int) 25.54?", "r": ["25", "26", "25.5", "\"25.54\""], "s": "Il casting a intero tronca la parte decimale."}, {"c": 3, "d": "Che cosa restituisce gettype(13)?", "r": ["\"integer\"", "\"int\"", "\"number\"", "13"], "s": "gettype restituisce il nome del tipo come stringa."}, {"c": 3, "d": "Con XAMPP, in quale cartella si salvano le pagine .php?", "r": ["c:\\xampp\\htdocs", "c:\\xampp\\php", "Documenti", "c:\\xampp\\mysql\\data"], "s": "htdocs è la document root di Apache in XAMPP; la pagina si apre con http://127.0.0.1/nomefile.php"}, {"c": 3, "d": "Dove viene eseguito il codice PHP?", "r": ["Sul server, prima di inviare la pagina", "Nel browser dell'utente", "Nel database", "Sia sul server che nel browser"], "s": "Il browser riceve solo l'HTML prodotto dallo script."}, {"c": 4, "d": "Con method=\"get\" dove viaggiano i dati del form?", "r": ["Nella query string dell'URL, dopo il ?", "Nel corpo della richiesta", "In un cookie", "Direttamente nel database"], "s": "Esempio: saluto.php?nome=Giulia&invia=Invia"}, {"c": 4, "d": "Da quale array si leggono i campi inviati con il metodo POST?", "r": ["$_POST", "$_GET", "$_FORM", "$POST"], "s": "$_POST['nome'] contiene il valore della casella con name=\"nome\"."}, {"c": 4, "d": "Che cos'è la tecnica postback?", "r": ["Il form invia i dati alla stessa pagina che lo contiene", "Il form invia i dati a un'altra pagina", "Il server rimanda il form per email", "Il browser salva il form nella cache"], "s": "Una sola pagina mostra il form e ne elabora i dati."}, {"c": 4, "d": "A che cosa serve if (isset($_POST['invia'])) in una pagina con postback?", "r": ["A capire se il form è già stato inviato", "A inviare il form", "A svuotare il form", "A leggere la password"], "s": "Alla prima richiesta il campo non esiste, dopo l'invio sì."}, {"c": 4, "d": "Che cosa contiene $_SERVER['PHP_SELF']?", "r": ["Il percorso della pagina che si sta eseguendo", "L'indirizzo IP del client", "Il nome del server MySQL", "La versione di PHP"], "s": "Si usa nell'attributo action del form per il postback."}, {"c": 4, "d": "Che cosa usa PHP per ricordare i dati dell'utente tra una pagina e l'altra sul server?", "r": ["La sessione ($_SESSION)", "Una variabile locale", "L'istruzione echo", "Il metodo GET"], "s": "HTTP è senza stato: sessioni e cookie danno persistenza al dialogo."}, {"c": 4, "d": "Quale funzione va chiamata prima di usare $_SESSION?", "r": ["session_start()", "session_open()", "start_session()", "session_begin()"], "s": "Va chiamata all'inizio della pagina, prima di qualsiasi output."}, {"c": 4, "d": "Perché non si invia una password con il metodo GET?", "r": ["Perché resta visibile nell'URL e nella cronologia", "Perché GET è più lento", "Perché GET non accetta numeri", "Perché GET cancella il form"], "s": "Con POST i dati sono nel corpo della richiesta; per cifrarli serve comunque HTTPS."}, {"c": 5, "d": "Come si apre la connessione a MySQL con mysqli?", "r": ["$con = new mysqli(\"localhost\", \"root\", \"\", \"utenti\");", "$con = mysql_open(\"utenti\");", "$con = connect(\"utenti\");", "$con = new MySQL(\"utenti\");"], "s": "I parametri sono host, utente, password e nome del database."}, {"c": 5, "d": "Quale metodo invia una query SQL al database?", "r": ["$con->query($sql)", "$con->send($sql)", "$con->run($sql)", "$con->sql($sql)"], "s": "Per una SELECT restituisce un resultset."}, {"c": 5, "d": "Che cosa contiene $ris->num_rows?", "r": ["Il numero di righe del risultato", "Il numero di colonne", "Il numero di query eseguite", "Il numero di connessioni aperte"], "s": "Utile per scrivere «Nessun risultato» quando vale 0."}, {"c": 5, "d": "Come si leggono le righe di un resultset nell'esempio del libro?", "r": ["foreach ($ris as $riga) e poi $riga['campo']", "echo $ris;", "for ($i = 0; $i < 10; $i++)", "$ris->print();"], "s": "Ogni $riga è un array associativo con i nomi dei campi come chiavi."}, {"c": 5, "d": "Che cosa contiene $con->insert_id dopo una INSERT?", "r": ["Il valore AUTO_INCREMENT assegnato alla nuova riga", "Il numero di righe della tabella", "L'identificativo della connessione", "L'ID dell'utente collegato al sito"], "s": "Serve, per esempio, per mostrare «Inserito con ID 6»."}, {"c": 5, "d": "Perché alla fine dello script si chiama $con->close()?", "r": ["Per liberare la risorsa sul server", "Per salvare i dati", "Per cancellare il database", "Per mostrare l'output"], "s": "Il libro raccomanda di chiudere sempre la connessione."}, {"c": 5, "d": "Qual è la difesa corretta contro la SQL injection?", "r": ["I prepared statement con ? e bind_param", "Usare il metodo GET", "Mettere i valori tra doppi apici", "Chiudere subito la connessione"], "s": "Il valore viaggia separato dalla query e non diventa mai codice SQL."}, {"c": 5, "d": "Che cos'è phpMyAdmin?", "r": ["Un'interfaccia web per amministrare MySQL", "Un linguaggio di programmazione", "Un web server", "Una libreria per PHP"], "s": "In XAMPP si apre dal pulsante Admin accanto a MySQL."}]}</script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const COLORI_SQ = ["#ef4444","#3b82f6","#22c55e","#f59e0b","#a855f7","#14b8a6"];
+const NOMI_SQ = ["Rossi","Blu","Verdi","Arancio","Viola","Turchesi"];
+const COLORI_CAT = ["#2563eb","#16a34a","#eab308","#9333ea","#ea580c","#db2777"];
+let MAZZO = null;
+
+/* ---------------- caricamento mazzi ---------------- */
+function valida(m){
+  if (!m || !Array.isArray(m.categorie) || !Array.isArray(m.domande)) throw new Error("formato non valido");
+  m.categorie = m.categorie.slice(0, 6).map((c,i) => ({nome: c.nome || ("Categoria " + (i+1)), colore: c.colore || COLORI_CAT[i], icona: c.icona || "❓"}));
+  m.domande = m.domande.filter(q => q && q.d && Array.isArray(q.r) && q.r.length >= 1 && q.c >= 0 && q.c < m.categorie.length);
+  if (m.domande.length < 3) throw new Error("servono almeno 3 domande");
+  return m;
+}
+function usaMazzo(m){
+  MAZZO = valida(m);
+  $("#mazzo-info").textContent = `${MAZZO.titolo || "Mazzo"} · ${MAZZO.materia || ""} · ${MAZZO.domande.length} domande${MAZZO.fonte ? " · " + MAZZO.fonte : ""}`;
+  $("#mazzo-cat").innerHTML = MAZZO.categorie.map((c,i) => `<span style="background:${c.colore}">${c.icona} ${esc(c.nome)} (${MAZZO.domande.filter(q => q.c === i).length})</span>`).join("");
+}
+function predefinito(){ try { return JSON.parse($("#mazzo-predefinito").textContent); } catch(e) { return null; } }
+async function caricaId(id){
+  try { const r = await fetch(`mazzi/${encodeURIComponent(id)}.json`, {cache:"no-cache"}); if (!r.ok) throw 0; usaMazzo(await r.json()); }
+  catch(e) { const p = predefinito(); if (p && (p.id === id || !MAZZO)) usaMazzo(p); else $("#mazzo-info").textContent = "Impossibile caricare il mazzo " + id; }
+}
+async function init(){
+  const sel = $("#mazzo-sel"), richiesto = new URLSearchParams(location.search).get("mazzo");
+  let indice = [];
+  try { const r = await fetch("mazzi/indice.json", {cache:"no-cache"}); if (r.ok) indice = await r.json(); } catch(e) {}
+  const p = predefinito();
+  if (!indice.length && p) indice = [{id:p.id, titolo:p.titolo, materia:p.materia}];
+  sel.innerHTML = indice.map(x => `<option value="${esc(x.id)}">${esc(x.titolo)} · ${esc(x.materia || "")}</option>`).join("");
+  if (richiesto && indice.some(x => x.id === richiesto)) sel.value = richiesto;
+  sel.onchange = () => caricaId(sel.value);
+  if (sel.value) await caricaId(sel.value); else if (p) usaMazzo(p);
+  disegnaSquadre();
+}
+function parseCSV(txt){
+  const righe = txt.replace(/^﻿/, "").split(/\r?\n/).filter(r => r.trim());
+  const sep = (righe[0].match(/;/g) || []).length >= (righe[0].match(/,/g) || []).length ? ";" : ",";
+  const split = r => { const out = []; let cur = "", q = false; for (let i = 0; i < r.length; i++){ const ch = r[i];
+      if (q) { if (ch === '"' && r[i+1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === sep) { out.push(cur); cur = ""; } else cur += ch; }
+    out.push(cur); return out.map(s => s.trim()); };
+  let dati = righe.map(split);
+  if (/categoria/i.test(dati[0][0]) && /domanda/i.test(dati[0][1] || "")) dati = dati.slice(1);
+  const cats = [];
+  const domande = [];
+  dati.forEach(c => { if (c.length < 3 || !c[1]) return; let i = cats.indexOf(c[0]); if (i < 0) { if (cats.length >= 6) return; cats.push(c[0]); i = cats.length - 1; }
+    domande.push({c:i, d:c[1], r:[c[2], c[3], c[4], c[5]].filter(Boolean), s:c[6] || ""}); });
+  return {id:"csv", titolo:"Mazzo da CSV", materia:"", categorie: cats.map((n,i) => ({nome:n, colore:COLORI_CAT[i], icona:"❓"})), domande};
+}
+$("#mazzo-file").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => { try { const t = String(fr.result); const m = /^\s*[\[{]/.test(t) ? JSON.parse(t) : parseCSV(t); if (!m.titolo || m.titolo === "Mazzo da CSV") m.titolo = f.name.replace(/\.\w+$/, ""); usaMazzo(m); }
+    catch(err) { alert("File non valido: " + err.message); } };
+  fr.readAsText(f, "utf-8");
+};
+function scarica(nome, testo, tipo){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([testo], {type:tipo})); a.download = nome; a.click(); }
+$("#modello-csv").onclick = () => scarica("modello_mazzo.csv", "﻿categoria;domanda;risposta giusta;sbagliata 1;sbagliata 2;sbagliata 3;spiegazione\nStoria;In che anno è caduto il Muro di Berlino?;1989;1991;1975;1961;Il 9 novembre 1989.\nGeografia;Qual è il fiume più lungo d'Italia?;Po;Tevere;Adige;Arno;Il Po è lungo circa 650 km.\n", "text/csv");
+$("#modello-json").onclick = () => scarica("modello_mazzo.json", JSON.stringify({id:"nuovo-mazzo", titolo:"Titolo del mazzo", materia:"Materia e classe", fonte:"Libro o fonte",
+  categorie:[{nome:"Categoria 1",colore:COLORI_CAT[0],icona:"📘"},{nome:"Categoria 2",colore:COLORI_CAT[1],icona:"📗"},{nome:"Categoria 3",colore:COLORI_CAT[2],icona:"📙"},{nome:"Categoria 4",colore:COLORI_CAT[3],icona:"📕"},{nome:"Categoria 5",colore:COLORI_CAT[4],icona:"📓"},{nome:"Categoria 6",colore:COLORI_CAT[5],icona:"📔"}],
+  domande:[{c:0,d:"Testo della domanda?",r:["Risposta giusta","Sbagliata 1","Sbagliata 2","Sbagliata 3"],s:"Spiegazione mostrata dopo la risposta"}]}, null, 2), "application/json");
+
+function disegnaSquadre(){
+  const n = +$("#n-sq").value, box = $("#squadre"), vecchi = [...box.querySelectorAll("input")].map(i => i.value);
+  box.innerHTML = "";
+  for (let i = 0; i < n; i++) box.insertAdjacentHTML("beforeend", `<label><i style="background:${COLORI_SQ[i]}"></i><input type="text" value="${esc(vecchi[i] || "Squadra " + NOMI_SQ[i])}" maxlength="24"></label>`);
+}
+$("#n-sq").onchange = disegnaSquadre;
+
+/* ---------------- tabellone ---------------- */
+const NC = 30, CX = 400, CY = 400, R = 318;
+let caselle = [], squadre = [], turno = 0, mazzi = {}, inMovimento = false, regole = {};
+function posCasella(i){ const a = -Math.PI/2 + i * 2*Math.PI/NC; return [CX + R*Math.cos(a), CY + R*Math.sin(a)]; }
+function costruisci(){
+  caselle = [];
+  for (let i = 0; i < NC; i++){
+    const spic = i % 5 === 0;
+    const cat = spic ? (i/5) % MAZZO.categorie.length : (i + Math.floor(i/5)) % MAZZO.categorie.length;
+    caselle.push({cat, spic});
+  }
+  const svg = $("#board");
+  let h = `<defs><radialGradient id="g" cx="50%" cy="50%"><stop offset="0" stop-color="#2a3170"/><stop offset="1" stop-color="#151a3a"/></radialGradient></defs>
+  <circle cx="${CX}" cy="${CY}" r="${R+52}" fill="url(#g)" stroke="#3a4380" stroke-width="2"/>
+  <circle cx="${CX}" cy="${CY}" r="${R-52}" fill="#10142a" stroke="#3a4380" stroke-width="2"/>`;
+  // raggi decorativi verso il centro
+  for (let k = 0; k < 6; k++){ const [x,y] = posCasella(k*5); h += `<line x1="${CX}" y1="${CY}" x2="${CX + (x-CX)*.8}" y2="${CY + (y-CY)*.8}" stroke="${MAZZO.categorie[k % MAZZO.categorie.length].colore}" stroke-width="10" stroke-linecap="round" opacity=".35"/>`; }
+  h += `<text x="${CX}" y="${CY-22}" text-anchor="middle" fill="#fff" font-size="30" font-weight="900" font-family="Inter,Arial">${esc(MAZZO.titolo || "Trivial")}</text>
+        <text x="${CX}" y="${CY+14}" text-anchor="middle" fill="#a8afd0" font-size="18" font-family="Inter,Arial">${esc(MAZZO.materia || "")}</text>
+        <text id="centro-turno" x="${CX}" y="${CY+60}" text-anchor="middle" fill="#facc15" font-size="22" font-weight="800" font-family="Inter,Arial"></text>`;
+  caselle.forEach((c,i) => {
+    const [x,y] = posCasella(i), col = MAZZO.categorie[c.cat].colore, s = c.spic ? 64 : 48, ang = i * 360/NC;
+    h += `<g class="casella" id="cas-${i}" data-i="${i}" transform="translate(${x},${y}) rotate(${ang})">
+      <rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${c.spic ? 16 : 9}" fill="${col}" stroke="${c.spic ? "#facc15" : "#0b0e22"}" stroke-width="${c.spic ? 4 : 2}"/>
+      <text transform="rotate(${-ang})" text-anchor="middle" dy="${c.spic ? 10 : 8}" font-size="${c.spic ? 28 : 22}">${c.spic ? "⭐" : MAZZO.categorie[c.cat].icona}</text></g>`;
+  });
+  h += `<g id="pedine"></g>`;
+  svg.innerHTML = h;
+  $("#legenda").innerHTML = MAZZO.categorie.map(c => `<span><i style="background:${c.colore}"></i>${c.icona} ${esc(c.nome)}</span>`).join("") + `<span><i style="background:#facc15"></i>⭐ casella spicchio</span>`;
+}
+function disegnaPedine(){
+  const g = document.getElementById("pedine"); g.innerHTML = "";
+  const perCasella = {};
+  squadre.forEach((s,i) => { (perCasella[s.pos] = perCasella[s.pos] || []).push(i); });
+  for (const [pos, lista] of Object.entries(perCasella)){
+    const [x,y] = posCasella(+pos), dirx = (x - CX)/R, diry = (y - CY)/R;
+    lista.forEach((i,k) => {
+      const off = (k - (lista.length-1)/2) * 22, px = x - dirx*58 - diry*off, py = y - diry*58 + dirx*off;
+      g.insertAdjacentHTML("beforeend", `<g class="pedina" transform="translate(${px},${py})"><circle r="15" fill="${squadre[i].colore}" stroke="#fff" stroke-width="${i === turno ? 5 : 3}"/><text text-anchor="middle" dy="5" font-size="13" font-weight="900" fill="#fff" font-family="Inter,Arial">${i+1}</text></g>`);
+    });
+  }
+  document.getElementById("centro-turno").textContent = "Turno: " + squadre[turno].nome;
+}
+function torta(spicchi, cats, r = 26){
+  const n = cats.length; let h = `<svg width="${r*2+4}" height="${r*2+4}" viewBox="${-r-2} ${-r-2} ${r*2+4} ${r*2+4}"><circle r="${r}" fill="#0f1330" stroke="#3a4380" stroke-width="2"/>`;
+  for (let i = 0; i < n; i++){
+    if (!spicchi.has(i)) continue;
+    const a0 = -Math.PI/2 + i*2*Math.PI/n, a1 = a0 + 2*Math.PI/n;
+    h += `<path d="M0,0 L${r*Math.cos(a0)},${r*Math.sin(a0)} A${r},${r} 0 0 1 ${r*Math.cos(a1)},${r*Math.sin(a1)} Z" fill="${cats[i].colore}" stroke="#fff" stroke-width="1.5"/>`;
+  }
+  return h + "</svg>";
+}
+function disegnaSquadrePanel(){
+  $("#teams").innerHTML = squadre.map((s,i) => `<div class="team ${i === turno ? "turno" : ""}">${torta(s.spicchi, MAZZO.categorie)}
+    <div><div class="nome" style="color:${s.colore}">${i+1} · ${esc(s.nome)}</div><div class="pt">${s.spicchi.size}/${regole.obiettivo} spicchi · ${s.giuste} risposte giuste</div></div></div>`).join("");
+}
+
+/* ---------------- partita ---------------- */
+function mescola(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function pesca(cat){
+  if (!mazzi[cat] || !mazzi[cat].length) mazzi[cat] = mescola(MAZZO.domande.filter(q => q.c === cat));
+  if (!mazzi[cat].length) { // categoria vuota: pesca da tutte
+    return mescola(MAZZO.domande.slice())[0];
+  }
+  return mazzi[cat].pop();
+}
+$("#inizia").onclick = () => {
+  if (!MAZZO) return alert("Scegli un mazzo di domande.");
+  regole = {obiettivo: Math.min(+$("#obiettivo").value, MAZZO.categorie.length), tempo: +$("#tempo").value, aperte: $("#aperte").checked};
+  squadre = [...$("#squadre").querySelectorAll("input")].map((inp,i) => ({nome: inp.value.trim() || "Squadra " + (i+1), colore: COLORI_SQ[i], pos: 0, spicchi: new Set(), giuste: 0}));
+  turno = 0; mazzi = {};
+  $("#setup").style.display = "none"; $("#gioco").style.display = "grid"; $("#topbar").style.display = "flex";
+  $("#titolo-mazzo").textContent = `${MAZZO.titolo} · ${MAZZO.materia || ""}`;
+  costruisci(); disegnaPedine(); disegnaSquadrePanel();
+  messaggio(`Tocca a <b style="color:${squadre[0].colore}">${esc(squadre[0].nome)}</b>: tirate il dado!`);
+};
+$("#esci").onclick = () => { if (confirm("Ricominciare con una nuova partita?")) location.reload(); };
+function messaggio(h){ $("#msg").innerHTML = h; }
+$("#tira").onclick = () => {
+  if (inMovimento) return;
+  inMovimento = true; $("#tira").disabled = true;
+  const d = $("#dado"); d.classList.add("gira");
+  let n = 0; const t = setInterval(() => { d.textContent = 1 + Math.floor(Math.random()*6); if (++n > 9) { clearInterval(t); d.classList.remove("gira"); const v = 1 + Math.floor(Math.random()*6); d.textContent = v; scegliDirezione(v); } }, 80);
+};
+document.addEventListener("keydown", e => { if (e.code === "Space" && $("#gioco").style.display === "grid" && !$("#modal").classList.contains("on") && !$("#tira").disabled) { e.preventDefault(); $("#tira").click(); } });
+function scegliDirezione(v){
+  const s = squadre[turno], a = (s.pos + v) % NC, b = (s.pos - v + NC) % NC;
+  const dest = a === b ? [a] : [a, b];
+  messaggio(`Avete fatto <b>${v}</b>. Scegliete la casella di arrivo (lampeggia).`);
+  dest.forEach(i => {
+    const el = document.getElementById("cas-" + i); el.classList.add("dest");
+    el.onclick = () => { document.querySelectorAll(".casella.dest").forEach(c => { c.classList.remove("dest"); c.onclick = null; }); muovi(v, i === a ? 1 : -1); };
+  });
+}
+function muovi(v, verso){
+  const s = squadre[turno]; let k = 0;
+  const t = setInterval(() => { s.pos = (s.pos + verso + NC) % NC; disegnaPedine(); if (++k >= v) { clearInterval(t); setTimeout(domanda, 350); } }, 260);
+}
+let timerQ = null;
+function domanda(){
+  const s = squadre[turno], cas = caselle[s.pos], cat = MAZZO.categorie[cas.cat], q = pesca(cas.cat);
+  const giusta = q.r[0], opz = mescola(q.r.slice());
+  $("#c-testa").style.background = cat.colore;
+  $("#c-cat").textContent = `${cat.icona} ${cat.nome} · ${s.nome}`;
+  $("#c-spic").textContent = cas.spic ? (s.spicchi.has(cas.cat) ? "⭐ spicchio già vostro" : "⭐ vale uno spicchio!") : "";
+  $("#c-spic").style.display = cas.spic ? "" : "none";
+  $("#c-q").textContent = q.d;
+  $("#c-spieg").style.display = "none"; $("#c-spieg").textContent = q.s || "";
+  $("#c-piede").innerHTML = "";
+  const box = $("#c-opz"); box.innerHTML = "";
+  const aperte = regole.aperte || opz.length < 2;
+  box.style.display = aperte ? "none" : "grid";
+  $("#c-aperta").style.display = aperte ? "block" : "none";
+  $("#c-risp").style.display = "none"; $("#c-risp").textContent = "✓ " + giusta; $("#c-mostra").style.display = "";
+  if (!aperte) opz.forEach((o,i) => {
+    const b = document.createElement("button"); b.innerHTML = `<b>${"ABCD"[i]}</b><span>${esc(o)}</span>`;
+    b.onclick = () => esito(o === giusta, b, giusta);
+    box.appendChild(b);
+  });
+  $("#c-mostra").onclick = () => { $("#c-mostra").style.display = "none"; $("#c-risp").style.display = "block"; fermaTimer();
+    $("#c-piede").innerHTML = `<button class="btn" id="ok-a" style="background:#16a34a;color:#fff">✓ Risposta giusta</button><button class="btn" id="ko-a" style="background:#dc2626;color:#fff">✗ Risposta sbagliata</button>`;
+    $("#ok-a").onclick = () => esito(true, null, giusta); $("#ko-a").onclick = () => esito(false, null, giusta); };
+  $("#modal").classList.add("on");
+  avviaTimer();
+}
+function avviaTimer(){
+  fermaTimer(); const bar = $("#c-timer i"), T = regole.tempo;
+  $("#c-timer").style.display = T ? "" : "none"; if (!T) return;
+  const t0 = performance.now(); bar.style.width = "100%"; bar.style.background = "#f59e0b";
+  timerQ = setInterval(() => { const r = 1 - (performance.now() - t0)/(T*1000); bar.style.width = Math.max(0, r*100) + "%"; if (r < .25) bar.style.background = "#dc2626";
+    if (r <= 0) { fermaTimer(); $("#c-q").insertAdjacentHTML("beforeend", ' <span style="color:#dc2626">⏰ Tempo scaduto!</span>'); } }, 100);
+}
+function fermaTimer(){ if (timerQ) { clearInterval(timerQ); timerQ = null; } }
+function esito(ok, btn, giusta){
+  fermaTimer();
+  const s = squadre[turno], cas = caselle[s.pos];
+  $("#c-opz").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.textContent.slice(1) === giusta) b.classList.add("giusta"); });
+  if (btn && !ok) btn.classList.add("sbagliata");
+  if ($("#c-spieg").textContent) $("#c-spieg").style.display = "block";
+  let testo, vinto = false;
+  if (ok) {
+    s.giuste++;
+    if (cas.spic && !s.spicchi.has(cas.cat)) { s.spicchi.add(cas.cat); testo = `🎉 Giusto! Conquistate lo spicchio «${MAZZO.categorie[cas.cat].nome}» e tirate ancora.`; }
+    else testo = "✅ Giusto! Tirate ancora.";
+    if (s.spicchi.size >= regole.obiettivo) vinto = true;
+  } else testo = "❌ Risposta sbagliata: il turno passa alla squadra successiva.";
+  $("#c-piede").innerHTML = `<span style="flex:1;font-weight:800;align-self:center">${testo}</span><button class="btn" id="c-ok">Continua</button>`;
+  $("#c-ok").onclick = () => {
+    $("#modal").classList.remove("on");
+    if (vinto) return vittoria(s);
+    if (!ok) turno = (turno + 1) % squadre.length;
+    disegnaPedine(); disegnaSquadrePanel();
+    messaggio(`Tocca a <b style="color:${squadre[turno].colore}">${esc(squadre[turno].nome)}</b>: tirate il dado!`);
+    inMovimento = false; $("#tira").disabled = false;
+  };
+  disegnaSquadrePanel();
+}
+function vittoria(s){
+  $("#v-nome").textContent = s.nome + " vince!"; $("#v-nome").style.color = s.colore;
+  $("#v-det").textContent = `${s.spicchi.size} spicchi e ${s.giuste} risposte giuste. Classifica: ` + squadre.slice().sort((a,b) => b.spicchi.size - a.spicchi.size || b.giuste - a.giuste).map(x => `${x.nome} (${x.spicchi.size})`).join(", ");
+  $("#vince").classList.add("on");
+  for (let i = 0; i < 120; i++){ const c = document.createElement("div"); c.className = "coriandolo"; c.style.left = Math.random()*100 + "vw"; c.style.background = COLORI_CAT[i % 6]; c.style.animationDuration = (2 + Math.random()*3) + "s"; c.style.animationDelay = Math.random()*1.5 + "s"; document.body.appendChild(c); }
+}
+init();
+</script>
+</body>
+</html>

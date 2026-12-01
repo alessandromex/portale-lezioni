@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="portale-tipo" content="lezione">
+<meta name="portale-classe" content="5A">
+<meta name="portale-descrizione" content="Lezione interattiva su PHP, MySQL e SQL dal libro Database SQL & php: simulatore dell'interprete, video, laboratorio SQL e cruciverba.">
+<title>PHP, database e SQL – lezione interattiva</title>
+<style>
+:root{
+  --bg:#f3f1ec; --paper:#fff; --ink:#1b1f2a; --muted:#5f6675; --line:#e2ded5;
+  --php:#4f5b93; --php-c:#e9ebf6; --sql:#0f7b6c; --sql-c:#e1f3ef; --amb:#d97706; --amb-c:#fdf0dc;
+  --red:#c2410c; --red-c:#fde7dc; --grn:#15803d; --grn-c:#e3f4e8;
+  --code:#14161f; --code-ink:#e6e8f0;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+code{font-family:var(--mono);font-size:.88em;background:#efece5;padding:.1em .35em;border-radius:4px}
+a{color:var(--php)}
+button{font-family:var(--sans)}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#7b86c2 0%,transparent 60%),linear-gradient(135deg,#232845,#4f5b93);color:#fff;padding:60px 24px 52px}
+.hero .in{max-width:1180px;margin:0 auto}
+.kick{font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.hero h1{font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.05;margin:.25em 0 .35em}
+.hero p{max-width:780px;opacity:.92;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:4px 12px;border-radius:999px;font-size:.85rem}
+nav.ind{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.ind .in{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:8px 14px}
+nav.ind a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.88rem;padding:6px 11px;border-radius:8px}
+nav.ind a:hover{background:var(--php-c);color:var(--php)}
+main{max-width:1180px;margin:0 auto;padding:10px 18px 90px}
+section.cap{background:var(--paper);border-radius:18px;padding:34px clamp(16px,4vw,46px);margin:26px 0;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.num{font:800 .85rem var(--mono);color:var(--php);letter-spacing:.06em}
+h2{font-size:1.85rem;margin:.15em 0 .5em;line-height:1.15}
+h3{font-size:1.2rem;margin:1.2em 0 .4em}
+.libro{background:#fffaf0;border:1px solid #f1dcae;border-left:5px solid var(--amb);border-radius:10px;padding:12px 16px;margin:16px 0;font-size:.95rem}
+.libro b.tag{display:inline-block;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--amb);margin-right:6px}
+.libro .rif{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h4{margin:0 0 6px}
+table.t{border-collapse:collapse;width:100%;font-size:.94rem;margin:10px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#f7f5f0}
+.wrap{overflow-x:auto}
+pre.cb{background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 var(--mono);margin:12px 0}
+.k{color:#c792ea}.s{color:#c3e88d}.c{color:#7f8aa3;font-style:italic}.v{color:#82aaff}.f{color:#ffcb6b}.t{color:#89ddff}.nb{color:#f78c6c}
+.nota{background:var(--php-c);border-left:5px solid var(--php);border-radius:10px;padding:12px 16px;margin:14px 0}
+.allarme{background:var(--red-c);border-left:5px solid var(--red);border-radius:10px;padding:12px 16px;margin:14px 0}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--php);color:#fff}
+.btn.sec{background:#e8e5de;color:var(--ink)}
+.btn.verde{background:var(--sql)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* ---------- flusso richiesta */
+svg.flow{width:100%;height:auto;display:block;margin:10px 0;font-family:var(--sans)}
+svg.flow .nodo rect{fill:#fff;stroke:#9aa1b3;stroke-width:1.5}
+svg.flow .nodo.on rect{stroke:var(--php);stroke-width:3;fill:var(--php-c)}
+svg.flow text{font-size:14px;fill:#1b1f2a;text-anchor:middle}
+svg.flow .lab{font-size:12px;fill:#5f6675}
+svg.flow .freccia{stroke:#c9ccd6;stroke-width:2;fill:none}
+svg.flow .freccia.on{stroke:var(--amb);stroke-width:3.5}
+.flow-ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#flow-cap{flex:1;min-width:240px;background:#f7f5f0;border-radius:10px;padding:10px 14px;font-size:.95rem}
+
+/* ---------- simulatore */
+.sim{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:14px;background:#fbfaf7}
+.sim-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
+.sim-top select{font:600 .95rem var(--sans);padding:8px 10px;border-radius:10px;border:1px solid var(--line);max-width:100%}
+.sim-top .sp{flex:1}
+.sim-top label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.tiers{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:.85rem}
+.tier{padding:5px 12px;border-radius:999px;background:#eceae4;color:#6b7180;font-weight:700;transition:.25s}
+.tier.on{background:var(--amb);color:#fff;transform:scale(1.06)}
+.tiers .arr{color:#a9adba}
+.req{margin-left:auto;font:600 .82rem var(--mono);background:#232845;color:#fff;border-radius:8px;padding:4px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.split{display:grid;grid-template-columns:1.05fr 1fr;min-height:460px}
+@media (max-width:900px){.split{grid-template-columns:1fr}}
+.editor{background:var(--code);color:var(--code-ink);font:14px/1.7 var(--mono);padding:12px 0;overflow:auto;position:relative}
+.editor .fn{position:absolute;top:8px;right:12px;font:600 .75rem var(--sans);color:#8f97b0}
+.ln{display:flex;white-space:pre;padding-right:14px;min-height:1.7em;transition:background .2s}
+.ln .n{width:42px;flex:none;text-align:right;padding-right:12px;color:#596079;user-select:none}
+.ln.hid{visibility:hidden}
+.ln.cur{background:rgba(255,203,107,.16);box-shadow:inset 4px 0 0 #ffcb6b}
+.ln.done .n{color:#8f97b0}
+.caret::after{content:"▌";color:#ffcb6b;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.right{display:flex;flex-direction:column;border-left:1px solid var(--line);min-width:0}
+.tabs{display:flex;gap:4px;padding:8px 10px 0;background:#fff;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px;font:600 .86rem var(--sans);color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--php);border-bottom-color:var(--php)}
+.pane{display:none;padding:14px;overflow:auto;flex:1}
+.pane.on{display:block}
+.browser{border:1px solid #d6d3cb;border-radius:10px;overflow:hidden;background:#fff}
+.browser .bar{background:#eceae4;padding:6px 10px;font:12px var(--mono);color:#555;display:flex;gap:6px;align-items:center}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:#d0ccc2;display:inline-block}
+.browser .page{padding:14px 16px;min-height:150px;font-family:Georgia,serif;font-size:16px}
+.browser .page table{border-collapse:collapse}
+.browser .page td{border:1px solid #888;padding:4px 10px}
+.browser .page .nuovo{animation:pop .6s}
+@keyframes pop{0%{background:#fff2b3}100%{background:transparent}}
+.src{font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-all;background:#f7f5f0;border-radius:8px;padding:10px;margin:0}
+.mem{display:flex;flex-wrap:wrap;gap:10px}
+.var{border:2px solid #cfd3e3;border-radius:10px;padding:6px 10px;min-width:120px;background:#fff;transition:.3s}
+.var .nm{font:700 .85rem var(--mono);color:var(--php)}
+.var .vl{font:600 .95rem var(--mono);word-break:break-all}
+.var .ty{font:600 .68rem var(--sans);color:#fff;background:#8a90a6;border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.var.flash{border-color:var(--amb);background:var(--amb-c);transform:scale(1.05)}
+.vuoto{color:var(--muted);font-size:.9rem}
+.dbbox .stato{font:600 .82rem var(--sans);margin-bottom:8px}
+.dbbox .stato b{color:var(--sql)}
+.dbbox .q{font:12.5px var(--mono);background:var(--sql-c);border-radius:8px;padding:8px 10px;margin-bottom:10px;word-break:break-word}
+table.db{border-collapse:collapse;width:100%;font:13px var(--mono)}
+table.db th{background:var(--sql);color:#fff;padding:6px 8px;text-align:left}
+table.db td{border-bottom:1px solid #e5e2da;padding:6px 8px;transition:background .3s}
+table.db tr.sel td{background:#dbeafe}
+table.db tr.ins td{background:#dcfce7;animation:pop .8s}
+table.db tr.upd td{background:#ffedd5}
+table.db tr.del td{background:#fee2e2;text-decoration:line-through;color:#b91c1c}
+table.db tr.cur td{outline:2px solid var(--amb);outline-offset:-2px}
+.spieg{border-top:1px solid var(--line);background:#fff;padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+.spieg .avatar{flex:none;width:42px;height:42px;border-radius:50%;background:var(--php);color:#fff;display:grid;place-items:center;font-weight:800}
+.spieg .txt{flex:1;font-size:.98rem}
+.spieg .txt .pg{font-size:.78rem;color:var(--muted)}
+.ctrl{display:flex;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--line);background:#fff;flex-wrap:wrap}
+.ctrl .prog{flex:1;height:6px;background:#eceae4;border-radius:3px;overflow:hidden;min-width:120px}
+.ctrl .prog i{display:block;height:100%;background:var(--php);width:0;transition:width .3s}
+.ctrl .cnt{font:600 .85rem var(--mono);color:var(--muted)}
+
+/* ---------- video */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:12px}
+.video{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.video .play{position:relative;aspect-ratio:16/9;background:#111 center/cover no-repeat;cursor:pointer;display:block;width:100%;border:0;padding:0}
+.video .play::after{content:"▶";position:absolute;inset:0;margin:auto;width:68px;height:48px;border-radius:12px;background:#e11d48;color:#fff;font-size:22px;display:grid;place-items:center}
+.video iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.video .meta{padding:10px 14px;font-size:.9rem}
+.video .meta b{display:block}
+.video .taglio{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.video .taglio input{width:62px;font:12px var(--mono);padding:3px 5px;border:1px solid var(--line);border-radius:6px}
+
+/* ---------- SQL */
+.anat{display:flex;flex-wrap:wrap;gap:8px;font:15px var(--mono);margin:12px 0}
+.anat span{border-radius:8px;padding:8px 12px;position:relative}
+.anat small{display:block;font:600 .7rem var(--sans);opacity:.8}
+.a1{background:#dbeafe}.a2{background:#dcfce7}.a3{background:#fef3c7}.a4{background:#fce7f3}.a5{background:#ede9fe}
+.lab-sql{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;background:#fbfaf7}
+.lab-sql textarea{width:100%;min-height:86px;font:14px var(--mono);border-radius:10px;border:1px solid var(--line);padding:10px;background:#fff}
+.mis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mis button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 .85rem var(--sans);cursor:pointer}
+.mis button.on{background:var(--sql);color:#fff;border-color:var(--sql)}
+.mis button.ok::after{content:" ✓";color:var(--grn)}
+.mis button.on.ok::after{color:#fff}
+#sql-esito{margin-top:10px;font-weight:700}
+#sql-ris{margin-top:10px;overflow:auto;max-height:280px}
+
+/* ---------- cruciverba */
+.cw-wrap{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;margin-top:12px}
+@media (max-width:900px){.cw-wrap{grid-template-columns:1fr}}
+.cw{display:grid;gap:2px;background:transparent;width:max-content;max-width:100%;overflow:auto}
+.cw .cell{width:32px;height:32px;position:relative}
+.cw .cell.on{background:#fff;border:1.5px solid #2b2f3a}
+.cw .cell input{width:100%;height:100%;border:0;text-align:center;font:700 16px var(--mono);text-transform:uppercase;background:transparent;padding:0;outline:none;caret-color:var(--php)}
+.cw .cell.on.attiva{background:#fff7d6}
+.cw .cell.on.ok{background:#dcfce7}
+.cw .cell.on.no{background:#fee2e2}
+.cw .cell sup{position:absolute;top:0;left:2px;font:700 9px var(--sans);color:#555;pointer-events:none}
+.clues h4{margin:.2em 0 .3em}
+.clues ol{margin:0 0 14px;padding-left:0;list-style:none;font-size:.93rem}
+.clues li{padding:3px 6px;border-radius:6px;cursor:pointer}
+.clues li b{display:inline-block;min-width:26px}
+.clues li.on{background:#fff7d6}
+.clues li.fatto{color:var(--grn);text-decoration:line-through}
+
+/* ---------- giochi link */
+.gioco-link{display:flex;gap:18px;align-items:center;border-radius:16px;padding:20px;background:linear-gradient(135deg,#0f7b6c,#4f5b93);color:#fff;text-decoration:none;margin-top:14px}
+.gioco-link .ico{font-size:2.6rem}
+.gioco-link b{font-size:1.25rem;display:block}
+ol.dom li{margin:6px 0}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:.85rem}
+@media print{nav.ind,.sim,.video,.lab-sql,.cw-wrap{display:none}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="in">
+<div class="kick">Informatica · 5A · Unità 4 «Programmazione lato server con php» e Unità 3 «Il linguaggio SQL»</div>
+<h1>PHP, database e SQL:<br>dal browser al database e ritorno</h1>
+<p>Una pagina PHP gira sul server, interroga il database con SQL e invia al browser solo HTML. In questa lezione lo vediamo riga per riga con il simulatore dell'interprete, proviamo le query in un vero database nel browser e ripassiamo con un cruciverba e il gioco da tavolo.</p>
+<div class="chips"><span>Camagni, Nikolassy · Database SQL &amp; php (Hoepli)</span><span>Simulatore dell'interprete PHP</span><span>Laboratorio SQL</span><span>Cruciverba</span><span>Trivial della 5A</span></div>
+</div></header>
+
+<nav class="ind"><div class="in">
+<a href="#dinamiche">1 · Pagine dinamiche</a><a href="#sintassi">2 · Sintassi PHP</a><a href="#simulatore">3 · Simulatore</a><a href="#sql">4 · SQL</a><a href="#mysql">5 · PHP + MySQL</a><a href="#sicurezza">6 · Sicurezza</a><a href="#video">7 · Video</a><a href="#cruciverba">8 · Cruciverba</a><a href="#gioco">9 · Gioco</a><a href="#compito">10 · Compito</a>
+</div></nav>
+
+<main>
+
+<!-- ===================================================== 1 -->
+<section class="cap" id="dinamiche">
+<div class="num">01</div>
+<h2>Pagine statiche e pagine dinamiche</h2>
+<p>Una pagina <strong>statica</strong> (<code>.html</code>) mostra a tutti lo stesso contenuto: il server la invia così com'è. Una pagina <strong>dinamica</strong> (<code>.php</code>) viene costruita al momento della richiesta: il web server passa il file all'interprete PHP, che esegue il codice, chiede i dati al database se serve e produce l'HTML da inviare. Il browser non vede mai il codice PHP.</p>
+<div class="libro"><b class="tag">Dal libro</b>Pagine statiche e dinamiche, script lato server e i sei passaggi della richiesta di una pagina dinamica; architettura a tre livelli (front end, middleware, back end).<span class="rif">Camagni, Nikolassy, <em>Database SQL &amp; php</em>, U4 L1 «La sintassi php», pp. 270–271.</span></div>
+
+<svg class="flow" viewBox="0 0 900 270" id="flowsvg" role="img" aria-label="Richiesta di una pagina PHP">
+<defs><marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker></defs>
+<g class="nodo" id="n-client"><rect x="20" y="95" width="150" height="74" rx="14"/><text x="95" y="128">💻 Browser</text><text x="95" y="150" class="lab">client</text></g>
+<g class="nodo" id="n-web"><rect x="260" y="95" width="160" height="74" rx="14"/><text x="340" y="128">🌐 Web server</text><text x="340" y="150" class="lab">Apache</text></g>
+<g class="nodo" id="n-php"><rect x="510" y="20" width="170" height="74" rx="14"/><text x="595" y="53">⚙️ Interprete PHP</text><text x="595" y="75" class="lab">motore Zend</text></g>
+<g class="nodo" id="n-db"><rect x="730" y="95" width="150" height="74" rx="14"/><text x="805" y="128">🗄️ Database</text><text x="805" y="150" class="lab">MySQL</text></g>
+<path id="f1" class="freccia" d="M170,115 L258,115"/><text x="214" y="105" class="lab">1</text>
+<path id="f2" class="freccia" d="M420,110 L508,70"/><text x="455" y="78" class="lab">2</text>
+<path id="f3" class="freccia" d="M680,70 L760,95"/><text x="728" y="72" class="lab">3</text>
+<path id="f4" class="freccia" d="M770,169 C700,230 650,150 640,96"/><text x="712" y="214" class="lab">4</text>
+<path id="f5" class="freccia" d="M560,94 L422,150"/><text x="480" y="140" class="lab">5</text>
+<path id="f6" class="freccia" d="M260,150 L172,150"/><text x="214" y="168" class="lab">6</text>
+<circle id="pkt" r="9" fill="#d97706" cx="95" cy="132" opacity="0"/>
+</svg>
+<div class="flow-ctrl">
+<button class="btn" id="flow-go">▶ Avvia la richiesta</button>
+<button class="btn sec" id="flow-step">Passo successivo</button>
+<div id="flow-cap">Premi «Avvia» per seguire i sei passaggi della richiesta di <code>elenco.php</code>.</div>
+</div>
+</section>
+
+<!-- ===================================================== 2 -->
+<section class="cap" id="sintassi">
+<div class="num">02</div>
+<h2>La sintassi di PHP in breve</h2>
+<div class="grid2">
+<div class="card"><h4>Tag e istruzioni</h4>Il codice sta tra <code>&lt;?php</code> e <code>?&gt;</code> e può alternarsi all'HTML (<em>HTML embedded</em>). Ogni istruzione termina con <code>;</code>. <code>echo</code> invia testo e tag HTML all'output. PHP è <em>case sensitive</em>.</div>
+<div class="card"><h4>Variabili</h4>Iniziano con <code>$</code>; il tipo non si dichiara: lo decide il primo valore assegnato. Il <em>casting</em> esplicito si scrive <code>(int)</code>, <code>(float)</code>, <code>(string)</code>. <code>gettype()</code> dice il tipo, <code>isset()</code> se la variabile esiste e non è <code>NULL</code>.</div>
+<div class="card"><h4>Stringhe</h4>Si concatenano con il punto: <code>$a . $b</code>. Tra doppi apici le variabili vengono sostituite (<code>"Ciao $nome"</code>), tra apici singoli no.</div>
+<div class="card"><h4>Strutture di controllo</h4><code>if/else</code>, <code>switch</code>, <code>while</code>, <code>do…while</code>, <code>for</code> come in C; in più <code>foreach ($array as $chiave =&gt; $valore)</code> per scorrere gli array.</div>
+</div>
+<div class="libro"><b class="tag">Dal libro</b>Tag di apertura e chiusura, HTML embedded, XAMPP e document root <code>htdocs</code>, operatori, if, switch, while, for, foreach, controllo del tipo, casting, stringhe e concatenazione.<span class="rif">U4 L1, pp. 272–278. Array e array associativi: U4 L4, pp. 298–302. Funzioni utente e visibilità: U4 L2, pp. 281–287.</span></div>
+<div class="libro"><b class="tag">Dal libro</b>I dati dei form arrivano negli array associativi <code>$_POST</code> e <code>$_GET</code>: con GET i valori viaggiano nella query string, visibili nella barra degli indirizzi; con POST nel corpo della richiesta. Con la tecnica <em>postback</em> il form invia i dati alla stessa pagina (<code>$_SERVER['PHP_SELF']</code>) e <code>isset()</code> distingue la prima richiesta dall'invio.<span class="rif">U4 L3 «I dati provenienti dai Form», pp. 289–295.</span></div>
+</section>
+
+<!-- ===================================================== 3 -->
+<section class="cap" id="simulatore">
+<div class="num">03</div>
+<h2>Il simulatore dell'interprete PHP</h2>
+<p>A sinistra il codice compare riga per riga, a destra si vede cosa succede: l'output inviato al browser, l'HTML sorgente, le variabili in memoria e il database. Sotto, la spiegazione di ogni passo. Si avanza con <b>Avanti</b> (o il tasto →), si torna indietro con ←.</p>
+<div class="sim" id="sim">
+  <div class="sim-top">
+    <select id="sim-prog" aria-label="Programma"></select>
+    <span class="sp"></span>
+    <label><input type="checkbox" id="sim-tutto"> mostra tutto il codice</label>
+    <label>velocità <input type="range" id="sim-vel" min="600" max="4000" value="2200" step="100"></label>
+  </div>
+  <div class="tiers"><span class="tier" id="t-browser">Browser</span><span class="arr">→</span><span class="tier" id="t-web">Apache</span><span class="arr">→</span><span class="tier" id="t-php">PHP</span><span class="arr">→</span><span class="tier" id="t-db">MySQL</span><span class="req" id="sim-req">—</span></div>
+  <div class="split">
+    <div class="editor" id="sim-ed"><span class="fn" id="sim-fn"></span></div>
+    <div class="right">
+      <div class="tabs" role="tablist">
+        <button class="on" data-p="p-out">Browser</button><button data-p="p-src">Sorgente HTML</button><button data-p="p-var">Variabili</button><button data-p="p-db">Database</button>
+      </div>
+      <div class="pane on" id="p-out"><div class="browser"><div class="bar"><i></i><i></i><i></i><span id="sim-url">http://127.0.0.1/</span></div><div class="page" id="sim-page"></div></div></div>
+      <div class="pane" id="p-src"><pre class="src" id="sim-src"></pre></div>
+      <div class="pane" id="p-var"><div class="mem" id="sim-mem"></div></div>
+      <div class="pane" id="p-db"><div class="dbbox" id="sim-db"></div></div>
+    </div>
+  </div>
+  <div class="spieg"><div class="avatar">👨‍🏫</div><div class="txt" id="sim-nota"></div></div>
+  <div class="ctrl">
+    <button class="btn sec" id="sim-reset" title="Ricomincia">⟲</button>
+    <button class="btn sec" id="sim-prev">← Indietro</button>
+    <button class="btn" id="sim-next">Avanti →</button>
+    <button class="btn sec" id="sim-play">▶ Auto</button>
+    <div class="prog"><i id="sim-bar"></i></div>
+    <span class="cnt" id="sim-cnt">0/0</span>
+  </div>
+</div>
+<p style="font-size:.88rem;color:var(--muted)">Il simulatore esegue programmi preparati, non un vero interprete: i valori casuali del dado sono fissati per poter seguire tutti i passi. Per provare codice libero servono XAMPP in laboratorio o un sito come <em>onlinephp.io</em>.</p>
+</section>
+
+<!-- ===================================================== 4 -->
+<section class="cap" id="sql">
+<div class="num">04</div>
+<h2>Il linguaggio SQL</h2>
+<div class="grid2">
+<div class="card"><h4>DDL · definire i dati</h4><code>CREATE TABLE</code>, <code>ALTER TABLE</code>, <code>DROP TABLE</code>: struttura, tipi, chiavi primarie ed esterne.</div>
+<div class="card"><h4>DML · manipolare i dati</h4><code>INSERT INTO … VALUES</code>, <code>UPDATE … SET … WHERE</code>, <code>DELETE FROM … WHERE</code>. Senza <code>WHERE</code> si modificano o cancellano <em>tutte</em> le righe!</div>
+<div class="card"><h4>Interrogazioni</h4><code>SELECT</code> con <code>WHERE</code>, operatori di confronto, <code>IN</code>, <code>IS NULL</code>, <code>ORDER BY</code>; congiunzioni (<code>JOIN</code>); funzioni aggregate e <code>GROUP BY</code>.</div>
+</div>
+<h3>Anatomia di una SELECT</h3>
+<div class="anat"><span class="a1"><small>1 · colonne</small>SELECT nome, conta_pres</span><span class="a2"><small>2 · tabella</small>FROM users</span><span class="a3"><small>3 · filtro sulle righe</small>WHERE conta_pres &gt; 0</span><span class="a4"><small>4 · ordinamento</small>ORDER BY conta_pres DESC</span><span class="a5"><small>5 · fine</small>;</span></div>
+<p>Il DBMS legge la tabella (FROM), tiene solo le righe che rispettano la condizione (WHERE), sceglie le colonne (SELECT) e ordina il risultato (ORDER BY). Il risultato è a sua volta una tabella.</p>
+<div class="libro"><b class="tag">Dal libro</b>DDL e DML, creazione delle tabelle; il costrutto SELECT con operatori di confronto, aritmetici, IN e IS NULL; congiunzioni interne ed esterne; operatori aggregati e GROUP BY; query annidate.<span class="rif">U3 L1 p. 210, L2 p. 220, L3 p. 230, L4 p. 239, L5 p. 254.</span></div>
+
+<h3>Laboratorio: missioni SQL in un vero database</h3>
+<p>Il database <code>utenti</code> dell'esempio del libro gira qui nel browser (SQLite). Scegliete una missione, scrivete la query ed eseguitela: il sistema controlla se il risultato è giusto.</p>
+<div class="lab-sql" id="lab">
+  <div class="mis" id="mis"></div>
+  <p id="mis-testo" style="margin:.2em 0 .6em;font-weight:600"></p>
+  <textarea id="sql-in" spellcheck="false">SELECT * FROM users;</textarea>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button class="btn verde" id="sql-run">Esegui ▶</button>
+    <button class="btn sec" id="sql-sug">Suggerimento</button>
+    <button class="btn sec" id="sql-tab">Mostra le tabelle</button>
+  </div>
+  <div id="sql-esito"></div>
+  <div id="sql-ris"></div>
+</div>
+</section>
+
+<!-- ===================================================== 5 -->
+<section class="cap" id="mysql">
+<div class="num">05</div>
+<h2>PHP e MySQL con mysqli</h2>
+<p>Lo schema è sempre lo stesso: <strong>connessione → query → risultato → chiusura</strong>. Nel simulatore (programmi 6 e 7) potete seguirlo passo per passo.</p>
+<pre class="cb"><span class="t">&lt;?php</span>
+<span class="v">$con</span> = <span class="k">new</span> <span class="f">mysqli</span>(<span class="s">"localhost"</span>, <span class="s">"root"</span>, <span class="s">""</span>, <span class="s">"utenti"</span>);   <span class="c">// 1. connessione</span>
+<span class="k">if</span> (<span class="v">$con</span>-&gt;connect_errno) { <span class="k">die</span>(<span class="s">"Errore di connessione"</span>); }
+<span class="v">$sql</span> = <span class="s">"SELECT nome, conta_pres FROM users WHERE conta_pres &lt;&gt; 0"</span>;
+<span class="v">$ris</span> = <span class="v">$con</span>-&gt;<span class="f">query</span>(<span class="v">$sql</span>);                               <span class="c">// 2. query → resultset</span>
+<span class="k">echo</span> <span class="s">"Trovati: "</span> . <span class="v">$ris</span>-&gt;num_rows;                         <span class="c">// numero di righe</span>
+<span class="k">foreach</span> (<span class="v">$ris</span> <span class="k">as</span> <span class="v">$riga</span>) {                                  <span class="c">// 3. una riga alla volta</span>
+    <span class="k">echo</span> <span class="v">$riga</span>[<span class="s">'nome'</span>] . <span class="s">"&lt;br&gt;"</span>;                        <span class="c">//    array associativo</span>
+}
+<span class="v">$con</span>-&gt;<span class="f">close</span>();                                          <span class="c">// 4. chiusura</span>
+<span class="t">?&gt;</span></pre>
+<div class="wrap"><table class="t">
+<tr><th>Operazione</th><th>SQL</th><th>Dopo <code>$con-&gt;query($sql)</code></th></tr>
+<tr><td>Leggere</td><td><code>SELECT … FROM … WHERE …</code></td><td>resultset: <code>num_rows</code>, ciclo <code>foreach</code></td></tr>
+<tr><td>Inserire</td><td><code>INSERT INTO users (nome, pwd, conta_pres) VALUES (…)</code></td><td><code>$con-&gt;insert_id</code> (valore AUTO_INCREMENT)</td></tr>
+<tr><td>Modificare</td><td><code>UPDATE users SET … WHERE ID_utente = …</code></td><td><code>$con-&gt;affected_rows</code></td></tr>
+<tr><td>Cancellare</td><td><code>DELETE FROM users WHERE ID_utente = …</code></td><td><code>$con-&gt;affected_rows</code></td></tr>
+</table></div>
+<div class="libro"><b class="tag">Dal libro</b>MySQL come DBMS server, phpMyAdmin, connessione con <code>new mysqli(host, user, password, database)</code>, controllo degli errori, metodo <code>query()</code>, resultset, <code>num_rows</code>, lettura con <code>foreach</code>; esempi di lettura, inserimento, aggiornamento e cancellazione sulla tabella <code>users</code> con la tecnica postback. Nelle query i valori testuali vanno tra apici singoli, quelli numerici no.<span class="rif">U4 L8 «La connessione al database MySQL», pp. 335–344. Sessioni e cookie: U4 L5, p. 306.</span></div>
+</section>
+
+<!-- ===================================================== 6 -->
+<section class="cap" id="sicurezza">
+<div class="num">06</div>
+<h2>Attenzione: la SQL injection</h2>
+<p>Nel libro le query sono costruite <em>concatenando</em> le variabili, per esempio <code>"... WHERE nome = '$nome'"</code>. Funziona, ma se il valore arriva da un form l'utente può scrivere un pezzo di SQL. Provate:</p>
+<div class="lab-sql">
+<label style="font-weight:600">Nome inserito nel form: <input id="inj-in" value="sara" style="font:15px var(--mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line);width:min(320px,100%)"></label>
+<div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn sec" id="inj-a">Prova: ' OR '1'='1</button><button class="btn sec" id="inj-b">Prova: sara</button></div>
+<div class="q" style="font:14px var(--mono);background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px">$sql = "SELECT * FROM users WHERE nome = '<b id="inj-v" style="color:var(--red)">sara</b>'";</div>
+<p style="margin:.6em 0 .2em">Query che arriva a MySQL:</p>
+<div style="font:14px var(--mono);background:var(--sql-c);border-radius:8px;padding:10px" id="inj-q"></div>
+<p id="inj-esito" style="font-weight:700"></p>
+</div>
+<div class="nota"><strong>La soluzione: i prepared statement.</strong> La query viene inviata con un segnaposto <code>?</code> e il valore viaggia separato: per MySQL resta un dato, non diventa mai codice.
+<pre class="cb"><span class="v">$st</span> = <span class="v">$con</span>-&gt;<span class="f">prepare</span>(<span class="s">"SELECT * FROM users WHERE nome = ?"</span>);
+<span class="v">$st</span>-&gt;<span class="f">bind_param</span>(<span class="s">"s"</span>, <span class="v">$nome</span>);     <span class="c">// "s" = stringa, "i" = intero</span>
+<span class="v">$st</span>-&gt;<span class="f">execute</span>();
+<span class="v">$ris</span> = <span class="v">$st</span>-&gt;<span class="f">get_result</span>();</pre>
+Lo stesso con PDO si vede nel libro di TPSIT (vol. 3, U4 L3 «La connessione a MySQL con PDO», p. 276). Le password nel database non si salvano in chiaro: <code>password_hash()</code> e <code>password_verify()</code>.</div>
+</section>
+
+<!-- ===================================================== 7 -->
+<section class="cap" id="video">
+<div class="num">07</div>
+<h2>Video di approfondimento</h2>
+<p>Video in italiano da YouTube. Prima di proiettarlo potete scegliere da che minuto a che minuto mostrarlo (formato <code>min:sec</code>): l'impostazione resta salvata in questo browser.</p>
+<div class="vgrid" id="vgrid"></div>
+<p style="font-size:.85rem;color:var(--muted)">I video sono di canali esterni: guardateli prima della lezione per scegliere la parte giusta. Se un video non si apre nella pagina, usate il link «Apri su YouTube».</p>
+</section>
+
+<!-- ===================================================== 8 -->
+<section class="cap" id="cruciverba">
+<div class="num">08</div>
+<h2>Ripasso: il cruciverba</h2>
+<p>Parole e comandi della lezione. Fate clic su una definizione o su una casella e scrivete; «Nuovo» crea un cruciverba diverso con altre parole.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cw-check">Controlla</button><button class="btn sec" id="cw-hint">Una lettera</button><button class="btn sec" id="cw-sol">Soluzione</button><button class="btn sec" id="cw-new">Nuovo</button><span id="cw-msg" style="align-self:center;font-weight:700"></span></div>
+<div class="cw-wrap"><div class="cw" id="cw"></div><div class="clues"><h4>Orizzontali</h4><ol id="cw-a"></ol><h4>Verticali</h4><ol id="cw-d"></ol></div></div>
+</section>
+
+<!-- ===================================================== 9 -->
+<section class="cap" id="gioco">
+<div class="num">09</div>
+<h2>Ripasso: il Trivial della 5A</h2>
+<p>Un gioco da tavolo per squadre, da proiettare sulla LIM: si tira il dado, si avanza sul percorso e si risponde alle domande della categoria della casella. Chi risponde giusto su una casella «spicchio» conquista lo spicchio di quel colore. Le domande stanno in file separati, quindi lo stesso gioco funziona per altre materie.</p>
+<a class="gioco-link" href="../../Giochi/Trivial/trivial.html?mazzo=php-database"><span class="ico">🎲</span><span><b>Gioca: PHP e database</b>48 domande in 6 categorie: basi di dati, DDL e DML, SELECT e JOIN, sintassi PHP, form e sessioni, PHP + MySQL.</span></a>
+</section>
+
+<!-- ===================================================== 10 -->
+<section class="cap" id="compito">
+<div class="num">10</div>
+<h2>Esercizi e laboratorio</h2>
+<ol class="dom">
+<li>Con XAMPP create il database <code>utenti</code> e la tabella <code>users</code> (<code>ID_utente</code> INT AUTO_INCREMENT PRIMARY KEY, <code>nome</code> VARCHAR(30), <code>pwd</code> VARCHAR(255), <code>conta_pres</code> INT) e scrivete <code>elenco.php</code> come nel programma 6 del simulatore.</li>
+<li>Con la tecnica postback scrivete <code>nuovo.php</code>: al primo accesso mostra il form, all'invio inserisce l'utente e mostra <code>insert_id</code>. Usate un prepared statement.</li>
+<li>Aggiungete a <code>elenco.php</code> un link «+1» per ogni utente che richiama <code>presenza.php?id=…</code> (metodo GET) e aumenta <code>conta_pres</code>.</li>
+<li>Scrivete la query che mostra il nome dell'utente con più presenze, prima con <code>ORDER BY … LIMIT 1</code> e poi con una query annidata.</li>
+<li>Domande: che differenza c'è tra GET e POST? Perché il browser non vede il codice PHP? Che cosa contiene <code>$ris</code> dopo <code>$con-&gt;query()</code>? Perché è pericoloso concatenare i valori del form nella query?</li>
+</ol>
+<div class="libro"><b class="tag">Dal libro</b>Altri esercizi nelle «Verifica… le competenze» di U4 L1 (p. 279), L3 (p. 296) e L8 (p. 345); per la seconda prova d'esame vedi l'Unità 5 (Car pooling, p. 360; Eventi dal vivo, p. 374).</div>
+</section>
+</main>
+
+<footer>Prof. Alessandro Messina · Liceo Tecnologico G. Galilei, Albenga · Informatica 5A, a.s. 2026/27.<br>
+Riferimento: P. Camagni, R. Nikolassy, <em>Database SQL &amp; php</em>, Hoepli 2018 – Unità 3 e 4. Video: canali YouTube indicati in ciascuna scheda.</footer>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* =====================================================================
+   1. FLUSSO DELLA RICHIESTA
+   ===================================================================== */
+(function(){
+  const passi = [
+    {n:"n-client", f:"f1", from:[95,132], to:[340,132], t:"<b>1.</b> Il browser chiede al web server la pagina <code>elenco.php</code> (request)."},
+    {n:"n-web", f:"f2", from:[340,132], to:[595,57], t:"<b>2.</b> Apache vede l'estensione <code>.php</code> e passa il file all'interprete PHP."},
+    {n:"n-php", f:"f3", from:[595,57], to:[805,132], t:"<b>3.</b> L'interprete esegue lo script e invia una query SQL al database."},
+    {n:"n-db", f:"f4", from:[805,132], to:[640,70], t:"<b>4.</b> MySQL restituisce le righe richieste (resultset)."},
+    {n:"n-php", f:"f5", from:[595,57], to:[340,132], t:"<b>5.</b> L'interprete ha sostituito il codice PHP con HTML e restituisce la pagina ad Apache."},
+    {n:"n-web", f:"f6", from:[340,132], to:[95,132], t:"<b>6.</b> Apache invia al browser solo HTML (response): il codice PHP resta sul server."}
+  ];
+  let i = -1, timer = null;
+  const pkt = $("#pkt");
+  function mostra(k){
+    document.querySelectorAll("#flowsvg .nodo, #flowsvg .freccia").forEach(e => e.classList.remove("on"));
+    if (k < 0) { pkt.setAttribute("opacity","0"); return; }
+    const p = passi[k];
+    document.getElementById(p.n).classList.add("on");
+    document.getElementById(p.f).classList.add("on");
+    $("#flow-cap").innerHTML = p.t;
+    const path = document.getElementById(p.f), L = path.getTotalLength(), t0 = performance.now();
+    pkt.setAttribute("opacity","1");
+    (function anim(t){
+      const q = Math.min(1,(t - t0)/900), pt = path.getPointAtLength(q * L);
+      pkt.setAttribute("cx", pt.x); pkt.setAttribute("cy", pt.y);
+      if (q < 1) requestAnimationFrame(anim);
+    })(t0);
+  }
+  $("#flow-step").onclick = () => { clearInterval(timer); i = (i + 1) % passi.length; mostra(i); };
+  $("#flow-go").onclick = () => {
+    clearInterval(timer); i = 0; mostra(0);
+    timer = setInterval(() => { i++; if (i >= passi.length) { clearInterval(timer); return; } mostra(i); }, 1800);
+  };
+})();
+
+/* =====================================================================
+   2. SIMULATORE DELL'INTERPRETE
+   Ogni passo: l = riga eseguita (1-based), n = spiegazione,
+   o = HTML aggiunto all'output, v = variabili {nome:[valore,tipo]} (null = cancella),
+   t = livello attivo, req = richiesta HTTP, reset = nuova richiesta (output vuoto),
+   db = {sel:[id], ins:{…}, upd:[id,{…}], del:id, cur:id}, q = query inviata, conn = stato connessione
+   ===================================================================== */
+const UTENTI = [
+  {ID_utente:1, nome:"admin", pwd:"••••", conta_pres:3},
+  {ID_utente:2, nome:"luca",  pwd:"••••", conta_pres:0},
+  {ID_utente:3, nome:"sara",  pwd:"••••", conta_pres:5},
+  {ID_utente:4, nome:"marco", pwd:"••••", conta_pres:2},
+  {ID_utente:5, nome:"giulia",pwd:"••••", conta_pres:0}
+];
+const PROGRAMMI = [
+{ titolo:"1 · Salve Mondo: PHP dentro l'HTML", file:"salve.php", url:"http://127.0.0.1/salve.php", pag:"U4 L1, p. 272",
+  codice:[
+'<!DOCTYPE html>',
+'<html>',
+'<body>',
+'<h1>La mia prima pagina</h1>',
+'<?php',
+'  echo "<b>Salve Mondo</b>";',
+'?>',
+'<p>Fine della pagina</p>',
+'</body>',
+'</html>'],
+  passi:[
+  {l:1, t:"browser", req:"GET /salve.php", n:"Il browser chiede <code>salve.php</code>. Il file è nella cartella <code>c:\\xampp\\htdocs</code> (document root di XAMPP) e Apache lo passa all'interprete PHP."},
+  {l:2, t:"php", n:"L'interprete legge il file dall'alto verso il basso. Tutto ciò che è <em>fuori</em> dai tag PHP è HTML e viene copiato così com'è nell'output."},
+  {l:4, t:"php", o:"<h1>La mia prima pagina</h1>", n:"Anche il titolo <code>&lt;h1&gt;</code> è HTML statico: finisce direttamente nella risposta."},
+  {l:5, t:"php", n:"<code>&lt;?php</code> è il tag di apertura: da qui l'interprete <strong>esegue</strong> le istruzioni invece di copiarle."},
+  {l:6, t:"php", o:"<b>Salve Mondo</b>", n:"<code>echo</code> scrive nell'output la stringa tra virgolette, tag <code>&lt;b&gt;</code> compreso. L'istruzione termina con <code>;</code>."},
+  {l:7, t:"php", n:"<code>?&gt;</code> chiude il blocco PHP: si torna a copiare HTML."},
+  {l:8, t:"php", o:"<p>Fine della pagina</p>", n:"Si possono alternare più volte HTML e PHP nella stessa pagina."},
+  {l:10, t:"browser", n:"La pagina è pronta: Apache la invia al browser. Aprite la scheda <b>Sorgente HTML</b>: del codice PHP non c'è traccia, il browser riceve solo HTML."}
+  ]},
+{ titolo:"2 · Variabili, stringhe e casting", file:"variabili.php", url:"http://127.0.0.1/variabili.php", pag:"U4 L1, pp. 274–277",
+  codice:[
+'<?php',
+'$a = "infor";',
+'$b = "matica";',
+'$c = $a . $b;',
+'echo "Le stringhe concatenate producono: $c<br>";',
+'$n = 25.54;',
+'$numero = (int) $n;',
+'echo "Casting: $n diventa $numero<br>";',
+'$x = 10;',
+'$x += 3;',
+'echo "x vale $x ed è di tipo " . gettype($x);',
+'?>'],
+  passi:[
+  {l:1, t:"php", req:"GET /variabili.php", n:"Inizia il blocco PHP."},
+  {l:2, t:"php", v:{"$a":["infor","string"]}, n:"Le variabili iniziano con <code>$</code> e non si dichiarano: il tipo (qui <em>string</em>) dipende dal valore assegnato."},
+  {l:3, t:"php", v:{"$b":["matica","string"]}, n:"Seconda stringa. Attenzione: PHP è case sensitive, <code>$b</code> e <code>$B</code> sono variabili diverse."},
+  {l:4, t:"php", v:{"$c":["informatica","string"]}, n:"Il <strong>punto</strong> concatena le stringhe (in C++ e Java si usava il +)."},
+  {l:5, t:"php", o:"Le stringhe concatenate producono: informatica<br>", n:"Tra <em>doppi apici</em> la variabile <code>$c</code> viene sostituita dal suo valore. Con gli apici singoli si vedrebbe il testo <code>$c</code>."},
+  {l:6, t:"php", v:{"$n":["25.54","float"]}, n:"Un numero con la virgola: tipo <em>float</em>."},
+  {l:7, t:"php", v:{"$numero":["25","integer"]}, n:"Casting esplicito: <code>(int)</code> tronca la parte decimale."},
+  {l:8, t:"php", o:"Casting: 25.54 diventa 25<br>", n:"Nella stringa i numeri vengono convertiti automaticamente in testo."},
+  {l:9, t:"php", v:{"$x":["10","integer"]}, n:"Nuova variabile intera."},
+  {l:10, t:"php", v:{"$x":["13","integer"]}, n:"<code>$x += 3</code> equivale a <code>$x = $x + 3</code>; esiste anche <code>.=</code> per le stringhe."},
+  {l:11, t:"php", o:"x vale 13 ed è di tipo integer", n:"<code>gettype()</code> restituisce il tipo della variabile come stringa."},
+  {l:12, t:"browser", n:"Fine dello script: il browser riceve tre righe di testo HTML."}
+  ]},
+{ titolo:"3 · Ciclo while: il lancio del dado", file:"dado.php", url:"http://127.0.0.1/dado.php", pag:"U4 L1, p. 275 (esempio CicloWhile)",
+  codice:[
+'<?php',
+'$somma = 0;',
+'echo "<table border=\'1\'><tr>";',
+'while ($somma < 20) {',
+'  $NumeroCasuale = rand(1, 6);',
+'  echo "<td>$NumeroCasuale</td>";',
+'  $somma = $somma + $NumeroCasuale;',
+'}',
+'echo "</tr></table>";',
+'echo "Totale: $somma";',
+'?>'],
+  passi:(function(){
+    const lanci = [4,6,2,5,3]; const P = [
+      {l:1, t:"php", req:"GET /dado.php", n:"Come nell'esempio del libro simuliamo un dado. Nel libro il ciclo continua finché la somma è minore di 90: qui usiamo 20 per seguire tutti i passi."},
+      {l:2, t:"php", v:{"$somma":["0","integer"]}, n:"L'accumulatore parte da zero."},
+      {l:3, t:"php", o:"<table border='1'><tr>", n:"<code>echo</code> può scrivere anche tag HTML: qui apriamo una tabella con il bordo. Gli apici singoli dentro i doppi non creano problemi."}];
+    let s = 0;
+    lanci.forEach((d,i) => {
+      P.push({l:4, t:"php", n:`Condizione: <code>$somma &lt; 20</code> → ${s} &lt; 20 è <b>vera</b>, si entra nel ciclo (giro ${i+1}).`});
+      P.push({l:5, t:"php", v:{"$NumeroCasuale":[String(d),"integer"]}, n:`<code>rand(1, 6)</code> genera un intero casuale tra 1 e 6: esce <b>${d}</b>.`});
+      P.push({l:6, t:"php", o:`<td>${d}</td>`, n:"Una nuova cella della tabella."});
+      s += d;
+      P.push({l:7, t:"php", v:{"$somma":[String(s),"integer"]}, n:`La somma diventa ${s - d} + ${d} = <b>${s}</b>.`});
+    });
+    P.push({l:4, t:"php", n:`Condizione: ${s} &lt; 20 è <b>falsa</b>: il ciclo termina e si salta dopo la graffa chiusa.`});
+    P.push({l:9, t:"php", o:"</tr></table>", n:"Chiudiamo la riga e la tabella."});
+    P.push({l:10, t:"php", o:`Totale: ${s}`, n:"Stampiamo il totale. Ricaricando la pagina i numeri cambierebbero: è una pagina dinamica."});
+    P.push({l:11, t:"browser", n:"Il browser riceve una tabella HTML con 5 celle. Il ciclo <code>while</code> è a controllo iniziale: se la condizione fosse falsa subito, non verrebbe eseguito nemmeno una volta."});
+    return P;
+  })()},
+{ titolo:"4 · Form e tecnica postback", file:"saluto.php", url:"http://127.0.0.1/saluto.php", pag:"U4 L3, pp. 289–293",
+  codice:[
+'<?php',
+'if (!isset($_POST[\'invia\'])) {',
+'?>',
+'  <form method="post" action="<?php echo $_SERVER[\'PHP_SELF\']; ?>">',
+'    Nome: <input type="text" name="nome">',
+'    <input type="submit" name="invia" value="Invia">',
+'  </form>',
+'<?php',
+'} else {',
+'  $nome = $_POST[\'nome\'];',
+'  echo "<h2>Ciao $nome!</h2>";',
+'  echo "I dati sono arrivati con il metodo POST.";',
+'}',
+'?>'],
+  passi:[
+  {l:1, t:"browser", req:"GET /saluto.php", n:"<b>Prima richiesta</b>: lo studente apre la pagina dal link, quindi con il metodo GET e senza dati."},
+  {l:2, t:"php", v:{"$_POST":["[ ] (vuoto)","array"]}, n:"<code>isset($_POST['invia'])</code> è falso perché non è stato premuto nessun pulsante: con il <code>!</code> la condizione diventa vera."},
+  {l:3, t:"php", n:"Si chiude il blocco PHP ma siamo ancora dentro l'<code>if</code>: l'HTML che segue viene inviato solo se la condizione è vera."},
+  {l:4, t:"php", o:"<form onsubmit='return false'>", n:"L'<code>action</code> è la pagina stessa, letta da <code>$_SERVER['PHP_SELF']</code>: è la <strong>tecnica postback</strong>, form ed elaborazione nella stessa pagina."},
+  {l:5, t:"php", o:"Nome: <input value='Giulia' style='font:inherit'> ", n:"Casella di testo con <code>name=\"nome\"</code>: il nome diventerà la chiave in <code>$_POST</code>."},
+  {l:6, t:"php", o:"<button type='button'>Invia</button></form>", n:"Il pulsante si chiama <code>invia</code>: quando viene premuto, anche lui viene inviato."},
+  {l:14, t:"browser", n:"Il browser mostra il form. Lo studente scrive <b>Giulia</b> e preme <b>Invia</b>…"},
+  {l:1, t:"web", reset:true, req:"POST /saluto.php · nome=Giulia&invia=Invia", v:{"$_POST":["['nome'=>'Giulia', 'invia'=>'Invia']","array"]}, n:"<b>Seconda richiesta</b>: il browser invia la stessa pagina con il metodo POST. I campi viaggiano nel corpo della richiesta, non nella barra degli indirizzi."},
+  {l:2, t:"php", n:"Ora <code>$_POST['invia']</code> esiste: <code>!isset(…)</code> è falso, si salta al ramo <code>else</code>."},
+  {l:9, t:"php", n:"Ramo <code>else</code>: elaboriamo i dati ricevuti."},
+  {l:10, t:"php", v:{"$nome":["Giulia","string"]}, n:"Leggiamo il campo dall'array associativo <code>$_POST</code> usando il <code>name</code> della casella."},
+  {l:11, t:"php", o:"<h2>Ciao Giulia!</h2>", n:"Stampiamo il saluto."},
+  {l:12, t:"php", o:"I dati sono arrivati con il metodo POST.", n:"Con <code>method=\"get\"</code> avremmo letto <code>$_GET['nome']</code> e l'URL sarebbe stato <code>saluto.php?nome=Giulia&amp;invia=Invia</code> (query string)."},
+  {l:14, t:"browser", n:"Fine: una sola pagina, due comportamenti diversi a seconda della richiesta."}
+  ]},
+{ titolo:"5 · Array associativo e foreach", file:"carrello.php", url:"http://127.0.0.1/carrello.php", pag:"U4 L4, pp. 298–302; foreach U4 L1 p. 276",
+  codice:[
+'<?php',
+'$prezzi = array("penna" => 1.5, "quaderno" => 2.8, "zaino" => 35);',
+'$totale = 0;',
+'foreach ($prezzi as $articolo => $prezzo) {',
+'  echo "$articolo: $prezzo €<br>";',
+'  $totale += $prezzo;',
+'}',
+'echo "<b>Totale: $totale €</b>";',
+'?>'],
+  passi:(function(){
+    const P = [
+      {l:1, t:"php", req:"GET /carrello.php", n:"Un carrello della spesa con un array associativo."},
+      {l:2, t:"php", v:{"$prezzi":["['penna'=>1.5, 'quaderno'=>2.8, 'zaino'=>35]","array"]}, n:"In un array <strong>associativo</strong> le chiavi sono stringhe (<code>\"penna\"</code>) invece che indici numerici. <code>=&gt;</code> associa chiave e valore."},
+      {l:3, t:"php", v:{"$totale":["0","integer"]}, n:"Accumulatore del totale."}];
+    const voci = [["penna",1.5],["quaderno",2.8],["zaino",35]]; let tot = 0;
+    voci.forEach(([a,p],i) => {
+      P.push({l:4, t:"php", v:{"$articolo":[a,"string"],"$prezzo":[String(p), Number.isInteger(p)?"integer":"float"]}, n:`<code>foreach</code> prende l'elemento ${i+1}: la chiave va in <code>$articolo</code>, il valore in <code>$prezzo</code>.`});
+      P.push({l:5, t:"php", o:`${a}: ${p} €<br>`, n:"Stampiamo la coppia chiave-valore."});
+      tot = Math.round((tot + p)*10)/10;
+      P.push({l:6, t:"php", v:{"$totale":[String(tot), "float"]}, n:`Il totale diventa ${tot}.`});
+    });
+    P.push({l:4, t:"php", n:"Non ci sono altri elementi: il ciclo <code>foreach</code> termina da solo, senza contatore."});
+    P.push({l:8, t:"php", o:"<b>Totale: 39.3 €</b>", n:"Stampiamo il totale. È la stessa tecnica con cui leggeremo le righe del database: ogni riga sarà un array associativo."});
+    P.push({l:9, t:"browser", n:"Fine dello script."});
+    return P;
+  })()},
+{ titolo:"6 · Leggere da MySQL (SELECT)", file:"elenco.php", url:"http://127.0.0.1/elenco.php", pag:"U4 L8, pp. 336–338", db:true,
+  codice:[
+'<?php',
+'$con = new mysqli("localhost", "root", "", "utenti");',
+'if ($con->connect_errno) {',
+'  die("Errore di connessione");',
+'}',
+'$sql = "SELECT nome, conta_pres FROM users WHERE conta_pres <> 0";',
+'$ris = $con->query($sql);',
+'echo "Trovati: " . $ris->num_rows . "<br>";',
+'foreach ($ris as $riga) {',
+'  echo $riga[\'nome\'] . " - " . $riga[\'conta_pres\'] . "<br>";',
+'}',
+'$con->close();',
+'?>'],
+  passi:(function(){
+    const P = [
+      {l:1, t:"php", req:"GET /elenco.php", n:"Leggiamo dalla tabella <code>users</code> del database <code>utenti</code>, come nell'esempio del libro. Aprite la scheda <b>Database</b>."},
+      {l:2, t:"db", conn:"connesso a utenti@localhost", v:{"$con":["oggetto mysqli","object"]}, n:"<code>new mysqli(host, utente, password, database)</code> crea l'oggetto connessione. Con XAMPP l'utente è <code>root</code> senza password (solo in laboratorio!)."},
+      {l:3, t:"php", n:"<code>connect_errno</code> vale 0 se la connessione è riuscita: la condizione è falsa e non si esegue <code>die()</code>. Il libro usa la funzione equivalente <code>mysqli_connect_errno()</code>."},
+      {l:6, t:"php", v:{"$sql":["SELECT nome, conta_pres FROM users WHERE conta_pres <> 0","string"]}, n:"La query SQL è una normale stringa PHP. <code>&lt;&gt;</code> significa «diverso da»."},
+      {l:7, t:"db", q:"SELECT nome, conta_pres FROM users WHERE conta_pres <> 0", db:{sel:[1,3,4]}, v:{"$ris":["resultset (3 righe)","object"]}, n:"<code>query()</code> invia il comando a MySQL e restituisce un <strong>resultset</strong>: le righe evidenziate rispettano la condizione."},
+      {l:8, t:"php", o:"Trovati: 3<br>", n:"La proprietà <code>num_rows</code> contiene il numero di righe del risultato."}];
+    [[1,"admin",3],[3,"sara",5],[4,"marco",2]].forEach(([id,nm,cp]) => {
+      P.push({l:9, t:"php", db:{sel:[1,3,4],cur:id}, v:{"$riga":[`['nome'=>'${nm}', 'conta_pres'=>${cp}]`,"array"]}, n:`<code>foreach</code> estrae la riga successiva in <code>$riga</code>, un array associativo con i nomi dei campi come chiavi.`});
+      P.push({l:10, t:"php", db:{sel:[1,3,4],cur:id}, o:`${nm} - ${cp}<br>`, n:`Stampiamo i campi con <code>$riga['nome']</code> e <code>$riga['conta_pres']</code>.`});
+    });
+    P.push({l:12, t:"db", conn:"connessione chiusa", v:{"$con":["(chiusa)","object"]}, n:"<code>close()</code> libera la connessione: il libro raccomanda di chiuderla sempre per non sovraccaricare il server."});
+    P.push({l:13, t:"browser", n:"Il browser riceve l'elenco in HTML. Gli utenti con zero presenze (luca, giulia) sono stati esclusi dalla <code>WHERE</code>."});
+    return P;
+  })()},
+{ titolo:"7 · Inserire, modificare, cancellare", file:"gestione.php", url:"http://127.0.0.1/gestione.php", pag:"U4 L8, pp. 338–344", db:true,
+  codice:[
+'<?php',
+'$con = new mysqli("localhost", "root", "", "utenti");',
+'$nome = "elena";   // di solito arriva da $_POST[\'nome\']',
+'$sql = "INSERT INTO users (nome, pwd, conta_pres) VALUES (\'$nome\', \'xyz\', 0)";',
+'$con->query($sql);',
+'echo "Inserito con ID " . $con->insert_id . "<br>";',
+'$sql = "UPDATE users SET conta_pres = conta_pres + 1 WHERE ID_utente = 2";',
+'$con->query($sql);',
+'echo "Righe modificate: " . $con->affected_rows . "<br>";',
+'$sql = "DELETE FROM users WHERE ID_utente = 5";',
+'$con->query($sql);',
+'echo "Righe cancellate: " . $con->affected_rows;',
+'$con->close();',
+'?>'],
+  passi:[
+  {l:1, t:"php", req:"GET /gestione.php", n:"Le tre operazioni che modificano i dati (DML) con lo stesso metodo <code>query()</code>."},
+  {l:2, t:"db", conn:"connesso a utenti@localhost", v:{"$con":["oggetto mysqli","object"]}, n:"Connessione al database."},
+  {l:3, t:"php", v:{"$nome":["elena","string"]}, n:"Nel libro il valore arriva dal form con la tecnica postback; qui lo scriviamo direttamente."},
+  {l:4, t:"php", v:{"$sql":["INSERT INTO users (nome, pwd, conta_pres) VALUES ('elena', 'xyz', 0)","string"]}, n:"I valori testuali vanno tra <strong>apici singoli</strong> dentro la query, quelli numerici no. <code>ID_utente</code> non si scrive: è AUTO_INCREMENT."},
+  {l:5, t:"db", q:"INSERT INTO users (nome, pwd, conta_pres) VALUES ('elena', 'xyz', 0)", db:{ins:{ID_utente:6,nome:"elena",pwd:"••••",conta_pres:0}}, n:"MySQL aggiunge la riga e assegna automaticamente <code>ID_utente = 6</code>."},
+  {l:6, t:"php", o:"Inserito con ID 6<br>", n:"<code>insert_id</code> contiene il valore AUTO_INCREMENT appena generato."},
+  {l:7, t:"php", v:{"$sql":["UPDATE users SET conta_pres = conta_pres + 1 WHERE ID_utente = 2","string"]}, n:"<code>UPDATE … SET … WHERE</code>: la <code>WHERE</code> sceglie quali righe modificare. Senza, si modificherebbero tutte!"},
+  {l:8, t:"db", q:"UPDATE users SET conta_pres = conta_pres + 1 WHERE ID_utente = 2", db:{upd:[2,{conta_pres:1}]}, n:"La riga di luca passa da 0 a 1 presenze."},
+  {l:9, t:"php", o:"Righe modificate: 1<br>", n:"<code>affected_rows</code> dice quante righe sono state toccate dall'ultima query."},
+  {l:10, t:"php", v:{"$sql":["DELETE FROM users WHERE ID_utente = 5","string"]}, n:"<code>DELETE FROM … WHERE</code> cancella le righe che rispettano la condizione."},
+  {l:11, t:"db", q:"DELETE FROM users WHERE ID_utente = 5", db:{del:5}, n:"La riga con ID 5 viene cancellata. L'ID 5 non verrà riutilizzato dall'AUTO_INCREMENT."},
+  {l:12, t:"php", o:"Righe cancellate: 1", n:"Anche qui <code>affected_rows</code> vale 1."},
+  {l:13, t:"db", conn:"connessione chiusa", n:"Chiusura della connessione."},
+  {l:14, t:"browser", n:"Nel libro ogni operazione ha la sua pagina (<code>Inserisci_mysql.php</code>, <code>Aggiorna_mysql.php</code>, <code>Cancella_mysql.php</code>) con un form in postback."}
+  ]},
+{ titolo:"8 · SQL injection e prepared statement", file:"login.php", url:"http://127.0.0.1/login.php", pag:"approfondimento (vedi sez. 6)", db:true,
+  codice:[
+'<?php',
+'$con = new mysqli("localhost", "root", "", "utenti");',
+'$nome = $_POST[\'nome\'];   // l\'utente ha scritto: \' OR \'1\'=\'1',
+'$sql = "SELECT * FROM users WHERE nome = \'$nome\'";',
+'$ris = $con->query($sql);',
+'echo "Versione insicura: " . $ris->num_rows . " righe<br>";',
+'// versione sicura',
+'$st = $con->prepare("SELECT * FROM users WHERE nome = ?");',
+'$st->bind_param("s", $nome);',
+'$st->execute();',
+'$ris = $st->get_result();',
+'echo "Versione sicura: " . $ris->num_rows . " righe";',
+'?>'],
+  passi:[
+  {l:1, t:"web", req:"POST /login.php · nome=' OR '1'='1", n:"Un form chiede il nome. Un utente malintenzionato scrive <code>' OR '1'='1</code>."},
+  {l:2, t:"db", conn:"connesso a utenti@localhost", v:{"$con":["oggetto mysqli","object"]}, n:"Connessione."},
+  {l:3, t:"php", v:{"$nome":["' OR '1'='1","string"]}, n:"Il valore arriva da <code>$_POST</code> senza controlli."},
+  {l:4, t:"php", v:{"$sql":["SELECT * FROM users WHERE nome = '' OR '1'='1'","string"]}, n:"Concatenando, l'apice scritto dall'utente <strong>chiude</strong> la stringa SQL e aggiunge una condizione sempre vera."},
+  {l:5, t:"db", q:"SELECT * FROM users WHERE nome = '' OR '1'='1'", db:{sel:[1,2,3,4,5]}, v:{"$ris":["resultset (5 righe)","object"]}, n:"<b>Tutte</b> le righe sono restituite: con una pagina di login l'attaccante entrerebbe senza password."},
+  {l:6, t:"php", o:"Versione insicura: 5 righe<br>", n:"Ecco il problema della concatenazione."},
+  {l:8, t:"db", q:"PREPARE: SELECT * FROM users WHERE nome = ?", v:{"$st":["prepared statement","object"]}, n:"<code>prepare()</code> invia a MySQL la query con il segnaposto <code>?</code>: la struttura della query è fissata prima di conoscere il dato."},
+  {l:9, t:"php", n:"<code>bind_param(\"s\", $nome)</code> collega il valore al segnaposto come stringa (<code>s</code>); per un intero si usa <code>i</code>."},
+  {l:10, t:"db", q:"EXECUTE con nome = \"' OR '1'='1\"", db:{sel:[]}, n:"MySQL cerca un utente che si chiama letteralmente <code>' OR '1'='1</code>: nessuno."},
+  {l:11, t:"php", v:{"$ris":["resultset (0 righe)","object"]}, n:"<code>get_result()</code> restituisce il resultset come con <code>query()</code>."},
+  {l:12, t:"php", o:"Versione sicura: 0 righe", n:"Il dato resta un dato. Regola: <strong>mai</strong> concatenare nella query valori che arrivano dall'utente."},
+  {l:13, t:"browser", n:"Fine. Provate anche l'esempio interattivo nella sezione 6."}
+  ]}
+];
+
+(function(){
+  const sel = $("#sim-prog"), ed = $("#sim-ed");
+  PROGRAMMI.forEach((p,i) => { const o = document.createElement("option"); o.value = i; o.textContent = p.titolo; sel.appendChild(o); });
+  let P = null, k = 0, mostrate = 0, play = null, typing = null;
+
+  function evid(s){ // evidenziazione semplice del codice PHP
+    let h = esc(s);
+    h = h.replace(/(\/\/.*)$/, '<span class="c">$1</span>');
+    h = h.replace(/(&lt;\?php|\?&gt;)/g, '<span class="t">$1</span>');
+    return h;
+  }
+  function caricaProgramma(i){
+    stop(); P = PROGRAMMI[i]; k = 0; mostrate = 0;
+    $("#sim-fn").textContent = P.file;
+    ed.querySelectorAll(".ln").forEach(e => e.remove());
+    P.codice.forEach((riga,j) => {
+      const d = document.createElement("div"); d.className = "ln hid"; d.dataset.i = j + 1;
+      d.innerHTML = `<span class="n">${j+1}</span><span class="cd"></span>`;
+      d.querySelector(".cd").dataset.full = riga;
+      ed.appendChild(d);
+    });
+    document.querySelector('.tabs button[data-p="p-db"]').style.display = P.db ? "" : "none";
+    if (!P.db && document.querySelector('.tabs .on').dataset.p === "p-db") scheda("p-out");
+    vaiA(0, false);
+  }
+  function stato(fino){ // ricalcola lo stato applicando i passi 0..fino-1
+    const s = {out:"", vars:{}, db:UTENTI.map(r => ({...r})), conn:"non connesso", q:"", req:"—", t:null, flags:{}, ultimoOut:""};
+    for (let j = 0; j < fino; j++){
+      const st = P.passi[j], ultimo = (j === fino - 1);
+      if (st.reset) s.out = "";
+      if (st.req) s.req = st.req;
+      if (st.o) { s.out += st.o; if (ultimo) s.ultimoOut = st.o; }
+      if (st.v) for (const [n,val] of Object.entries(st.v)) { if (val === null) delete s.vars[n]; else s.vars[n] = {v:val[0], ty:val[1], j}; }
+      if (st.conn) s.conn = st.conn;
+      if (st.q) s.q = st.q;
+      s.flags = {};
+      if (st.db){
+        const d = st.db;
+        if (d.sel) d.sel.forEach(id => s.flags[id] = "sel");
+        if (d.cur) s.flags["cur"] = d.cur;
+        if (d.ins){ s.db.push({...d.ins}); s.flags[d.ins.ID_utente] = "ins"; }
+        if (d.upd){ const r = s.db.find(x => x.ID_utente === d.upd[0]); Object.assign(r, d.upd[1]); s.flags[d.upd[0]] = "upd"; }
+        if (d.del){ if (ultimo) s.flags[d.del] = "del"; else s.db = s.db.filter(x => x.ID_utente !== d.del); }
+      }
+      // la riga cancellata sparisce al passo successivo
+      if (j > 0 && P.passi[j-1].db && P.passi[j-1].db.del && j < fino) s.db = s.db.filter(x => x.ID_utente !== P.passi[j-1].db.del);
+      s.t = st.t;
+    }
+    return s;
+  }
+  function vaiA(nuovo, anima){
+    stopTyping();
+    k = Math.max(0, Math.min(nuovo, P.passi.length));
+    const s = stato(k), st = k > 0 ? P.passi[k-1] : null, riga = st ? st.l : 0;
+    const tutto = $("#sim-tutto").checked;
+    const daMostrare = tutto ? P.codice.length : Math.max(riga, ...P.passi.slice(0,k).map(x => x.l), 0);
+    // righe di codice
+    const righe = ed.querySelectorAll(".ln"), nuove = [];
+    righe.forEach((r,j) => {
+      const cd = r.querySelector(".cd"), vis = j < daMostrare;
+      r.classList.toggle("cur", j + 1 === riga);
+      r.classList.toggle("done", vis && j + 1 !== riga);
+      if (vis && r.classList.contains("hid")) { r.classList.remove("hid"); if (anima) nuove.push(cd); else cd.innerHTML = evid(cd.dataset.full); }
+      if (!vis) { r.classList.add("hid"); cd.innerHTML = ""; }
+    });
+    mostrate = daMostrare;
+    if (nuove.length) scrivi(nuove);
+    const cur = ed.querySelector(".ln.cur"); if (cur) cur.scrollIntoView({block:"nearest"});
+    // livelli
+    ["browser","web","php","db"].forEach(t => $("#t-"+t).classList.toggle("on", s.t === t));
+    $("#sim-req").textContent = s.req;
+    $("#sim-url").textContent = P.url;
+    // output
+    const page = $("#sim-page");
+    if (s.ultimoOut && anima) {
+      page.innerHTML = s.out.slice(0, s.out.length - s.ultimoOut.length) + '<span class="nuovo">' + s.ultimoOut + '</span>';
+    } else page.innerHTML = s.out || '<span style="color:#999">(pagina vuota)</span>';
+    $("#sim-src").textContent = s.out ? s.out.replace(/(<br>|<\/tr>|<\/table>|<\/h1>|<\/h2>|<\/form>)/g, "$1\n") : "(ancora nessun output)";
+    // variabili
+    const mem = $("#sim-mem"); mem.innerHTML = "";
+    const nomi = Object.keys(s.vars);
+    if (!nomi.length) mem.innerHTML = '<span class="vuoto">Nessuna variabile in memoria.</span>';
+    nomi.forEach(n => {
+      const v = s.vars[n], d = document.createElement("div");
+      d.className = "var" + (anima && v.j === k - 1 ? " flash" : "");
+      d.innerHTML = `<div class="nm">${esc(n)}<span class="ty">${v.ty}</span></div><div class="vl">${esc(v.v)}</div>`;
+      mem.appendChild(d);
+      if (d.classList.contains("flash")) setTimeout(() => d.classList.remove("flash"), 900);
+    });
+    // database
+    if (P.db) {
+      let h = `<div class="stato">Database <b>utenti</b> · ${esc(s.conn)}</div>`;
+      if (s.q) h += `<div class="q">↳ ${esc(s.q)}</div>`;
+      h += '<table class="db"><tr><th>ID_utente</th><th>nome</th><th>pwd</th><th>conta_pres</th></tr>';
+      s.db.forEach(r => {
+        let c = s.flags[r.ID_utente] || ""; if (s.flags.cur === r.ID_utente) c += " cur";
+        h += `<tr class="${c}"><td>${r.ID_utente}</td><td>${esc(r.nome)}</td><td>${r.pwd}</td><td>${r.conta_pres}</td></tr>`;
+      });
+      $("#sim-db").innerHTML = h + "</table>";
+      if (anima && st && st.t === "db") scheda("p-db");
+      else if (anima && st && st.o) scheda("p-out");
+    } else if (anima && st && st.v && !st.o) scheda("p-var");
+    else if (anima && st && st.o) scheda("p-out");
+    // spiegazione
+    $("#sim-nota").innerHTML = st ? `${st.n}<div class="pg">${esc(P.pag)} · passo ${k}/${P.passi.length}</div>` :
+      `<b>${esc(P.titolo)}</b>. Premete <b>Avanti</b>: il codice compare riga per riga e a destra si vede il risultato.<div class="pg">Dal libro: ${esc(P.pag)}</div>`;
+    $("#sim-cnt").textContent = `${k}/${P.passi.length}`;
+    $("#sim-bar").style.width = (100 * k / P.passi.length) + "%";
+    $("#sim-prev").disabled = k === 0; $("#sim-next").disabled = k === P.passi.length;
+    if (k === P.passi.length) stop();
+  }
+  function scrivi(celle){ // effetto macchina da scrivere
+    let c = 0, i = 0;
+    const passo = () => {
+      if (c >= celle.length) { typing = null; return; }
+      const cell = celle[c], full = cell.dataset.full;
+      i = Math.min(full.length, i + 2);
+      cell.textContent = full.slice(0, i); cell.classList.add("caret");
+      if (i >= full.length) { cell.innerHTML = evid(full); cell.classList.remove("caret"); c++; i = 0; }
+      typing = setTimeout(passo, 14);
+    };
+    passo();
+  }
+  function stopTyping(){
+    if (typing) { clearTimeout(typing); typing = null; }
+    ed.querySelectorAll(".cd.caret").forEach(cd => { cd.classList.remove("caret"); });
+    ed.querySelectorAll(".ln:not(.hid) .cd").forEach(cd => { cd.innerHTML = evid(cd.dataset.full); });
+  }
+  function scheda(id){
+    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.p === id));
+    document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === id));
+  }
+  function stop(){ if (play) { clearInterval(play); play = null; } $("#sim-play").textContent = "▶ Auto"; }
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => scheda(b.dataset.p));
+  sel.onchange = () => caricaProgramma(+sel.value);
+  $("#sim-next").onclick = () => vaiA(k + 1, true);
+  $("#sim-prev").onclick = () => { stop(); vaiA(k - 1, false); };
+  $("#sim-reset").onclick = () => { stop(); caricaProgramma(+sel.value); };
+  $("#sim-tutto").onchange = () => vaiA(k, false);
+  $("#sim-play").onclick = () => {
+    if (play) { stop(); return; }
+    if (k === P.passi.length) vaiA(0, false);
+    $("#sim-play").textContent = "❚❚ Pausa";
+    vaiA(k + 1, true);
+    play = setInterval(() => vaiA(k + 1, true), +$("#sim-vel").value);
+  };
+  $("#sim-vel").oninput = () => { if (play) { stop(); $("#sim-play").click(); } };
+  document.addEventListener("keydown", e => {
+    if (e.target.matches("input,textarea,select")) return;
+    const r = $("#sim").getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); $("#sim-next").click(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); $("#sim-prev").click(); }
+  });
+  caricaProgramma(0);
+})();
+
+/* =====================================================================
+   3. LABORATORIO SQL (sql.js = SQLite compilato in WebAssembly)
+   ===================================================================== */
+const MISSIONI = [
+  {t:"1 · Tutti gli utenti", d:"Mostra tutte le colonne di tutti gli utenti.", s:"SELECT * FROM users;", h:"SELECT * FROM nome_tabella"},
+  {t:"2 · Zero presenze", d:"Mostra solo il nome degli utenti che hanno conta_pres uguale a 0.", s:"SELECT nome FROM users WHERE conta_pres = 0;", h:"Serve la clausola WHERE con l'operatore ="},
+  {t:"3 · Classifica", d:"Mostra nome e conta_pres ordinati dal più presente al meno presente.", s:"SELECT nome, conta_pres FROM users ORDER BY conta_pres DESC;", h:"ORDER BY colonna DESC", ord:true},
+  {t:"4 · Quanti utenti?", d:"Conta quanti utenti ci sono nella tabella.", s:"SELECT COUNT(*) FROM users;", h:"Funzione aggregata COUNT(*)"},
+  {t:"5 · Totale presenze", d:"Calcola la somma di tutte le presenze.", s:"SELECT SUM(conta_pres) FROM users;", h:"Funzione aggregata SUM(colonna)"},
+  {t:"6 · Nomi con IN", d:"Mostra tutte le colonne degli utenti che si chiamano luca, sara o giulia.", s:"SELECT * FROM users WHERE nome IN ('luca','sara','giulia');", h:"WHERE nome IN ('…', '…', '…') — i testi vanno tra apici singoli"},
+  {t:"7 · JOIN", d:"Mostra il nome dell'utente e la data di ogni suo accesso (tabelle users e accessi).", s:"SELECT users.nome, accessi.data FROM users JOIN accessi ON users.ID_utente = accessi.ID_utente;", h:"FROM users JOIN accessi ON users.ID_utente = accessi.ID_utente"},
+  {t:"8 · Accessi per utente", d:"Per ogni nome mostra quanti accessi ha fatto (solo chi ne ha almeno uno).", s:"SELECT users.nome, COUNT(*) FROM users JOIN accessi ON users.ID_utente = accessi.ID_utente GROUP BY users.nome;", h:"JOIN come nella missione 7, poi GROUP BY users.nome e COUNT(*)"}
+];
+const SCHEMA_SQL = `
+CREATE TABLE users (ID_utente INTEGER PRIMARY KEY AUTOINCREMENT, nome VARCHAR(30), pwd VARCHAR(255), conta_pres INT);
+INSERT INTO users (nome,pwd,conta_pres) VALUES ('admin','x1',3),('luca','x2',0),('sara','x3',5),('marco','x4',2),('giulia','x5',0);
+CREATE TABLE accessi (ID_accesso INTEGER PRIMARY KEY AUTOINCREMENT, ID_utente INT REFERENCES users(ID_utente), data DATE);
+INSERT INTO accessi (ID_utente,data) VALUES (1,'2026-11-30'),(3,'2026-11-30'),(3,'2026-12-01'),(4,'2026-12-01'),(1,'2026-12-01'),(3,'2026-12-02');`;
+(function(){
+  let db = null, m = 0; const fatte = new Set();
+  const box = $("#mis");
+  MISSIONI.forEach((x,i) => { const b = document.createElement("button"); b.textContent = x.t; b.onclick = () => scegli(i); box.appendChild(b); });
+  function scegli(i){ m = i; box.querySelectorAll("button").forEach((b,j) => b.classList.toggle("on", j === i)); $("#mis-testo").textContent = MISSIONI[i].d; $("#sql-esito").textContent = ""; }
+  scegli(0);
+  function tabella(r){
+    if (!r) return '<p class="vuoto">Nessuna riga.</p>';
+    let h = '<table class="db"><tr>' + r.columns.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
+    r.values.forEach(v => h += "<tr>" + v.map(x => `<td>${x === null ? "NULL" : esc(x)}</td>`).join("") + "</tr>");
+    return h + "</table>";
+  }
+  function nuovoDb(SQL){ db = new SQL.Database(); db.run(SCHEMA_SQL); }
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js";
+  s.onload = () => initSqlJs({locateFile: f => "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/" + f}).then(SQL => { window._SQL = SQL; nuovoDb(SQL); $("#sql-esito").textContent = "Database pronto."; }).catch(() => offline());
+  s.onerror = offline;
+  document.head.appendChild(s);
+  function offline(){ $("#sql-esito").innerHTML = '<span style="color:var(--red)">Il laboratorio SQL ha bisogno della connessione a Internet (carica SQLite da cdnjs).</span>'; }
+  const norm = v => v.map(r => r.map(x => typeof x === "number" ? +x.toFixed(4) : String(x).toLowerCase()));
+  $("#sql-run").onclick = () => {
+    if (!db) return offline();
+    const q = $("#sql-in").value.trim();
+    if (/^\s*(insert|update|delete|drop|create|alter)/i.test(q)) { nuovoDb(window._SQL); } // ogni modifica parte da dati puliti
+    try {
+      const r = db.exec(q); const ris = r[r.length - 1];
+      $("#sql-ris").innerHTML = tabella(ris);
+      const atteso = db.exec(MISSIONI[m].s)[0];
+      let ok = false;
+      if (ris && atteso && ris.values.length === atteso.values.length && ris.columns.length === atteso.columns.length) {
+        const a = norm(ris.values), b = norm(atteso.values);
+        if (MISSIONI[m].ord) ok = JSON.stringify(a) === JSON.stringify(b);
+        else { const sa = a.map(x => JSON.stringify(x)).sort(), sb = b.map(x => JSON.stringify(x)).sort(); ok = JSON.stringify(sa) === JSON.stringify(sb); }
+      }
+      if (ok) { fatte.add(m); box.children[m].classList.add("ok"); $("#sql-esito").innerHTML = `<span style="color:var(--grn)">✓ Missione compiuta! (${fatte.size}/${MISSIONI.length})</span>`; }
+      else $("#sql-esito").innerHTML = `<span style="color:var(--amb)">La query funziona, ma il risultato non è quello richiesto dalla missione.</span>`;
+      if (/^\s*(insert|update|delete)/i.test(q)) { $("#sql-esito").innerHTML = `<span style="color:var(--php)">Comando eseguito: ${db.getRowsModified()} righe toccate. Il database torna ai dati iniziali alla prossima modifica.</span>`; $("#sql-ris").innerHTML = tabella(db.exec("SELECT * FROM users")[0]); }
+    } catch (e) { $("#sql-esito").innerHTML = `<span style="color:var(--red)">Errore SQL: ${esc(e.message)}</span>`; $("#sql-ris").innerHTML = ""; }
+  };
+  $("#sql-sug").onclick = () => { $("#sql-esito").innerHTML = "💡 " + esc(MISSIONI[m].h); };
+  $("#sql-tab").onclick = () => { if (!db) return offline(); $("#sql-ris").innerHTML = "<b>users</b>" + tabella(db.exec("SELECT * FROM users")[0]) + "<br><b>accessi</b>" + tabella(db.exec("SELECT * FROM accessi")[0]); };
+})();
+
+/* =====================================================================
+   4. SQL INJECTION
+   ===================================================================== */
+(function(){
+  const nomi = ["admin","luca","sara","marco","giulia"];
+  function agg(){
+    const v = $("#inj-in").value; $("#inj-v").textContent = v;
+    const q = `SELECT * FROM users WHERE nome = '${v}'`;
+    $("#inj-q").textContent = q;
+    let n;
+    if (/'\s*or\s*'1'\s*=\s*'1/i.test(v) || /'\s*or\s+1\s*=\s*1/i.test(v)) n = nomi.length;
+    else n = nomi.includes(v) ? 1 : 0;
+    $("#inj-esito").innerHTML = n === nomi.length ? `<span style="color:var(--red)">⚠ La condizione è sempre vera: MySQL restituisce tutte le ${n} righe.</span>` : `Righe restituite: ${n}`;
+  }
+  $("#inj-in").oninput = agg;
+  $("#inj-a").onclick = () => { $("#inj-in").value = "' OR '1'='1"; agg(); };
+  $("#inj-b").onclick = () => { $("#inj-in").value = "sara"; agg(); };
+  agg();
+})();
+
+/* =====================================================================
+   5. VIDEO (caricati solo al clic; parte scelta dal docente)
+   ===================================================================== */
+const VIDEO = [
+  {id:"aLnhWfCpg1k", titolo:"INTRODUZIONE A PHP – Corso PHP #1", tema:"Sezioni 1-2: che cos'è PHP e la sintassi di base"},
+  {id:"BhmvBdLibZk", titolo:"SQL Tutorial Italiano 07 – SELECT dati da una tabella", tema:"Sezione 4: il comando SELECT"},
+  {id:"q1jz2awNYjk", titolo:"SQL Tutorial Italiano 08 – Condizioni con WHERE", tema:"Sezione 4: filtrare le righe con WHERE"},
+  {id:"EALrMBawQO0", titolo:"PHP MySQL corso ITA – Connessione database MySQL (MySQLi + PDO)", tema:"Sezioni 5-6: connessione da PHP con mysqli e PDO"}
+];
+(function(){
+  const g = $("#vgrid");
+  const sec = t => { if (!t) return 0; const p = String(t).split(":").map(Number); return p.length === 2 ? p[0]*60 + p[1] : p[0]; };
+  VIDEO.forEach(v => {
+    const k = "video-" + v.id; let conf = {};
+    try { conf = JSON.parse(localStorage.getItem(k) || "{}"); } catch(e) {}
+    const d = document.createElement("div"); d.className = "video";
+    d.innerHTML = `<button class="play" style="background-image:url(https://i.ytimg.com/vi/${v.id}/hqdefault.jpg)" aria-label="Riproduci ${esc(v.titolo)}"></button>
+      <div class="meta"><b>${esc(v.titolo)}</b>${esc(v.tema)}
+      <div class="taglio">da <input class="da" placeholder="0:00" value="${esc(conf.da||"")}"> a <input class="a" placeholder="fine" value="${esc(conf.a||"")}">
+      <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Apri su YouTube ↗</a></div></div>`;
+    const salva = () => { try { localStorage.setItem(k, JSON.stringify({da:d.querySelector(".da").value, a:d.querySelector(".a").value})); } catch(e) {} };
+    d.querySelectorAll("input").forEach(i => i.onchange = salva);
+    d.querySelector(".play").onclick = () => {
+      const da = sec(d.querySelector(".da").value), a = sec(d.querySelector(".a").value);
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&start=${da}` + (a > da ? `&end=${a}` : "");
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.title = v.titolo;
+      d.querySelector(".play").replaceWith(f);
+    };
+    g.appendChild(d);
+  });
+})();
+
+/* =====================================================================
+   6. CRUCIVERBA (generato a ogni partita)
+   ===================================================================== */
+const PAROLE = [
+  ["ECHO","Istruzione PHP che invia testo e tag HTML all'output"],
+  ["ISSET","Funzione che verifica se una variabile esiste e non è NULL"],
+  ["FOREACH","Ciclo che scorre gli elementi di un array o di un resultset"],
+  ["MYSQLI","Classe PHP usata nel libro per collegarsi a MySQL"],
+  ["SELECT","Comando SQL per interrogare il database"],
+  ["WHERE","Clausola SQL che filtra le righe"],
+  ["INSERT","Comando DML che aggiunge righe a una tabella"],
+  ["UPDATE","Comando DML che modifica righe esistenti"],
+  ["DELETE","Comando DML che cancella righe"],
+  ["JOIN","Congiunzione tra due tabelle"],
+  ["POST","Metodo che invia i dati del form nel corpo della richiesta"],
+  ["QUERY","Metodo di $con che invia il comando SQL a MySQL"],
+  ["HTDOCS","Document root di XAMPP"],
+  ["APACHE","Web server compreso in XAMPP"],
+  ["DOLLARO","Simbolo con cui inizia il nome di ogni variabile PHP"],
+  ["SESSIONE","Mantiene i dati dell'utente tra una pagina e l'altra"],
+  ["POSTBACK","Tecnica: il form invia i dati alla pagina stessa"],
+  ["COUNT","Funzione aggregata che conta le righe"],
+  ["PUNTO","Operatore PHP che concatena le stringhe"],
+  ["RESULTSET","Insieme delle righe restituite da una SELECT"],
+  ["CHIAVE","Attributo che identifica in modo univoco una riga (primaria)"],
+  ["GETTYPE","Funzione che restituisce il tipo di una variabile"],
+  ["XAMPP","Pacchetto con Apache, MySQL e PHP per il laboratorio"],
+  ["ORDER","Con BY, ordina il risultato di una SELECT"]
+];
+(function(){
+  const N = 14; let sol = null, celle = {}, dir = "a", parole = [];
+  function genera(){
+    for (let tent = 0; tent < 40; tent++){
+      const scelte = PAROLE.slice().sort(() => Math.random() - .5).slice(0, 13).sort((a,b) => b[0].length - a[0].length);
+      const G = {}; const pos = [];
+      const get = (r,c) => G[r+","+c];
+      const libero = (r,c) => !G[r+","+c];
+      function puo(w, r, c, d){
+        const dr = d === "d" ? 1 : 0, dc = d === "a" ? 1 : 0; let incroci = 0;
+        if (!libero(r - dr, c - dc) || !libero(r + dr*w.length, c + dc*w.length)) return -1;
+        for (let i = 0; i < w.length; i++){
+          const rr = r + dr*i, cc = c + dc*i, x = get(rr,cc);
+          if (x) { if (x !== w[i]) return -1; incroci++; }
+          else if (!libero(rr + dc, cc + dr) || !libero(rr - dc, cc - dr)) return -1;
+        }
+        return incroci;
+      }
+      function metti(w, r, c, d, def){
+        const dr = d === "d" ? 1 : 0, dc = d === "a" ? 1 : 0;
+        for (let i = 0; i < w.length; i++) G[(r+dr*i)+","+(c+dc*i)] = w[i];
+        pos.push({w, r, c, d, def});
+      }
+      metti(scelte[0][0], 0, 0, "a", scelte[0][1]);
+      for (const [w, def] of scelte.slice(1)){
+        let best = null;
+        for (const p of pos) for (let i = 0; i < p.w.length; i++) for (let j = 0; j < w.length; j++){
+          if (p.w[i] !== w[j]) continue;
+          const d = p.d === "a" ? "d" : "a";
+          const r = p.d === "a" ? p.r - j : p.r + i, c = p.d === "a" ? p.c + i : p.c - j;
+          const n = puo(w, r, c, d);
+          if (n > 0) { const sc = n * 10 + Math.random(); if (!best || sc > best.sc) best = {r, c, d, sc}; }
+        }
+        if (best) metti(w, best.r, best.c, best.d, def);
+      }
+      const ks = Object.keys(G).map(k => k.split(",").map(Number));
+      const r0 = Math.min(...ks.map(k => k[0])), c0 = Math.min(...ks.map(k => k[1]));
+      const R = Math.max(...ks.map(k => k[0])) - r0 + 1, C = Math.max(...ks.map(k => k[1])) - c0 + 1;
+      if (pos.length >= 10 && R <= N + 4 && C <= N + 4) return {pos: pos.map(p => ({...p, r: p.r - r0, c: p.c - c0})), R, C};
+    }
+    return null;
+  }
+  function disegna(){
+    const g = genera(); if (!g) return;
+    sol = {}; celle = {}; parole = g.pos;
+    parole.forEach(p => { for (let i = 0; i < p.w.length; i++) sol[(p.r + (p.d==="d"?i:0)) + "," + (p.c + (p.d==="a"?i:0))] = p.w[i]; });
+    // numerazione in ordine di lettura
+    const starts = {}; let n = 0;
+    parole.slice().sort((a,b) => a.r - b.r || a.c - b.c).forEach(p => { const k = p.r + "," + p.c; if (!starts[k]) starts[k] = ++n; p.n = starts[k]; });
+    const cw = $("#cw"); cw.innerHTML = ""; cw.style.gridTemplateColumns = `repeat(${g.C}, 32px)`;
+    for (let r = 0; r < g.R; r++) for (let c = 0; c < g.C; c++){
+      const k = r + "," + c, d = document.createElement("div"); d.className = "cell";
+      if (sol[k]) {
+        d.classList.add("on");
+        d.innerHTML = (starts[k] ? `<sup>${starts[k]}</sup>` : "") + `<input maxlength="1" aria-label="casella ${r+1},${c+1}">`;
+        const inp = d.querySelector("input"); celle[k] = {d, inp, r, c};
+        inp.onfocus = () => { const ps = parole.filter(p => copre(p, r, c)); if (!ps.some(p => p.d === dir)) dir = ps[0].d; attiva(); };
+        inp.onclick = () => { const ps = parole.filter(p => copre(p, r, c)); if (ps.length > 1 && document.activeElement === inp) { dir = dir === "a" ? "d" : "a"; attiva(); } };
+        inp.oninput = () => { inp.value = inp.value.replace(/[^a-z]/gi,"").toUpperCase().slice(-1); d.classList.remove("ok","no"); if (inp.value) sposta(1); };
+        inp.onkeydown = e => {
+          if (e.key === "Backspace" && !inp.value) { sposta(-1); e.preventDefault(); }
+          const m = {ArrowRight:[0,1,"a"],ArrowLeft:[0,-1,"a"],ArrowDown:[1,0,"d"],ArrowUp:[-1,0,"d"]}[e.key];
+          if (m) { e.preventDefault(); const t = celle[(r+m[0])+","+(c+m[1])]; dir = m[2]; if (t) t.inp.focus(); else attiva(); }
+        };
+      }
+      cw.appendChild(d);
+    }
+    const li = d => parole.filter(p => p.d === d).sort((a,b) => a.n - b.n).map(p => `<li data-w="${parole.indexOf(p)}"><b>${p.n}.</b> ${esc(p.def)} <small>(${p.w.length})</small></li>`).join("");
+    $("#cw-a").innerHTML = li("a"); $("#cw-d").innerHTML = li("d");
+    document.querySelectorAll(".clues li").forEach(l => l.onclick = () => { const p = parole[+l.dataset.w]; dir = p.d; celle[p.r+","+p.c].inp.focus(); });
+    $("#cw-msg").textContent = `${parole.length} parole`;
+  }
+  const copre = (p, r, c) => p.d === "a" ? (r === p.r && c >= p.c && c < p.c + p.w.length) : (c === p.c && r >= p.r && r < p.r + p.w.length);
+  function corrente(){ const a = document.activeElement; const e = Object.values(celle).find(x => x.inp === a); if (!e) return null; return {e, p: parole.find(p => p.d === dir && copre(p, e.r, e.c)) || parole.find(p => copre(p, e.r, e.c))}; }
+  function attiva(){
+    Object.values(celle).forEach(x => x.d.classList.remove("attiva"));
+    document.querySelectorAll(".clues li").forEach(l => l.classList.remove("on"));
+    const cu = corrente(); if (!cu) return;
+    const p = cu.p; for (let i = 0; i < p.w.length; i++) celle[(p.r + (p.d==="d"?i:0)) + "," + (p.c + (p.d==="a"?i:0))].d.classList.add("attiva");
+    const l = document.querySelector(`.clues li[data-w="${parole.indexOf(p)}"]`); if (l) l.classList.add("on");
+  }
+  function sposta(s){ const cu = corrente(); if (!cu) return; const dr = dir === "d" ? s : 0, dc = dir === "a" ? s : 0; const t = celle[(cu.e.r+dr)+","+(cu.e.c+dc)]; if (t) t.inp.focus(); }
+  $("#cw-check").onclick = () => {
+    let giuste = 0, tot = 0;
+    for (const [k,x] of Object.entries(celle)) { tot++; x.d.classList.remove("ok","no"); if (!x.inp.value) continue; if (x.inp.value === sol[k]) { x.d.classList.add("ok"); giuste++; } else x.d.classList.add("no"); }
+    parole.forEach((p,i) => { let ok = true; for (let j = 0; j < p.w.length; j++) { const x = celle[(p.r + (p.d==="d"?j:0)) + "," + (p.c + (p.d==="a"?j:0))]; if (x.inp.value !== p.w[j]) ok = false; } const l = document.querySelector(`.clues li[data-w="${i}"]`); if (l) l.classList.toggle("fatto", ok); });
+    $("#cw-msg").textContent = giuste === tot ? "🎉 Cruciverba completato!" : `${giuste}/${tot} lettere giuste`;
+  };
+  $("#cw-hint").onclick = () => { const vuote = Object.entries(celle).filter(([k,x]) => x.inp.value !== sol[k]); if (!vuote.length) return; const [k,x] = vuote[Math.floor(Math.random()*vuote.length)]; x.inp.value = sol[k]; x.d.classList.add("ok"); };
+  $("#cw-sol").onclick = () => { for (const [k,x] of Object.entries(celle)) x.inp.value = sol[k]; $("#cw-check").click(); };
+  $("#cw-new").onclick = disegna;
+  disegna();
+})();
+</script>
+</body>
+</html>
