@@ -1,0 +1,2 @@
+# Titolo | indirizzo (link o nome file) | tipo | classe
+Trivial in rete (server per XAMPP, fino a 8 giocatori dai loro PC) | trivial-rete.zip | attività | 5A

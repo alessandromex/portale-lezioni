@@ -1,0 +1,700 @@
+{
+ "id": "sistemi-reti-u1-u3",
+ "titolo": "Sistemi e Reti: Unità 1-3",
+ "materia": "Sistemi e Reti 5A",
+ "fonte": "Anelli, Macchi, Gateway – Sistemi e Reti vol. 3 (DeA Scuola), Unità 1-3, e lezioni della 5A",
+ "categorie": [
+  {
+   "nome": "Livello applicazione",
+   "colore": "#2563eb",
+   "icona": "🧩"
+  },
+  {
+   "nome": "HTTP e Web",
+   "colore": "#16a34a",
+   "icona": "🌐"
+  },
+  {
+   "nome": "DNS",
+   "colore": "#eab308",
+   "icona": "📖"
+  },
+  {
+   "nome": "Posta, FTP e RTP",
+   "colore": "#9333ea",
+   "icona": "✉️"
+  },
+  {
+   "nome": "Sicurezza: concetti",
+   "colore": "#ea580c",
+   "icona": "🛡️"
+  },
+  {
+   "nome": "Attacchi e difesa",
+   "colore": "#db2777",
+   "icona": "🕵️"
+  }
+ ],
+ "domande": [
+  {
+   "c": 0,
+   "d": "Che cosa identifica un socket?",
+   "r": [
+    "Un processo su un host: indirizzo IP + numero di porta",
+    "Solo la scheda di rete",
+    "Solo il numero di porta",
+    "L'indirizzo MAC del router"
+   ],
+   "s": "Lo stesso server può offrire web, posta e DNS: la porta indica a quale programma è destinato il pacchetto."
+  },
+  {
+   "c": 0,
+   "d": "Qual è la porta standard di HTTP?",
+   "r": [
+    "80",
+    "443",
+    "25",
+    "53"
+   ],
+   "s": "443 è HTTPS, 25 è SMTP, 53 è DNS."
+  },
+  {
+   "c": 0,
+   "d": "Qual è la porta standard di HTTPS?",
+   "r": [
+    "443",
+    "80",
+    "8080",
+    "21"
+   ],
+   "s": "HTTPS = HTTP protetto da TLS, sulla porta 443."
+  },
+  {
+   "c": 0,
+   "d": "Nel modello client-server chi inizia la comunicazione?",
+   "r": [
+    "Il client, con una richiesta",
+    "Il server, inviando i dati a tutti",
+    "Il router",
+    "Chi ha l'indirizzo IP più basso"
+   ],
+   "s": "Il server resta in ascolto su una porta nota e risponde alle richieste."
+  },
+  {
+   "c": 0,
+   "d": "Che cosa caratterizza un'architettura peer-to-peer (P2P)?",
+   "r": [
+    "Ogni nodo può fare sia da client sia da server",
+    "Esiste un solo server centrale",
+    "I nodi comunicano solo tramite email",
+    "Funziona solo in rete locale"
+   ],
+   "s": "Esempio: la condivisione di file BitTorrent."
+  },
+  {
+   "c": 0,
+   "d": "Per una videochiamata, quale protocollo di trasporto è di solito preferito?",
+   "r": [
+    "UDP, perché un pacchetto in ritardo è inutile e non va ritrasmesso",
+    "TCP, perché ritrasmette tutto",
+    "FTP",
+    "SMTP"
+   ],
+   "s": "Meglio perdere qualche frame che bloccare l'audio in attesa delle ritrasmissioni."
+  },
+  {
+   "c": 0,
+   "d": "Quale servizio richiede TCP perché nessun byte deve andare perso?",
+   "r": [
+    "Il trasferimento di un file",
+    "Lo streaming di una partita in diretta",
+    "Una chiamata VoIP",
+    "La risoluzione DNS di un nome"
+   ],
+   "s": "TCP garantisce consegna completa e in ordine."
+  },
+  {
+   "c": 0,
+   "d": "In un URL come https://www.scuola.it:8080/orario.html, che cosa indica 8080?",
+   "r": [
+    "La porta del server",
+    "Il numero di pagine",
+    "La versione di HTTP",
+    "L'indirizzo IP"
+   ],
+   "s": "Se la porta non è scritta si usa quella standard del protocollo (80 o 443)."
+  },
+  {
+   "c": 0,
+   "d": "Le porte da 0 a 1023 sono dette…",
+   "r": [
+    "well-known (note)",
+    "dinamiche",
+    "private",
+    "riservate al client"
+   ],
+   "s": "Sono assegnate ai servizi standard: 21 FTP, 22 SSH, 25 SMTP, 53 DNS, 80 HTTP…"
+  },
+  {
+   "c": 0,
+   "d": "Quale protocollo permette di amministrare un server da remoto con la comunicazione cifrata?",
+   "r": [
+    "SSH",
+    "Telnet",
+    "FTP",
+    "HTTP"
+   ],
+   "s": "Telnet fa la stessa cosa ma invia tutto in chiaro, password comprese."
+  },
+  {
+   "c": 1,
+   "d": "Quale metodo HTTP si usa per chiedere una pagina?",
+   "r": [
+    "GET",
+    "POST",
+    "PUT",
+    "DELETE"
+   ],
+   "s": "POST invia dati al server (per esempio un form)."
+  },
+  {
+   "c": 1,
+   "d": "Che cosa significa il codice di stato 404?",
+   "r": [
+    "Risorsa non trovata",
+    "Richiesta riuscita",
+    "Errore interno del server",
+    "Accesso vietato"
+   ],
+   "s": "2xx successo, 3xx redirezione, 4xx errore del client, 5xx errore del server."
+  },
+  {
+   "c": 1,
+   "d": "Che cosa indica il codice di stato 200?",
+   "r": [
+    "OK: la richiesta è riuscita",
+    "La pagina è stata spostata",
+    "Il server è sovraccarico",
+    "Serve l'autenticazione"
+   ],
+   "s": "È la risposta normale a una GET andata a buon fine."
+  },
+  {
+   "c": 1,
+   "d": "Una risposta con codice 301 indica che…",
+   "r": [
+    "la risorsa è stata spostata in modo permanente",
+    "la richiesta è sbagliata",
+    "il server è in errore",
+    "serve una password"
+   ],
+   "s": "Il browser segue l'intestazione Location verso il nuovo indirizzo."
+  },
+  {
+   "c": 1,
+   "d": "HTTP è un protocollo stateless. Che cosa significa?",
+   "r": [
+    "Il server non ricorda le richieste precedenti dello stesso client",
+    "Non usa TCP",
+    "Non ha codici di stato",
+    "Funziona solo senza Internet"
+   ],
+   "s": "Per ricordare l'utente si usano cookie e sessioni."
+  },
+  {
+   "c": 1,
+   "d": "A che cosa servono i cookie?",
+   "r": [
+    "A memorizzare nel browser informazioni che il sito rilegge alle richieste successive",
+    "A cifrare la connessione",
+    "A velocizzare il DNS",
+    "A bloccare i virus"
+   ],
+   "s": "Esempi: sessione di login, carrello, preferenze."
+  },
+  {
+   "c": 1,
+   "d": "Che cosa aggiunge HTTPS rispetto a HTTP?",
+   "r": [
+    "Cifratura e autenticazione del server tramite TLS e certificato",
+    "Pagine più grandi",
+    "Nuovi codici di stato",
+    "L'uso di UDP"
+   ],
+   "s": "Senza HTTPS chi intercetta il traffico legge tutto in chiaro."
+  },
+  {
+   "c": 1,
+   "d": "Quale novità ha introdotto HTTP/2 rispetto a HTTP/1.1?",
+   "r": [
+    "Più richieste in parallelo sulla stessa connessione (multiplexing)",
+    "L'uso del protocollo FTP",
+    "L'eliminazione dei codici di stato",
+    "Il passaggio alla porta 21"
+   ],
+   "s": "HTTP/3 fa un passo in più e viaggia su QUIC, basato su UDP."
+  },
+  {
+   "c": 1,
+   "d": "In un'API REST, quale metodo HTTP si usa di solito per creare una nuova risorsa?",
+   "r": [
+    "POST",
+    "GET",
+    "DELETE",
+    "HEAD"
+   ],
+   "s": "GET legge, POST crea, PUT/PATCH modifica, DELETE cancella."
+  },
+  {
+   "c": 1,
+   "d": "In che formato rispondono di solito le API REST?",
+   "r": [
+    "JSON",
+    "DOCX",
+    "MP3",
+    "EXE"
+   ],
+   "s": "JSON è leggero e facile da leggere per programmi e persone."
+  },
+  {
+   "c": 2,
+   "d": "A che cosa serve il DNS?",
+   "r": [
+    "A tradurre i nomi di dominio in indirizzi IP",
+    "A inviare la posta",
+    "A cifrare le pagine web",
+    "Ad assegnare gli indirizzi IP ai PC"
+   ],
+   "s": "L'assegnazione automatica degli IP è compito del DHCP."
+  },
+  {
+   "c": 2,
+   "d": "Su quale porta lavora il DNS?",
+   "r": [
+    "53",
+    "80",
+    "25",
+    "110"
+   ],
+   "s": "Le richieste normali viaggiano soprattutto su UDP."
+  },
+  {
+   "c": 2,
+   "d": "Che cosa sono i server radice (root) del DNS?",
+   "r": [
+    "I server in cima alla gerarchia, che indicano i server dei domini di primo livello",
+    "I server dei provider",
+    "I server di posta",
+    "I router di casa"
+   ],
+   "s": "Sotto la radice ci sono i TLD (.it, .com…), poi i domini di secondo livello."
+  },
+  {
+   "c": 2,
+   "d": "In www.scuola.edu.it, qual è il dominio di primo livello (TLD)?",
+   "r": [
+    "it",
+    "edu",
+    "scuola",
+    "www"
+   ],
+   "s": "Il nome si legge da destra: it → edu.it → scuola.edu.it → www."
+  },
+  {
+   "c": 2,
+   "d": "Quale record DNS associa un nome a un indirizzo IPv4?",
+   "r": [
+    "A",
+    "MX",
+    "CNAME",
+    "NS"
+   ],
+   "s": "AAAA è l'equivalente per IPv6."
+  },
+  {
+   "c": 2,
+   "d": "Quale record DNS indica il server di posta di un dominio?",
+   "r": [
+    "MX",
+    "A",
+    "PTR",
+    "TXT"
+   ],
+   "s": "MX = Mail eXchanger."
+  },
+  {
+   "c": 2,
+   "d": "Quale record DNS crea un alias, cioè un secondo nome per lo stesso host?",
+   "r": [
+    "CNAME",
+    "A",
+    "MX",
+    "SOA"
+   ],
+   "s": "Esempio: www.scuola.it come alias di server1.scuola.it."
+  },
+  {
+   "c": 2,
+   "d": "Perché i resolver usano una cache DNS?",
+   "r": [
+    "Per rispondere più in fretta senza ripetere tutta la ricerca",
+    "Per cifrare le risposte",
+    "Per bloccare i siti pericolosi",
+    "Per assegnare gli IP"
+   ],
+   "s": "Ogni risposta ha un TTL che dice per quanto tempo può restare in cache."
+  },
+  {
+   "c": 2,
+   "d": "Quale comando permette di interrogare il DNS dal prompt?",
+   "r": [
+    "nslookup",
+    "ping -t",
+    "ipconfig /release",
+    "tracert -d"
+   ],
+   "s": "Esempio: nslookup www.google.it"
+  },
+  {
+   "c": 2,
+   "d": "Che cos'è il DNS spoofing (o cache poisoning)?",
+   "r": [
+    "Inserire risposte false nella cache DNS per dirottare gli utenti su siti falsi",
+    "Un DNS più veloce",
+    "La cancellazione di un dominio",
+    "Un tipo di record DNS"
+   ],
+   "s": "DNSSEC aggiunge firme digitali alle risposte per evitarlo."
+  },
+  {
+   "c": 3,
+   "d": "Quale protocollo si usa per inviare la posta elettronica?",
+   "r": [
+    "SMTP",
+    "POP3",
+    "IMAP",
+    "FTP"
+   ],
+   "s": "POP3 e IMAP servono invece a leggerla dalla casella."
+  },
+  {
+   "c": 3,
+   "d": "Qual è la differenza principale tra POP3 e IMAP?",
+   "r": [
+    "IMAP lascia la posta sul server e sincronizza più dispositivi; POP3 di solito la scarica sul dispositivo",
+    "POP3 invia, IMAP riceve",
+    "IMAP funziona solo in rete locale",
+    "Sono la stessa cosa"
+   ],
+   "s": "Con due telefoni sulla stessa casella IMAP è la scelta giusta."
+  },
+  {
+   "c": 3,
+   "d": "Su quale porta lavora SMTP in chiaro tra i server di posta?",
+   "r": [
+    "25",
+    "110",
+    "143",
+    "21"
+   ],
+   "s": "110 POP3, 143 IMAP. Le versioni cifrate usano porte diverse (es. 465/587, 995, 993)."
+  },
+  {
+   "c": 3,
+   "d": "Che cos'è un MUA (Mail User Agent)?",
+   "r": [
+    "Il programma o la web app con cui l'utente legge e scrive la posta",
+    "Il server che smista la posta",
+    "Un virus della posta",
+    "Un record DNS"
+   ],
+   "s": "Esempi: Thunderbird, Outlook, Gmail nel browser. Il server è l'MTA."
+  },
+  {
+   "c": 3,
+   "d": "Quale standard permette di inviare allegati e testi non ASCII nelle email?",
+   "r": [
+    "MIME",
+    "MX",
+    "FTP",
+    "RTP"
+   ],
+   "s": "MIME descrive tipo e codifica di ogni parte del messaggio."
+  },
+  {
+   "c": 3,
+   "d": "FTP usa due connessioni. Quali?",
+   "r": [
+    "Una di controllo per i comandi (porta 21) e una per i dati",
+    "Una per inviare e una per ricevere la posta",
+    "Una TCP e una UDP sulla porta 80",
+    "Una verso il DNS e una verso il server"
+   ],
+   "s": "In modalità passiva è il server a indicare la porta della connessione dati."
+  },
+  {
+   "c": 3,
+   "d": "Perché FTP classico è considerato insicuro?",
+   "r": [
+    "Utente e password viaggiano in chiaro",
+    "Usa UDP",
+    "Non permette di scaricare file",
+    "Funziona solo su Windows"
+   ],
+   "s": "Si usano SFTP (su SSH) oppure FTPS (FTP con TLS)."
+  },
+  {
+   "c": 3,
+   "d": "A che cosa serve il protocollo RTP?",
+   "r": [
+    "A trasportare audio e video in tempo reale, per esempio nelle videoconferenze",
+    "A inviare la posta",
+    "A trasferire file",
+    "A risolvere i nomi"
+   ],
+   "s": "RTP di solito viaggia su UDP e numera i pacchetti con un timestamp."
+  },
+  {
+   "c": 3,
+   "d": "Quale versione protetta di RTP cifra audio e video?",
+   "r": [
+    "SRTP",
+    "RTCP",
+    "SFTP",
+    "STP"
+   ],
+   "s": "SRTP = Secure Real-time Transport Protocol."
+  },
+  {
+   "c": 3,
+   "d": "Chi riceve la tua email quando scrivi a mario@scuola.it?",
+   "r": [
+    "Il server indicato dal record MX del dominio scuola.it",
+    "Il server web di scuola.it",
+    "Il router di casa di Mario",
+    "Il server DNS radice"
+   ],
+   "s": "Il server di posta del mittente chiede al DNS il record MX del dominio del destinatario."
+  },
+  {
+   "c": 4,
+   "d": "Quali sono le tre proprietà fondamentali della sicurezza (triade CIA)?",
+   "r": [
+    "Riservatezza, integrità, disponibilità",
+    "Velocità, costo, qualità",
+    "Hardware, software, rete",
+    "Password, firewall, antivirus"
+   ],
+   "s": "Confidentiality, Integrity, Availability."
+  },
+  {
+   "c": 4,
+   "d": "Un attacco DDoS che blocca il sito della scuola viola soprattutto…",
+   "r": [
+    "la disponibilità",
+    "la riservatezza",
+    "l'integrità",
+    "l'autenticità"
+   ],
+   "s": "Il servizio non è più raggiungibile dagli utenti legittimi."
+  },
+  {
+   "c": 4,
+   "d": "Qualcuno modifica i voti nel registro elettronico: quale proprietà è violata?",
+   "r": [
+    "L'integrità",
+    "La disponibilità",
+    "La riservatezza",
+    "Nessuna"
+   ],
+   "s": "I dati sono stati alterati senza autorizzazione."
+  },
+  {
+   "c": 4,
+   "d": "Che cos'è una vulnerabilità?",
+   "r": [
+    "Un difetto di un sistema che può essere sfruttato da un attacco",
+    "Un tipo di antivirus",
+    "Una copia di backup",
+    "Un attacco già avvenuto"
+   ],
+   "s": "La minaccia è chi o che cosa può sfruttarla; il rischio combina probabilità e danno."
+  },
+  {
+   "c": 4,
+   "d": "Che cos'è un exploit?",
+   "r": [
+    "Il codice o la tecnica che sfrutta una vulnerabilità",
+    "Un aggiornamento di sicurezza",
+    "Un firewall hardware",
+    "Un backup cifrato"
+   ],
+   "s": "Per questo è importante installare subito gli aggiornamenti."
+  },
+  {
+   "c": 4,
+   "d": "Che cos'è una vulnerabilità zero-day?",
+   "r": [
+    "Una falla non ancora nota al produttore, quindi senza correzione disponibile",
+    "Una falla corretta in giornata",
+    "Un virus che si attiva a mezzanotte",
+    "Un attacco che dura zero giorni"
+   ],
+   "s": "Il produttore ha avuto «zero giorni» per correggerla."
+  },
+  {
+   "c": 4,
+   "d": "Che cosa sono i codici CVE?",
+   "r": [
+    "Identificatori pubblici delle vulnerabilità note",
+    "Password di amministratore",
+    "Tipi di malware",
+    "Certificati digitali"
+   ],
+   "s": "Esempio: CVE-2017-0144, la falla di Windows sfruttata da WannaCry."
+  },
+  {
+   "c": 4,
+   "d": "Che cosa fa un ransomware?",
+   "r": [
+    "Cifra i dati della vittima e chiede un riscatto per la chiave",
+    "Mostra pubblicità",
+    "Rallenta la rete",
+    "Registra solo i tasti premuti"
+   ],
+   "s": "WannaCry e LockBit sono esempi famosi."
+  },
+  {
+   "c": 4,
+   "d": "Che cos'è un trojan (cavallo di Troia)?",
+   "r": [
+    "Un malware nascosto dentro un programma che sembra legittimo",
+    "Un virus che si diffonde da solo nella rete",
+    "Un firewall",
+    "Un tipo di backup"
+   ],
+   "s": "Il worm invece si propaga da solo sfruttando le vulnerabilità."
+  },
+  {
+   "c": 4,
+   "d": "Qual è la difesa più efficace contro la perdita dei dati per ransomware?",
+   "r": [
+    "Backup regolari conservati separati dalla rete",
+    "Pagare subito il riscatto",
+    "Spegnere il monitor",
+    "Cambiare lo sfondo del desktop"
+   ],
+   "s": "Pagare non garantisce di riavere i dati e finanzia i criminali."
+  },
+  {
+   "c": 5,
+   "d": "Che cos'è il phishing?",
+   "r": [
+    "Un messaggio ingannevole che spinge a inserire credenziali o aprire allegati",
+    "Un attacco che blocca il server",
+    "Un antivirus",
+    "Un tipo di cavo di rete"
+   ],
+   "s": "Indizi: mittente strano, urgenza, link che non corrisponde al sito vero."
+  },
+  {
+   "c": 5,
+   "d": "In un attacco man in the middle l'attaccante…",
+   "r": [
+    "si mette in mezzo alla comunicazione e può leggere o modificare i dati",
+    "spegne il server",
+    "indovina la password provando tutte le combinazioni",
+    "invia spam"
+   ],
+   "s": "Cifratura (HTTPS, VPN) e verifica dei certificati lo rendono inefficace."
+  },
+  {
+   "c": 5,
+   "d": "Qual è la differenza tra DoS e DDoS?",
+   "r": [
+    "Nel DDoS l'attacco arriva da moltissimi computer insieme, spesso una botnet",
+    "Il DDoS è più lento",
+    "Il DoS colpisce solo i telefoni",
+    "Nessuna differenza"
+   ],
+   "s": "Distributed Denial of Service."
+  },
+  {
+   "c": 5,
+   "d": "Che cos'è un attacco a forza bruta sulle password?",
+   "r": [
+    "Provare in automatico tutte le combinazioni possibili",
+    "Rubare il computer",
+    "Chiedere la password per telefono",
+    "Leggere la password sul post-it"
+   ],
+   "s": "Difese: password lunghe, blocco dopo vari tentativi, autenticazione a due fattori."
+  },
+  {
+   "c": 5,
+   "d": "Un attacco a dizionario prova…",
+   "r": [
+    "parole e password comuni da un elenco",
+    "tutte le combinazioni di caratteri",
+    "solo password numeriche",
+    "le password scritte nei libri"
+   ],
+   "s": "Per questo «password123» resiste pochi secondi."
+  },
+  {
+   "c": 5,
+   "d": "Che cos'è la SQL injection?",
+   "r": [
+    "Inserire codice SQL nei campi di un form per manipolare le query del database",
+    "Un virus della chiavetta USB",
+    "Un attacco al DNS",
+    "Un modo per velocizzare MySQL"
+   ],
+   "s": "Si evita con le query parametrizzate (prepared statement)."
+  },
+  {
+   "c": 5,
+   "d": "Quali sono le funzioni del framework NIST per la cybersecurity?",
+   "r": [
+    "Identificare, proteggere, rilevare, rispondere, ripristinare",
+    "Comprare, installare, usare, buttare",
+    "Scrivere, compilare, eseguire, testare",
+    "Cifrare, firmare, inviare, ricevere"
+   ],
+   "s": "La versione 2.0 (2024) aggiunge una funzione di governo (Govern)."
+  },
+  {
+   "c": 5,
+   "d": "Che cos'è un SOC (Security Operation Center)?",
+   "r": [
+    "Un gruppo che monitora 24 ore su 24 la sicurezza dei sistemi e risponde agli incidenti",
+    "Un antivirus gratuito",
+    "Un protocollo di posta",
+    "Un tipo di firewall domestico"
+   ],
+   "s": "Usa strumenti di raccolta e correlazione dei log."
+  },
+  {
+   "c": 5,
+   "d": "Che cos'è un honeypot?",
+   "r": [
+    "Un sistema esca, volutamente esposto, per attirare e studiare gli attaccanti",
+    "Un server di backup",
+    "Un tipo di malware",
+    "Un filtro antispam"
+   ],
+   "s": "Permette di osservare le tecniche degli attaccanti senza rischiare i sistemi veri."
+  },
+  {
+   "c": 5,
+   "d": "A che cosa serve Nmap?",
+   "r": [
+    "A scoprire host, porte aperte e servizi in una rete",
+    "A cifrare i file",
+    "A scrivere pagine web",
+    "A inviare email"
+   ],
+   "s": "Lo usano sia gli amministratori sia gli attaccanti: va usato solo su reti autorizzate."
+  }
+ ]
+}
