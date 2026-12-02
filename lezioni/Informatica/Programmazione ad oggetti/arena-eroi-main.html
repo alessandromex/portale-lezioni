@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="portale-tipo" content="attività">
+<meta name="portale-classe" content="4A">
+<meta name="portale-descrizione" content="Arena degli Eroi 3.0: gli studenti scrivono il main usando le classi Guerriero e Mago (eroi.h) e lo vedono eseguito come una battaglia animata.">
+<title>Arena degli Eroi 3.0 – il tuo main in battaglia</title>
+<style>
+:root{--sfondo:#f4f1ea;--carta:#fff;--ink:#1d2330;--muted:#5c6577;--bordo:#d9d3c5;--acc:#b4441f;--blu:#2457a6;--verde:#2f8f4e;--rosso:#c0392b;--viola:#6b3fa0;--codice:#14171f;--riga:22px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sfondo);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;padding:8px 16px;background:#1d2330;color:#fff;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;letter-spacing:.3px}
+header h1 span{color:#f0b14a}
+header .spazio{flex:1}
+header label{font-size:14px;color:#c9cfdb}
+header input{width:80px;padding:4px 6px;border-radius:6px;border:1px solid #556;background:#2b3242;color:#fff;font:inherit;font-size:14px}
+button{font:inherit;font-size:14px;border:1px solid var(--bordo);background:var(--carta);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.primario{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.primario:hover{filter:brightness(1.08)}
+header button{background:#2b3242;border-color:#4a5468;color:#fff}
+main{flex:1;display:grid;grid-template-columns:minmax(380px,44%) 1fr;gap:12px;padding:12px;min-height:0}
+.pannello{background:var(--carta);border:1px solid var(--bordo);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.barra{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--bordo);flex-wrap:wrap}
+.barra .titolo{font-weight:700;margin-right:auto}
+.barra select{font:inherit;font-size:14px;padding:5px;border-radius:8px;border:1px solid var(--bordo)}
+.editor{position:relative;flex:1;display:flex;min-height:0;background:var(--codice);font:15px/var(--riga) ui-monospace,"Cascadia Code",Menlo,Consolas,monospace}
+.gutter{width:44px;padding:10px 6px 10px 0;text-align:right;color:#5d6578;overflow:hidden;user-select:none;white-space:pre;flex:none}
+.area{position:relative;flex:1;min-width:0}
+.evidenzia{position:absolute;left:0;right:0;height:var(--riga);background:rgba(240,177,74,.22);border-left:3px solid #f0b14a;display:none;pointer-events:none;transition:top .15s}
+.evidenzia.errore{background:rgba(231,76,60,.3);border-left-color:#e74c3c}
+textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:#e6e9ef;font:inherit;line-height:var(--riga);padding:10px 12px;white-space:pre;overflow:auto;tab-size:4;caret-color:#f0b14a}
+.messaggio{padding:10px 12px;font-size:15px;border-top:1px solid var(--bordo);display:none}
+.messaggio.errore{display:block;background:#fdecea;color:#8e1f14}
+.messaggio.ok{display:block;background:#e8f5ec;color:#1d5e33}
+.messaggio b{font-weight:700}
+.destra{display:grid;grid-template-rows:auto 1fr;gap:12px;min-height:0}
+.arena{position:relative}
+#scena{display:block;width:100%;height:auto;background:linear-gradient(#2b3f63 0%,#5f7fa8 55%,#c9b48a 55%,#b39b6d 100%)}
+.comandi{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--bordo);flex-wrap:wrap}
+.comandi label{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sotto{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;min-height:0}
+.console{background:#0f1218;color:#d8dee9;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;overflow:auto;white-space:pre-wrap;flex:1}
+.console .riga-err{color:#ff8a80}
+.lista{padding:8px 12px;overflow:auto;flex:1;font-size:14px}
+.lista h4{margin:8px 0 4px;font-size:14px}
+.chip{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:999px;border:1px solid var(--bordo);font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:#faf8f3}
+.chip.si{background:#e3f3e8;border-color:#8cc9a0;color:#1d5e33}
+.chip.si::before{content:"✓ "}
+.punteggio{font-weight:700}
+dialog{border:0;border-radius:14px;max-width:900px;width:92vw;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog .dentro{padding:18px 22px;max-height:80vh;overflow:auto}
+dialog h2{margin:0 0 6px}
+dialog table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 14px}
+dialog td,dialog th{border-bottom:1px solid #eee;padding:5px 8px;text-align:left;vertical-align:top}
+dialog code{font:13px ui-monospace,Menlo,Consolas,monospace;background:#f3f0e8;padding:1px 5px;border-radius:4px}
+dialog .chiudi{float:right}
+.nota{font-size:13px;color:var(--muted)}
+/* animazioni */
+.eroe{transition:transform .6s ease, opacity .5s}
+.vola{font:700 22px system-ui,sans-serif;paint-order:stroke;stroke:#1d2330;stroke-width:4px;text-anchor:middle;pointer-events:none}
+body.lim{font-size:18px}
+body.lim .editor{font-size:18px;--riga:26px}
+body.lim .console{font-size:17px}
+@media (max-width:1000px){main{grid-template-columns:1fr}.sotto{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ Arena degli Eroi <span>3.0</span></h1>
+  <span class="nota" style="color:#c9cfdb">Scrivi il <b>main</b>, gli eroi eseguono</span>
+  <span class="spazio"></span>
+  <label>Codice alunno <input id="alunno" placeholder="es. S07" maxlength="8"></label>
+  <button id="bProssimo" title="Pulisce codice e arena per il prossimo alunno">👤 Prossimo alunno</button>
+  <button id="bClassi">📘 Le classi (eroi.h)</button>
+  <button id="bLim" title="Caratteri grandi per la LIM">🔍 LIM</button>
+  <button id="bSchermo">⛶ Schermo intero</button>
+</header>
+<main>
+  <section class="pannello">
+    <div class="barra">
+      <span class="titolo">📝 main.cpp</span>
+      <select id="esempi">
+        <option value="">Carica un esempio…</option>
+        <option value="base">Scheletro vuoto</option>
+        <option value="es1">Esempio: duello a turni</option>
+        <option value="es2">Esempio: polimorfismo (Eroe&amp;, Eroe*)</option>
+      </select>
+      <button id="bScaricaH">⬇ eroi.h</button>
+    </div>
+    <div class="editor">
+      <div class="gutter" id="gutter">1</div>
+      <div class="area">
+        <div class="evidenzia" id="evid"></div>
+        <textarea id="codice" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice del main"></textarea>
+      </div>
+    </div>
+    <div class="messaggio" id="messaggio"></div>
+  </section>
+
+  <section class="destra">
+    <div class="pannello arena">
+      <svg id="scena" viewBox="0 0 800 400" role="img" aria-label="Arena della battaglia">
+        <defs>
+          <radialGradient id="gFuoco"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffb020"/><stop offset="1" stop-color="#e2401c"/></radialGradient>
+          <radialGradient id="gMagia"><stop offset="0" stop-color="#f3e8ff"/><stop offset="1" stop-color="#8b5cf6"/></radialGradient>
+          <radialGradient id="gScudo"><stop offset=".7" stop-color="#7cc3ff" stop-opacity=".05"/><stop offset="1" stop-color="#7cc3ff" stop-opacity=".55"/></radialGradient>
+        </defs>
+        <!-- arena: colonne e pubblico -->
+        <g opacity=".35" fill="#1b2840">
+          <rect x="30" y="80" width="26" height="140"/><rect x="744" y="80" width="26" height="140"/>
+          <rect x="250" y="110" width="20" height="110"/><rect x="530" y="110" width="20" height="110"/>
+          <rect x="0" y="200" width="800" height="22"/>
+        </g>
+        <ellipse cx="400" cy="345" rx="370" ry="34" fill="#a68a5b" opacity=".6"/>
+        <text id="titoloScena" x="400" y="34" text-anchor="middle" fill="#fff" font-size="20" font-weight="700" font-family="system-ui,sans-serif">Incolla il tuo main e premi ▶ Esegui</text>
+        <g id="eroi"></g>
+        <g id="effetti"></g>
+        <g id="banner" style="display:none">
+          <rect x="190" y="12" width="420" height="62" rx="14" fill="#1d2330" opacity=".9"/>
+          <text id="bannerTesto" x="400" y="54" text-anchor="middle" fill="#f0b14a" font-size="30" font-weight="800" font-family="system-ui,sans-serif"></text>
+        </g>
+      </svg>
+      <div class="comandi">
+        <button class="primario" id="bEsegui">▶ Esegui</button>
+        <button id="bPasso" title="Esegue un'azione alla volta">⏭ Passo</button>
+        <button id="bStop">⏹ Ricomincia</button>
+        <label>Velocità <input type="range" id="vel" min="0" max="4" step="1" value="2"> <span id="velTesto">1×</span></label>
+        <span class="nota" id="stato"></span>
+      </div>
+    </div>
+    <div class="sotto">
+      <div class="pannello"><div class="barra"><span class="titolo">🖥 Output (cout)</span></div><div class="console" id="console"></div></div>
+      <div class="pannello"><div class="barra"><span class="titolo">✅ Metodi usati</span><span class="punteggio" id="punti"></span></div><div class="lista" id="usati"><span class="nota">Dopo l'esecuzione qui vedi quali metodi pubblici hai chiamato.</span></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlgClassi"><div class="dentro">
+  <button class="chiudi" onclick="this.closest('dialog').close()">✕ Chiudi</button>
+  <h2>📘 Le classi pronte di <code>eroi.h</code></h2>
+  <p class="nota">Nel tuo <code>main.cpp</code> scrivi <code>#include "eroi.h"</code>. Gli attributi sono <b>protected/private</b>: dal main si usano solo i <b>metodi pubblici</b>.</p>
+  <table>
+    <tr><th>Classe</th><th>Vita</th><th>Attacco</th><th>Particolarità</th></tr>
+    <tr><td><b>Guerriero</b> <code>Guerriero g("Nome");</code></td><td>120</td><td>10</td><td>l'armatura assorbe 3 danni a ogni colpo; 2 colpi devastanti</td></tr>
+    <tr><td><b>Mago</b> <code>Mago m("Nome");</code></td><td>100</td><td>8</td><td>10 di mana; la palla di fuoco costa 4 mana</td></tr>
+  </table>
+  <h3>Metodi di tutti gli eroi (classe base <code>Eroe</code>)</h3>
+  <table>
+    <tr><td><code>void attacca(Eroe&amp; bersaglio)</code></td><td>danno = attacco + dado (1–6)</td></tr>
+    <tr><td><code>void attaccoSpeciale(Eroe&amp; bersaglio)</code></td><td><b>virtuale</b>: ogni classe ha il suo (vedi sotto)</td></tr>
+    <tr><td><code>void bevePozione()</code></td><td>+30 vita (max vita iniziale); solo 3 pozioni</td></tr>
+    <tr><td><code>void alzaScudo()</code></td><td>il prossimo colpo subito fa metà danno</td></tr>
+    <tr><td><code>void stampaStato()</code></td><td>stampa classe, nome, vita, pozioni…</td></tr>
+    <tr><td><code>string getNome()</code> · <code>string getClasse()</code></td><td>nome dell'eroe · "Guerriero" o "Mago"</td></tr>
+    <tr><td><code>int getVita()</code> · <code>int getVitaMax()</code> · <code>int getAttacco()</code> · <code>int getPozioni()</code></td><td>leggono lo stato</td></tr>
+    <tr><td><code>bool isVivo()</code> · <code>bool haScudo()</code></td><td>true se vita &gt; 0 · true se lo scudo è alzato</td></tr>
+  </table>
+  <h3>Solo <b>Guerriero</b></h3>
+  <table>
+    <tr><td><code>attaccoSpeciale(bersaglio)</code></td><td>COLPO DEVASTANTE: 2 × attacco + dado (solo 2 volte)</td></tr>
+    <tr><td><code>void affilaSpada()</code></td><td>+2 all'attacco (massimo 3 volte)</td></tr>
+    <tr><td><code>int getCariche()</code></td><td>colpi devastanti rimasti</td></tr>
+  </table>
+  <h3>Solo <b>Mago</b></h3>
+  <table>
+    <tr><td><code>attaccoSpeciale(bersaglio)</code></td><td>PALLA DI FUOCO: 20 + dado, costa 4 mana</td></tr>
+    <tr><td><code>void medita()</code></td><td>+3 mana (massimo 10)</td></tr>
+    <tr><td><code>int getMana()</code></td><td>mana attuale</td></tr>
+  </table>
+  <p>Funzione libera: <code>int dado()</code> → numero casuale da 1 a 6.</p>
+  <p class="nota">Il simulatore capisce: variabili (int, double, bool, string), if/else, while, do-while, for, funzioni, riferimenti (<code>Eroe&amp;</code>), puntatori (<code>Eroe*</code>, <code>&amp;</code>, <code>-&gt;</code>, <code>new</code>), cout. Non servono <code>cin</code>, array e classi nuove.</p>
+  <p><button id="bScaricaH2">⬇ Scarica eroi.h</button> <button id="bScaricaEs">⬇ Scarica main di esempio</button></p>
+</div></dialog>
+
+<script type="text/plain" id="srcEroi">// =============================================================
+//  eroi.h  -  L'Arena degli Eroi 3.0  (Informatica 4A)
+//
+//  Classi GIA' PRONTE: Eroe (classe base astratta), Guerriero, Mago.
+//  NON modificare questo file: scrivi solo il tuo main.cpp
+//
+//  Nel tuo main.cpp:
+//      #include "eroi.h"
+//  Compilare con:
+//      g++ -std=c++17 main.cpp -o arena
+// =============================================================
+#ifndef EROI_H
+#define EROI_H
+
+#include <iostream>
+#include <string>
+#include <cstdlib>   // rand, srand
+#include <ctime>     // time
+using namespace std;
+
+// lancia un dado a 6 facce: restituisce un numero da 1 a 6
+inline int dado() { return rand() % 6 + 1; }
+
+// =============================================================
+//  CLASSE BASE (astratta: non si possono creare oggetti Eroe)
+// =============================================================
+class Eroe {
+protected:                      // visibili solo a Eroe e alle classi derivate
+    string nome;
+    int vita;
+    int vitaMax;
+    int attacco;
+    int pozioni;
+    bool scudoAlzato;
+
+    // controlla che l'eroe sia ancora in piedi prima di un'azione
+    bool puoAgire() const {
+        if (vita == 0) {
+            cout << nome << " e' KO e non puo' agire" << endl;
+            return false;
+        }
+        return true;
+    }
+
+    // infligge il danno al bersaglio (usato dagli attacchi)
+    void colpisci(Eroe& bersaglio, int danno) {
+        if (!bersaglio.isVivo()) {
+            cout << "  " << bersaglio.nome << " e' gia' KO" << endl;
+            return;
+        }
+        bersaglio.subisciDanno(danno);
+    }
+
+    // ogni eroe reagisce ai colpi a modo suo (metodo virtuale)
+    virtual void subisciDanno(int danno) {
+        if (scudoAlzato) {
+            danno = danno / 2;
+            scudoAlzato = false;
+            cout << "  " << nome << " para con lo scudo: danno dimezzato" << endl;
+        }
+        vita = vita - danno;
+        if (vita < 0) vita = 0;
+        cout << "  " << nome << " perde " << danno << " punti vita (vita "
+             << vita << "/" << vitaMax << ")" << endl;
+        if (vita == 0) cout << "  " << nome << " e' KO!" << endl;
+    }
+
+public:
+    Eroe(string n, int v, int a)
+        : nome(n), vita(v), vitaMax(v), attacco(a), pozioni(3), scudoAlzato(false) {}
+    virtual ~Eroe() {}
+
+    // ---------- metodi "get": leggono lo stato senza modificarlo
+    string getNome() const { return nome; }
+    int getVita() const { return vita; }
+    int getVitaMax() const { return vitaMax; }
+    int getAttacco() const { return attacco; }
+    int getPozioni() const { return pozioni; }
+    bool isVivo() const { return vita > 0; }
+    bool haScudo() const { return scudoAlzato; }
+    virtual string getClasse() const = 0;          // virtuale pura
+
+    // ---------- azioni comuni a tutti gli eroi
+    // attacco normale: danno = attacco + dado
+    virtual void attacca(Eroe& bersaglio) {
+        if (!puoAgire()) return;
+        int danno = attacco + dado();
+        cout << nome << " attacca " << bersaglio.getNome() << " (" << danno << " danni)" << endl;
+        colpisci(bersaglio, danno);
+    }
+
+    // ogni classe derivata ha il SUO attacco speciale
+    virtual void attaccoSpeciale(Eroe& bersaglio) = 0;
+
+    // +30 punti vita (senza superare vitaMax), ci sono solo 3 pozioni
+    void bevePozione() {
+        if (!puoAgire()) return;
+        if (pozioni == 0) {
+            cout << nome << " non ha piu' pozioni" << endl;
+            return;
+        }
+        pozioni--;
+        int prima = vita;
+        vita = vita + 30;
+        if (vita > vitaMax) vita = vitaMax;
+        cout << nome << " beve una pozione: +" << (vita - prima)
+             << " vita (vita " << vita << "/" << vitaMax << ")" << endl;
+    }
+
+    // il prossimo colpo subito fa solo meta' danno
+    void alzaScudo() {
+        if (!puoAgire()) return;
+        if (scudoAlzato) {
+            cout << nome << " ha gia' lo scudo alzato" << endl;
+            return;
+        }
+        scudoAlzato = true;
+        cout << nome << " alza lo scudo" << endl;
+    }
+
+    virtual void stampaStato() const {
+        cout << "[" << getClasse() << "] " << nome << "  vita " << vita << "/" << vitaMax
+             << "  pozioni " << pozioni;
+        if (scudoAlzato) cout << "  (scudo alzato)";
+        cout << endl;
+    }
+};
+
+// =============================================================
+//  GUERRIERO: tanta vita, armatura, colpo devastante
+// =============================================================
+class Guerriero : public Eroe {
+private:
+    int cariche;      // colpi devastanti ancora disponibili
+    int affilature;   // quante volte ha affilato la spada
+
+protected:
+    // l'armatura assorbe 3 punti di ogni colpo, poi agisce la classe base
+    void subisciDanno(int danno) override {
+        int assorbito = (danno < 3) ? danno : 3;
+        cout << "  l'armatura di " << nome << " assorbe " << assorbito << " danni" << endl;
+        Eroe::subisciDanno(danno - assorbito);
+    }
+
+public:
+    Guerriero(string n) : Eroe(n, 120, 10), cariche(2), affilature(0) {}
+
+    string getClasse() const override { return "Guerriero"; }
+    int getCariche() const { return cariche; }
+
+    // COLPO DEVASTANTE: danno = 2 x attacco + dado (solo 2 volte)
+    void attaccoSpeciale(Eroe& bersaglio) override {
+        if (!puoAgire()) return;
+        if (cariche == 0) {
+            cout << nome << " non ha piu' energie per il colpo devastante" << endl;
+            return;
+        }
+        cariche--;
+        int danno = 2 * attacco + dado();
+        cout << nome << " sferra un COLPO DEVASTANTE su " << bersaglio.getNome()
+             << " (" << danno << " danni)" << endl;
+        colpisci(bersaglio, danno);
+    }
+
+    // +2 all'attacco, al massimo 3 volte
+    void affilaSpada() {
+        if (!puoAgire()) return;
+        if (affilature == 3) {
+            cout << "la spada di " << nome << " e' gia' affilata al massimo" << endl;
+            return;
+        }
+        affilature++;
+        attacco = attacco + 2;
+        cout << nome << " affila la spada: attacco " << attacco << endl;
+    }
+
+    void stampaStato() const override {
+        Eroe::stampaStato();
+        cout << "    colpi devastanti: " << cariche << endl;
+    }
+};
+
+// =============================================================
+//  MAGO: meno vita, usa il mana per la palla di fuoco
+// =============================================================
+class Mago : public Eroe {
+private:
+    int mana;         // da 0 a 10
+
+public:
+    Mago(string n) : Eroe(n, 100, 8), mana(10) {}
+
+    string getClasse() const override { return "Mago"; }
+    int getMana() const { return mana; }
+
+    // PALLA DI FUOCO: danno = 20 + dado, costa 4 mana
+    void attaccoSpeciale(Eroe& bersaglio) override {
+        if (!puoAgire()) return;
+        if (mana < 4) {
+            cout << nome << " non ha abbastanza mana (serve 4, ha " << mana << ")" << endl;
+            return;
+        }
+        mana = mana - 4;
+        int danno = 20 + dado();
+        cout << nome << " lancia una PALLA DI FUOCO su " << bersaglio.getNome()
+             << " (" << danno << " danni)" << endl;
+        colpisci(bersaglio, danno);
+    }
+
+    // recupera 3 mana (massimo 10)
+    void medita() {
+        if (!puoAgire()) return;
+        if (mana == 10) {
+            cout << nome << " ha gia' il mana al massimo" << endl;
+            return;
+        }
+        mana = mana + 3;
+        if (mana > 10) mana = 10;
+        cout << nome << " medita: mana " << mana << "/10" << endl;
+    }
+
+    void stampaStato() const override {
+        Eroe::stampaStato();
+        cout << "    mana: " << mana << "/10" << endl;
+    }
+};
+
+#endif
+</script>
+<script type="text/plain" id="srcEs1">// main di esempio: un duello semplice tra un Guerriero e un Mago
+#include <iostream>
+#include <ctime>
+#include "eroi.h"
+using namespace std;
+
+int main() {
+    srand(time(0));
+
+    Guerriero g("Brunilde");
+    Mago m("Merlino");
+
+    g.stampaStato();
+    m.stampaStato();
+
+    int turno = 1;
+    while (g.isVivo() && m.isVivo()) {
+        cout << "--- Turno " << turno << " ---" << endl;
+
+        // turno del guerriero
+        if (turno == 1) {
+            g.affilaSpada();
+        } else if (g.getCariche() > 0 && turno % 3 == 0) {
+            g.attaccoSpeciale(m);
+        } else {
+            g.attacca(m);
+        }
+
+        if (!m.isVivo()) break;
+
+        // turno del mago
+        if (m.getVita() < 40 && m.getPozioni() > 0) {
+            m.bevePozione();
+        } else if (m.getMana() >= 4) {
+            m.attaccoSpeciale(g);
+        } else if (turno % 2 == 0) {
+            m.alzaScudo();
+        } else {
+            m.medita();
+        }
+        turno++;
+    }
+
+    if (g.isVivo()) {
+        cout << "Vince " << g.getNome() << "!" << endl;
+    } else {
+        cout << "Vince " << m.getNome() << "!" << endl;
+    }
+    return 0;
+}
+</script>
+<script type="text/plain" id="srcEs2">// main di esempio 2: polimorfismo con una funzione che riceve Eroe&
+#include <iostream>
+#include <ctime>
+#include "eroi.h"
+using namespace std;
+
+// funziona con QUALSIASI eroe: Guerriero o Mago
+void turno(Eroe& io, Eroe& nemico) {
+    if (io.getVita() < 30 && io.getPozioni() > 0) {
+        io.bevePozione();
+    } else if (dado() == 6) {
+        io.attaccoSpeciale(nemico);   // quale attacco speciale? dipende dall'oggetto vero!
+    } else if (dado() == 1) {
+        io.alzaScudo();
+    } else {
+        io.attacca(nemico);
+    }
+}
+
+int main() {
+    srand(time(0));
+    Guerriero g("Brunilde");
+    Mago m("Merlino");
+
+    Eroe* primo = &g;      // un puntatore alla classe base...
+    Eroe* secondo = &m;    // ...puo' puntare a qualsiasi derivata
+
+    while (primo->isVivo() && secondo->isVivo()) {
+        turno(*primo, *secondo);
+        if (secondo->isVivo()) turno(*secondo, *primo);
+    }
+
+    primo->stampaStato();
+    secondo->stampaStato();
+    return 0;
+}
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Arena degli Eroi 3.0 — mini-interprete C++ per il main degli studenti.
+   Capisce un sottoinsieme del C++: variabili, if/else, while, do, for,
+   funzioni, riferimenti e puntatori agli eroi, cout, le classi di eroi.h.
+   Produce una lista di "eventi" che la pagina anima.
+   ===================================================================== */
+
+class ErroreCpp extends Error {
+  constructor(msg, riga, tipo) { super(msg); this.riga = riga; this.tipo = tipo || 'compilazione'; }
+}
+
+/* ---------------------------------------------------------- le classi di eroi.h */
+const API = {
+  Eroe: {
+    padre: null, astratta: true,
+    pubblici: {
+      getNome: [[], 'string'], getVita: [[], 'int'], getVitaMax: [[], 'int'], getAttacco: [[], 'int'],
+      getPozioni: [[], 'int'], isVivo: [[], 'bool'], haScudo: [[], 'bool'], getClasse: [[], 'string'],
+      attacca: [['Eroe&'], 'void'], attaccoSpeciale: [['Eroe&'], 'void'],
+      bevePozione: [[], 'void'], alzaScudo: [[], 'void'], stampaStato: [[], 'void'],
+    },
+    protetti: ['nome', 'vita', 'vitaMax', 'attacco', 'pozioni', 'scudoAlzato', 'subisciDanno', 'colpisci', 'puoAgire'],
+    privati: [],
+  },
+  Guerriero: {
+    padre: 'Eroe', astratta: false,
+    pubblici: { getCariche: [[], 'int'], affilaSpada: [[], 'void'] },
+    protetti: ['subisciDanno'], privati: ['cariche', 'affilature'],
+  },
+  Mago: {
+    padre: 'Eroe', astratta: false,
+    pubblici: { getMana: [[], 'int'], medita: [[], 'void'] },
+    protetti: [], privati: ['mana'],
+  },
+};
+const SUGGERIMENTI = {
+  vita: 'getVita()', nome: 'getNome()', pozioni: 'getPozioni()', mana: 'getMana()', cariche: 'getCariche()',
+  attacco: 'getAttacco()', scudoAlzato: 'haScudo()', vitaMax: 'getVitaMax()', subisciDanno: 'attacca() o attaccoSpeciale()',
+};
+
+function discendeDa(cls, base) { for (let c = cls; c; c = API[c].padre) if (c === base) return true; return false; }
+function cercaMetodo(cls, nome) { for (let c = cls; c; c = API[c].padre) if (API[c].pubblici[nome]) return API[c].pubblici[nome]; return null; }
+function visibilitaNascosta(cls, nome) {
+  for (let c = cls; c; c = API[c].padre) {
+    if (API[c].privati.includes(nome)) return ['private', c];
+    if (API[c].protetti.includes(nome)) return ['protected', c];
+  }
+  return null;
+}
+function metodiPubblici(cls) { const s = []; for (let c = cls; c; c = API[c].padre) s.push(...Object.keys(API[c].pubblici)); return [...new Set(s)]; }
+function distanza(a, b) {
+  a = a.toLowerCase(); b = b.toLowerCase();
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function forse(nome, candidati) {
+  let best = null, bd = 3;
+  for (const c of candidati) { const x = distanza(nome, c); if (x < bd) { bd = x; best = c; } }
+  return best ? ` Forse intendevi '${best}'?` : '';
+}
+
+/* ---------------------------------------------------------- gli eroi in JavaScript (stesse regole di eroi.h) */
+class EroeJS {
+  constructor(I, nome, vita, attacco) {
+    this.I = I; this.nome = nome; this.vita = vita; this.vitaMax = vita; this.attacco = attacco;
+    this.pozioni = 3; this.scudoAlzato = false; this.copia = false;
+    this.id = I.eroi.length; I.eroi.push(this);
+  }
+  snap() {
+    return { vita: this.vita, vitaMax: this.vitaMax, pozioni: this.pozioni, scudo: this.scudoAlzato, attacco: this.attacco,
+      mana: this.mana, cariche: this.cariche };
+  }
+  ev(e) { this.I.ev(e); }
+  puoAgire() {
+    if (this.vita === 0) { this.ev({ tipo: 'fallito', id: this.id, msg: 'KO', s: `${this.nome} e' KO e non puo' agire\n` }); return false; }
+    return true;
+  }
+  colpisci(b, danno) {
+    if (!b.isVivo()) { this.ev({ tipo: 'fallito', id: b.id, msg: 'già KO', s: `  ${b.nome} e' gia' KO\n` }); return; }
+    b.subisciDanno(danno);
+  }
+  subisciDanno(danno, assorbito) {
+    let parato = false;
+    if (this.scudoAlzato) { danno = Math.trunc(danno / 2); this.scudoAlzato = false; parato = true; }
+    this.vita -= danno; if (this.vita < 0) this.vita = 0;
+    let s = '';
+    if (assorbito !== undefined) s += `  l'armatura di ${this.nome} assorbe ${assorbito} danni\n`;
+    if (parato) s += `  ${this.nome} para con lo scudo: danno dimezzato\n`;
+    s += `  ${this.nome} perde ${danno} punti vita (vita ${this.vita}/${this.vitaMax})\n`;
+    this.ev({ tipo: 'danno', id: this.id, danno, parato, armatura: assorbito || 0, s });
+    if (this.vita === 0) this.ev({ tipo: 'ko', id: this.id, s: `  ${this.nome} e' KO!\n` });
+  }
+  getNome() { return this.nome; } getVita() { return this.vita; } getVitaMax() { return this.vitaMax; }
+  getAttacco() { return this.attacco; } getPozioni() { return this.pozioni; }
+  isVivo() { return this.vita > 0; } haScudo() { return this.scudoAlzato; }
+  attacca(b) {
+    if (!this.puoAgire()) return;
+    const danno = this.attacco + this.I.dado();
+    this.ev({ tipo: 'attacco', da: this.id, a: b.id, danno, speciale: '', s: `${this.nome} attacca ${b.nome} (${danno} danni)\n` });
+    this.colpisci(b, danno);
+  }
+  bevePozione() {
+    if (!this.puoAgire()) return;
+    if (this.pozioni === 0) { this.ev({ tipo: 'fallito', id: this.id, msg: 'niente pozioni!', s: `${this.nome} non ha piu' pozioni\n` }); return; }
+    this.pozioni--; const prima = this.vita; this.vita = Math.min(this.vitaMax, this.vita + 30);
+    this.ev({ tipo: 'pozione', id: this.id, cura: this.vita - prima, s: `${this.nome} beve una pozione: +${this.vita - prima} vita (vita ${this.vita}/${this.vitaMax})\n` });
+  }
+  alzaScudo() {
+    if (!this.puoAgire()) return;
+    if (this.scudoAlzato) { this.ev({ tipo: 'fallito', id: this.id, msg: 'scudo già alzato', s: `${this.nome} ha gia' lo scudo alzato\n` }); return; }
+    this.scudoAlzato = true;
+    this.ev({ tipo: 'scudo', id: this.id, s: `${this.nome} alza lo scudo\n` });
+  }
+  stampaStato() {
+    let s = `[${this.getClasse()}] ${this.nome}  vita ${this.vita}/${this.vitaMax}  pozioni ${this.pozioni}`;
+    if (this.scudoAlzato) s += '  (scudo alzato)';
+    s += '\n' + this.extraStato();
+    this.ev({ tipo: 'stato', id: this.id, s });
+  }
+  extraStato() { return ''; }
+  clona() {
+    const c = Object.create(Object.getPrototypeOf(this));
+    Object.assign(c, this); c.copia = true; c.id = this.I.eroi.length; this.I.eroi.push(c);
+    this.I.ev({ tipo: 'nasce', id: c.id, classe: c.getClasse(), nome: c.nome, copia: true,
+      s: `(nota: e' stata creata una COPIA di ${c.nome}: le azioni sulla copia non cambiano l'originale)\n` });
+    return c;
+  }
+}
+class GuerrieroJS extends EroeJS {
+  constructor(I, nome) { super(I, nome, 120, 10); this.cariche = 2; this.affilature = 0; }
+  getClasse() { return 'Guerriero'; }
+  getCariche() { return this.cariche; }
+  subisciDanno(danno) { const a = danno < 3 ? danno : 3; super.subisciDanno(danno - a, a); }
+  attaccoSpeciale(b) {
+    if (!this.puoAgire()) return;
+    if (this.cariche === 0) { this.ev({ tipo: 'fallito', id: this.id, msg: 'niente energie!', s: `${this.nome} non ha piu' energie per il colpo devastante\n` }); return; }
+    this.cariche--;
+    const danno = 2 * this.attacco + this.I.dado();
+    this.ev({ tipo: 'attacco', da: this.id, a: b.id, danno, speciale: 'colpo', s: `${this.nome} sferra un COLPO DEVASTANTE su ${b.nome} (${danno} danni)\n` });
+    this.colpisci(b, danno);
+  }
+  affilaSpada() {
+    if (!this.puoAgire()) return;
+    if (this.affilature === 3) { this.ev({ tipo: 'fallito', id: this.id, msg: 'spada già al massimo', s: `la spada di ${this.nome} e' gia' affilata al massimo\n` }); return; }
+    this.affilature++; this.attacco += 2;
+    this.ev({ tipo: 'affila', id: this.id, s: `${this.nome} affila la spada: attacco ${this.attacco}\n` });
+  }
+  extraStato() { return `    colpi devastanti: ${this.cariche}\n`; }
+}
+class MagoJS extends EroeJS {
+  constructor(I, nome) { super(I, nome, 100, 8); this.mana = 10; }
+  getClasse() { return 'Mago'; }
+  getMana() { return this.mana; }
+  attaccoSpeciale(b) {
+    if (!this.puoAgire()) return;
+    if (this.mana < 4) { this.ev({ tipo: 'fallito', id: this.id, msg: 'poco mana!', s: `${this.nome} non ha abbastanza mana (serve 4, ha ${this.mana})\n` }); return; }
+    this.mana -= 4;
+    const danno = 20 + this.I.dado();
+    this.ev({ tipo: 'attacco', da: this.id, a: b.id, danno, speciale: 'fuoco', s: `${this.nome} lancia una PALLA DI FUOCO su ${b.nome} (${danno} danni)\n` });
+    this.colpisci(b, danno);
+  }
+  medita() {
+    if (!this.puoAgire()) return;
+    if (this.mana === 10) { this.ev({ tipo: 'fallito', id: this.id, msg: 'mana già pieno', s: `${this.nome} ha gia' il mana al massimo\n` }); return; }
+    this.mana = Math.min(10, this.mana + 3);
+    this.ev({ tipo: 'medita', id: this.id, s: `${this.nome} medita: mana ${this.mana}/10\n` });
+  }
+  extraStato() { return `    mana: ${this.mana}/10\n`; }
+}
+const COSTRUTTORI = { Guerriero: GuerrieroJS, Mago: MagoJS };
+
+/* ---------------------------------------------------------- tokenizer */
+const OPERATORI = ['<<=', '>>=', '<<', '>>', '->', '::', '++', '--', '+=', '-=', '*=', '/=', '%=', '==', '!=', '<=', '>=', '&&', '||'];
+function tokenizza(src) {
+  const t = []; let i = 0, riga = 1; const n = src.length;
+  while (i < n) {
+    const c = src[i];
+    if (c === '\n') { riga++; i++; continue; }
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (c === '/' && src[i + 1] === '*') {
+      i += 2; while (i < n && !(src[i] === '*' && src[i + 1] === '/')) { if (src[i] === '\n') riga++; i++; }
+      i += 2; continue;
+    }
+    if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
+      t.push({ k: 'id', v: src.slice(i, j), riga }); i = j; continue;
+    }
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))) {
+      let j = i; while (j < n && /[0-9.]/.test(src[j])) j++;
+      const s = src.slice(i, j); while (j < n && /[fFlLuU]/.test(src[j])) j++;
+      t.push({ k: 'num', v: parseFloat(s), dbl: s.includes('.'), riga }); i = j; continue;
+    }
+    if (c === '"') {
+      let j = i + 1, s = '';
+      while (j < n && src[j] !== '"') {
+        if (src[j] === '\n') throw new ErroreCpp('stringa non chiusa: manca la " finale', riga);
+        if (src[j] === '\\') { const e = src[j + 1]; s += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else s += src[j++];
+      }
+      if (j >= n) throw new ErroreCpp('stringa non chiusa: manca la " finale', riga);
+      t.push({ k: 'str', v: s, riga }); i = j + 1; continue;
+    }
+    if (c === "'") {
+      let j = i + 1, s = src[j];
+      if (s === '\\') { const e = src[j + 1]; s = e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else j++;
+      if (src[j] !== "'") throw new ErroreCpp("carattere non chiuso: manca l'apice '", riga);
+      t.push({ k: 'chr', v: s, riga }); i = j + 1; continue;
+    }
+    const op = OPERATORI.find(o => src.startsWith(o, i));
+    if (op) { t.push({ k: 'op', v: op, riga }); i += op.length; continue; }
+    if ('{}()[];,.<>=+-*/%!&|?:~'.includes(c)) { t.push({ k: 'op', v: c, riga }); i++; continue; }
+    throw new ErroreCpp(`carattere non valido '${c}'`, riga);
+  }
+  t.push({ k: 'fine', v: '(fine del file)', riga });
+  // std::cout -> cout, std::string -> string
+  const r = [];
+  for (let k = 0; k < t.length; k++) {
+    if (t[k].k === 'id' && t[k].v === 'std' && t[k + 1] && t[k + 1].v === '::') { k++; continue; }
+    r.push(t[k]);
+  }
+  return r;
+}
+
+/* ---------------------------------------------------------- parser */
+const TIPI_BASE = new Set(['int', 'double', 'float', 'bool', 'string', 'char', 'void', 'auto', 'long', 'short', 'unsigned', 'signed']);
+
+class Parser {
+  constructor(tok) { this.t = tok; this.p = 0; }
+  get cur() { return this.t[this.p]; }
+  guarda(k = 0) { return this.t[Math.min(this.p + k, this.t.length - 1)]; }
+  e(v) { return this.cur.v === v && (this.cur.k === 'op' || this.cur.k === 'id'); }
+  accetta(v) { if (this.e(v)) { this.p++; return true; } return false; }
+  aspetta(v, cosa) {
+    if (this.e(v)) return this.t[this.p++];
+    const prima = this.t[this.p - 1];
+    const riga = (v === ';' && prima) ? prima.riga : this.cur.riga;
+    throw new ErroreCpp(`manca ${cosa || `'${v}'`}` + (v === ';' ? ' alla fine dell\'istruzione' : ` prima di '${this.cur.v}'`), riga);
+  }
+  nome() {
+    if (this.cur.k !== 'id') throw new ErroreCpp(`mi aspettavo un nome, trovato '${this.cur.v}'`, this.cur.riga);
+    return this.t[this.p++].v;
+  }
+  eTipo(tok) { return tok.k === 'id' && (TIPI_BASE.has(tok.v) || API[tok.v] || tok.v === 'const'); }
+  tipo() {
+    while (this.accetta('const'));
+    const tk = this.cur;
+    if (!this.eTipo(tk)) throw new ErroreCpp(`tipo sconosciuto '${tk.v}'`, tk.riga);
+    let base = this.nome();
+    while (this.cur.k === 'id' && TIPI_BASE.has(this.cur.v) && ['long', 'short', 'unsigned', 'signed', 'int', 'double'].includes(this.cur.v)) {
+      const x = this.nome(); if (x === 'double') base = 'double'; else if (base !== 'double') base = 'int';
+    }
+    if (['long', 'short', 'unsigned', 'signed'].includes(base)) base = 'int';
+    if (base === 'float') base = 'double';
+    let ptr = false, ref = false;
+    for (;;) {
+      if (this.accetta('*')) ptr = true;
+      else if (this.accetta('&')) ref = true;
+      else if (this.accetta('const')) { /* niente */ } else break;
+    }
+    return { base, ptr, ref };
+  }
+  programma() {
+    const funzioni = {}, globali = [];
+    while (this.cur.k !== 'fine') {
+      if (this.accetta('using')) { while (!this.accetta(';')) { if (this.cur.k === 'fine') break; this.p++; } continue; }
+      if (this.e('class') || this.e('struct'))
+        throw new ErroreCpp('qui non serve definire classi: Eroe, Guerriero e Mago sono già pronte in eroi.h. Scrivi solo il main (ed eventuali funzioni).', this.cur.riga);
+      if (this.accetta(';')) continue;
+      const inizio = this.p;
+      const riga = this.cur.riga;
+      const ti = this.tipo();
+      const nome = this.nome();
+      if (this.accetta('(')) {
+        const parametri = this.parametri();
+        if (this.accetta(';')) continue;               // prototipo
+        if (!this.e('{')) throw new ErroreCpp(`manca la '{' all'inizio della funzione ${nome}`, this.cur.riga);
+        const corpo = this.blocco();
+        if (funzioni[nome]) throw new ErroreCpp(`la funzione '${nome}' è definita due volte`, riga);
+        funzioni[nome] = { tipo: ti, parametri, corpo, riga, nome };
+      } else {
+        this.p = inizio;
+        globali.push(this.dichiarazione());
+      }
+    }
+    if (!funzioni.main) throw new ErroreCpp('manca la funzione int main()', 1);
+    return { funzioni, globali };
+  }
+  parametri() {
+    const ps = [];
+    if (this.accetta(')')) return ps;
+    if (this.e('void') && this.guarda(1).v === ')') { this.p += 2; return ps; }
+    do {
+      const ti = this.tipo();
+      const nome = this.cur.k === 'id' ? this.nome() : '_';
+      if (this.accetta('=')) this.ternario();
+      ps.push({ tipo: ti, nome });
+    } while (this.accetta(','));
+    this.aspetta(')', "la ')' dei parametri");
+    return ps;
+  }
+  blocco() {
+    const riga = this.aspetta('{').riga; const corpo = [];
+    while (!this.e('}')) {
+      if (this.cur.k === 'fine') throw new ErroreCpp("manca una '}' di chiusura (controlla le parentesi graffe)", this.cur.riga);
+      corpo.push(this.istruzione());
+    }
+    this.p++;
+    return { n: 'blocco', corpo, riga };
+  }
+  inizioDichiarazione() {
+    const t = this.cur; if (t.k !== 'id') return false;
+    if (t.v === 'const' || TIPI_BASE.has(t.v)) return true;
+    if (API[t.v]) { const n = this.guarda(1); return n.k === 'id' || n.v === '*' || n.v === '&'; }
+    if (t.k === 'id' && this.guarda(1).k === 'id' && !['else', 'return', 'delete', 'new', 'case'].includes(t.v)
+        && !['else'].includes(this.guarda(1).v))
+      throw new ErroreCpp(`tipo sconosciuto '${t.v}'.` + forse(t.v, ['Guerriero', 'Mago', 'Eroe', 'int', 'double', 'bool', 'string']), t.riga);
+    return false;
+  }
+  istruzione() {
+    const t = this.cur, riga = t.riga;
+    if (t.v === '{' && t.k === 'op') return this.blocco();
+    if (this.accetta(';')) return { n: 'vuoto', riga };
+    if (t.k === 'id') {
+      switch (t.v) {
+        case 'if': {
+          this.p++; this.aspetta('(', "la '(' dopo if"); const c = this.espr(); this.aspetta(')', "la ')' della condizione");
+          const a = this.istruzione(); let b = null; if (this.accetta('else')) b = this.istruzione();
+          return { n: 'if', c, a, b, riga };
+        }
+        case 'while': {
+          this.p++; this.aspetta('(', "la '(' dopo while"); const c = this.espr(); this.aspetta(')', "la ')' della condizione");
+          return { n: 'while', c, corpo: this.istruzione(), riga };
+        }
+        case 'do': {
+          this.p++; const corpo = this.istruzione(); this.aspetta('while', "'while' dopo il do"); this.aspetta('(');
+          const c = this.espr(); this.aspetta(')'); this.aspetta(';'); return { n: 'do', c, corpo, riga };
+        }
+        case 'for': {
+          this.p++; this.aspetta('(', "la '(' dopo for");
+          let init = null;
+          if (!this.accetta(';')) { init = this.inizioDichiarazione() ? this.dichiarazione() : { n: 'espr', e: this.espr(), riga }; if (init.n === 'espr') this.aspetta(';'); }
+          const c = this.e(';') ? null : this.espr(); this.aspetta(';');
+          const passo = this.e(')') ? null : this.espr(); this.aspetta(')', "la ')' del for");
+          return { n: 'for', init, c, passo, corpo: this.istruzione(), riga };
+        }
+        case 'return': { this.p++; const e = this.e(';') ? null : this.espr(); this.aspetta(';'); return { n: 'return', e, riga }; }
+        case 'break': this.p++; this.aspetta(';'); return { n: 'break', riga };
+        case 'continue': this.p++; this.aspetta(';'); return { n: 'continue', riga };
+        case 'delete': this.p++; this.accetta('['); this.accetta(']'); this.espr(); this.aspetta(';'); return { n: 'vuoto', riga };
+        case 'else': throw new ErroreCpp("'else' senza un 'if' prima (controlla le graffe e i ';')", riga);
+        case 'cin': throw new ErroreCpp("cin non si può usare qui: il programma gira da solo, senza tastiera", riga);
+        case 'switch': throw new ErroreCpp("switch non è supportato dal simulatore: usa if / else if", riga);
+      }
+    }
+    if (this.inizioDichiarazione()) return this.dichiarazione();
+    const e = this.espr(); this.aspetta(';');
+    return { n: 'espr', e, riga };
+  }
+  dichiarazione() {
+    const riga = this.cur.riga; const ti = this.tipo(); const lista = [];
+    do {
+      const rr = this.cur.riga;
+      let t2 = { ...ti };
+      if (this.accetta('*')) t2.ptr = true;
+      if (this.accetta('&')) t2.ref = true;
+      const nome = this.nome();
+      if (this.e('[')) throw new ErroreCpp('gli array non sono supportati dal simulatore', rr);
+      let init = null, args = null;
+      if (this.accetta('=')) init = this.assegnazione();
+      else if (this.accetta('(')) {
+        args = []; if (!this.accetta(')')) { do args.push(this.assegnazione()); while (this.accetta(',')); this.aspetta(')'); }
+      } else if (this.accetta('{')) {
+        args = []; if (!this.accetta('}')) { do args.push(this.assegnazione()); while (this.accetta(',')); this.aspetta('}'); }
+      }
+      lista.push({ nome, tipo: t2, init, args, riga: rr });
+    } while (this.accetta(','));
+    this.aspetta(';');
+    return { n: 'decl', lista, riga };
+  }
+  // ---- espressioni
+  espr() { return this.assegnazione(); }
+  assegnazione() {
+    const l = this.ternario();
+    if (this.cur.k === 'op' && ['=', '+=', '-=', '*=', '/=', '%='].includes(this.cur.v)) {
+      const op = this.t[this.p++].v; const r = this.assegnazione();
+      return { n: 'assegna', op, l, r, riga: l.riga };
+    }
+    return l;
+  }
+  ternario() {
+    const c = this.binario(0);
+    if (this.accetta('?')) { const a = this.assegnazione(); this.aspetta(':'); const b = this.assegnazione(); return { n: 'ternario', c, a, b, riga: c.riga }; }
+    return c;
+  }
+  binario(liv) {
+    const LIV = [['||'], ['&&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
+    if (liv >= LIV.length) return this.unario();
+    let l = this.binario(liv + 1);
+    while (this.cur.k === 'op' && LIV[liv].includes(this.cur.v)) {
+      const op = this.t[this.p++].v; const r = this.binario(liv + 1);
+      l = { n: 'bin', op, l, r, riga: l.riga };
+    }
+    return l;
+  }
+  unario() {
+    const t = this.cur;
+    if (t.k === 'op' && ['!', '-', '+', '++', '--', '&', '*'].includes(t.v)) { this.p++; return { n: 'un', op: t.v, e: this.unario(), riga: t.riga }; }
+    if (t.k === 'id' && t.v === 'new') {
+      this.p++; const cls = this.nome();
+      if (!API[cls]) throw new ErroreCpp(`'${cls}' non è una classe di eroi.h`, t.riga);
+      const args = []; if (this.accetta('(')) { if (!this.accetta(')')) { do args.push(this.assegnazione()); while (this.accetta(',')); this.aspetta(')'); } }
+      return { n: 'new', cls, args, riga: t.riga };
+    }
+    return this.postfisso();
+  }
+  postfisso() {
+    let e = this.primario();
+    for (;;) {
+      const t = this.cur;
+      if (t.v === '(' && t.k === 'op') {
+        if (e.n !== 'var') throw new ErroreCpp("chiamata non valida: qui c'è una '(' di troppo", t.riga);
+        this.p++; const args = []; if (!this.accetta(')')) { do args.push(this.assegnazione()); while (this.accetta(',')); this.aspetta(')', "la ')' della chiamata"); }
+        e = { n: 'chiama', nome: e.nome, args, riga: e.riga };
+      } else if (t.k === 'op' && (t.v === '.' || t.v === '->')) {
+        this.p++; const nome = this.nome();
+        if (this.accetta('(')) {
+          const args = []; if (!this.accetta(')')) { do args.push(this.assegnazione()); while (this.accetta(',')); this.aspetta(')', "la ')' del metodo"); }
+          e = { n: 'metodo', obj: e, nome, args, freccia: t.v === '->', riga: t.riga };
+        } else e = { n: 'campo', obj: e, nome, freccia: t.v === '->', riga: t.riga };
+      } else if (t.k === 'op' && (t.v === '++' || t.v === '--')) { this.p++; e = { n: 'post', op: t.v, e, riga: t.riga }; }
+      else if (t.k === 'op' && t.v === '[') throw new ErroreCpp('gli array non sono supportati dal simulatore', t.riga);
+      else return e;
+    }
+  }
+  primario() {
+    const t = this.cur;
+    if (t.k === 'num') { this.p++; return { n: 'lett', val: { t: t.dbl ? 'double' : 'int', v: t.v }, riga: t.riga }; }
+    if (t.k === 'str') {
+      this.p++; let s = t.v; while (this.cur.k === 'str') s += this.t[this.p++].v;
+      return { n: 'lett', val: { t: 'string', v: s, lett: true }, riga: t.riga };
+    }
+    if (t.k === 'chr') { this.p++; return { n: 'lett', val: { t: 'char', v: t.v }, riga: t.riga }; }
+    if (t.k === 'op' && t.v === '(') {
+      this.p++;
+      if (this.cur.k === 'id' && TIPI_BASE.has(this.cur.v) && this.guarda(1).v === ')') {
+        const ti = this.tipo(); this.aspetta(')'); return { n: 'cast', tipo: ti.base, e: this.unario(), riga: t.riga };
+      }
+      const e = this.espr(); this.aspetta(')', "una ')'"); return e;
+    }
+    if (t.k === 'id') {
+      this.p++;
+      if (t.v === 'true' || t.v === 'false') return { n: 'lett', val: { t: 'bool', v: t.v === 'true' }, riga: t.riga };
+      if (t.v === 'nullptr' || t.v === 'NULL') return { n: 'lett', val: { t: 'ptr', v: null, cls: null }, riga: t.riga };
+      if (API[t.v] && this.e('(')) {
+        this.p++; const args = []; if (!this.accetta(')')) { do args.push(this.assegnazione()); while (this.accetta(',')); this.aspetta(')'); }
+        return { n: 'temp', cls: t.v, args, riga: t.riga };
+      }
+      if (TIPI_BASE.has(t.v) && this.e('(')) {     // int(x), double(x)
+        this.p++; const e = this.espr(); this.aspetta(')'); return { n: 'cast', tipo: t.v === 'float' ? 'double' : t.v, e, riga: t.riga };
+      }
+      return { n: 'var', nome: t.v, riga: t.riga };
+    }
+    throw new ErroreCpp(`espressione non valida vicino a '${t.v}'`, t.riga);
+  }
+}
+
+/* ---------------------------------------------------------- interprete */
+class Salto { constructor(tipo, val) { this.tipo = tipo; this.val = val; } }
+const MAX_PASSI = 200000, MAX_EVENTI = 4000, MAX_PROFONDITA = 200;
+
+class Interprete {
+  constructor(prog, opz = {}) {
+    this.prog = prog; this.eventi = []; this.eroi = []; this.usati = new Set();
+    this.passi = 0; this.riga = 1; this.scope = [new Map()]; this.prof = 0;
+    this.random = opz.random || Math.random;
+  }
+  dado() { return Math.floor(this.random() * 6) + 1; }
+  err(msg, tipo = 'compilazione', riga = this.riga) { throw new ErroreCpp(msg, riga, tipo); }
+  ev(e) {
+    e.riga = this.riga; e.snap = this.eroi.map(h => h.snap());
+    this.eventi.push(e);
+    if (this.eventi.length > MAX_EVENTI) this.err(`troppe azioni (più di ${MAX_EVENTI}): controlla le condizioni dei cicli`, 'esecuzione');
+  }
+  out(s) { if (s) this.ev({ tipo: 'testo', s }); }
+  avvia() {
+    for (const g of this.prog.globali) this.esegui(g);
+    const main = this.prog.funzioni.main;
+    this.riga = main.riga;
+    try { this.chiamaFunzione(main, [], main.riga); }
+    catch (e) { if (e instanceof Salto) this.err(`'${e.tipo}' fuori da un ciclo`, 'compilazione'); throw e; }
+  }
+  // --- variabili
+  cerca(nome) { for (let i = this.scope.length - 1; i >= 0; i--) { const b = this.scope[i].get(nome); if (b) return b; } return null; }
+  definisci(nome, binding, riga) {
+    const s = this.scope[this.scope.length - 1];
+    if (s.has(nome)) this.err(`la variabile '${nome}' è già dichiarata in questo blocco`, 'compilazione', riga);
+    s.set(nome, binding);
+  }
+  // --- istruzioni
+  esegui(nd) {
+    if (++this.passi > MAX_PASSI) this.err('il programma non finisce mai: forse un ciclo infinito? (controlla le condizioni dei while/for)', 'esecuzione');
+    this.riga = nd.riga;
+    switch (nd.n) {
+      case 'blocco':
+        this.scope.push(new Map());
+        try { for (const s of nd.corpo) this.esegui(s); } finally { this.scope.pop(); }
+        return;
+      case 'vuoto': return;
+      case 'espr': this.valuta(nd.e); return;
+      case 'decl': for (const d of nd.lista) { this.riga = d.riga; this.dichiara(d); } return;
+      case 'if': if (this.vero(nd.c)) this.esegui(nd.a); else if (nd.b) this.esegui(nd.b); return;
+      case 'while':
+        while (this.vero(nd.c)) {
+          try { this.esegui(nd.corpo); } catch (e) { if (e instanceof Salto && e.tipo === 'break') break; if (e instanceof Salto && e.tipo === 'continue') continue; throw e; }
+          this.riga = nd.riga; if (++this.passi > MAX_PASSI) this.err('il programma non finisce mai: forse un ciclo infinito?', 'esecuzione');
+        }
+        return;
+      case 'do':
+        do {
+          try { this.esegui(nd.corpo); } catch (e) { if (e instanceof Salto && e.tipo === 'break') break; if (e instanceof Salto && e.tipo === 'continue') continue; throw e; }
+          this.riga = nd.riga;
+        } while (this.vero(nd.c));
+        return;
+      case 'for':
+        this.scope.push(new Map());
+        try {
+          if (nd.init) this.esegui(nd.init);
+          for (;;) {
+            this.riga = nd.riga;
+            if (nd.c && !this.vero(nd.c)) break;
+            try { this.esegui(nd.corpo); } catch (e) { if (e instanceof Salto && e.tipo === 'break') break; if (!(e instanceof Salto && e.tipo === 'continue')) throw e; }
+            this.riga = nd.riga; if (nd.passo) this.valuta(nd.passo);
+            if (++this.passi > MAX_PASSI) this.err('il programma non finisce mai: forse un ciclo infinito?', 'esecuzione');
+          }
+        } finally { this.scope.pop(); }
+        return;
+      case 'return': throw new Salto('return', nd.e ? this.valuta(nd.e) : { t: 'void' });
+      case 'break': throw new Salto('break');
+      case 'continue': throw new Salto('continue');
+    }
+    this.err('istruzione non supportata');
+  }
+  vero(e) { return this.booleano(this.valuta(e)); }
+  booleano(v) {
+    if (v.t === 'obj') this.err(`un oggetto non è vero o falso: forse volevi chiamare isVivo()?`);
+    if (v.t === 'string') this.err('una stringa non si può usare come condizione');
+    if (v.t === 'void') this.err('questa funzione non restituisce niente (void): non si può usare come condizione');
+    if (v.t === 'stream') return true;
+    return v.t === 'ptr' ? v.v !== null : !!(v.t === 'char' ? v.v.charCodeAt(0) : v.v);
+  }
+  testo(nd) {   // ricostruisce il testo di un'espressione per i messaggi
+    switch (nd.n) {
+      case 'var': return nd.nome;
+      case 'campo': return this.testo(nd.obj) + (nd.freccia ? '->' : '.') + nd.nome;
+      case 'metodo': return this.testo(nd.obj) + (nd.freccia ? '->' : '.') + nd.nome + '()';
+      case 'un': return nd.op + this.testo(nd.e);
+      case 'chiama': return nd.nome + '()';
+      default: return 'questa espressione';
+    }
+  }
+  // --- dichiarazioni
+  dichiara(d) {
+    const ti = d.tipo;
+    if (ti.base === 'void') this.err(`una variabile non può essere di tipo void`);
+    if (API[ti.base]) {
+      const cls = ti.base;
+      if (ti.ptr) {
+        let v = { t: 'ptr', v: null, cls };
+        if (d.init) {
+          const x = this.valuta(d.init);
+          if (x.t === 'obj') this.err(`'${d.nome}' è un puntatore: per avere l'indirizzo dell'oggetto scrivi &${this.testo(d.init)}`);
+          if (x.t !== 'ptr') this.err(`a un puntatore ${cls}* si può assegnare solo un indirizzo (&oggetto) o nullptr`);
+          this.controllaConversione(x, cls, '*');
+          v = { t: 'ptr', v: x.v, cls };
+        } else if (d.args) this.err(`un puntatore non ha costruttore: scrivi ${cls}* ${d.nome} = &oggetto;`);
+        this.definisci(d.nome, { tipo: ti, cella: { v } }, d.riga); return;
+      }
+      if (ti.ref) {
+        if (!d.init) this.err(`il riferimento '${d.nome}' deve essere inizializzato: ${cls}& ${d.nome} = oggetto;`);
+        const x = this.valuta(d.init);
+        if (x.t === 'ptr') this.err(`'${this.testo(d.init)}' è un puntatore: per avere l'oggetto scrivi *${this.testo(d.init)}`);
+        if (x.t !== 'obj') this.err(`un riferimento ${cls}& deve riferirsi a un eroe`);
+        this.controllaConversione(x, cls, '&');
+        this.definisci(d.nome, { tipo: ti, cella: { v: { t: 'obj', v: x.v, cls } } }, d.riga); return;
+      }
+      if (API[cls].astratta) this.err(`non si può creare un oggetto di tipo '${cls}': è una classe astratta (ha metodi virtuali puri). Crea un Guerriero o un Mago, oppure usa ${cls}& o ${cls}*`);
+      let eroe;
+      if (d.args) eroe = this.costruisci(cls, d.args);
+      else if (d.init) {
+        if (d.init.n === 'temp') {
+          if (d.init.cls !== cls) this.err(`non si può inizializzare un ${cls} con un ${d.init.cls}`);
+          eroe = this.costruisci(cls, d.init.args);
+        } else {
+          const x = this.valuta(d.init);
+          if (x.t === 'ptr') this.err(`'${this.testo(d.init)}' è un puntatore: forse volevi ${cls}* ${d.nome} = ...?`);
+          if (x.t !== 'obj') this.err(`non si può inizializzare un ${cls} con questo valore`);
+          if (x.v.getClasse() !== cls) this.err(`non si può copiare un ${x.v.getClasse()} in un ${cls}`);
+          eroe = x.v.clona();
+        }
+      } else this.err(`per creare un ${cls} serve il nome: ${cls} ${d.nome}("Nome");`);
+      this.definisci(d.nome, { tipo: ti, cella: { v: { t: 'obj', v: eroe, cls } } }, d.riga);
+      return;
+    }
+    let v;
+    if (d.init) v = this.valuta(d.init);
+    else if (d.args) v = d.args.length ? this.valuta(d.args[0]) : this.default(ti.base);
+    else v = this.default(ti.base);
+    if (ti.ref) {
+      if (!d.init || d.init.n !== 'var') this.err(`il riferimento '${d.nome}' deve riferirsi a una variabile`);
+      const b = this.cerca(d.init.nome); this.definisci(d.nome, { tipo: ti, cella: b.cella }, d.riga); return;
+    }
+    if (ti.ptr) this.err('i puntatori a variabili semplici non sono supportati dal simulatore: usali solo con gli eroi');
+    const base = ti.base === 'auto' ? v.t : ti.base;
+    this.definisci(d.nome, { tipo: { base, ptr: false, ref: false }, cella: { v: this.converti(v, base) } }, d.riga);
+  }
+  default(base) { return base === 'string' ? { t: 'string', v: '' } : base === 'bool' ? { t: 'bool', v: false } : base === 'char' ? { t: 'char', v: '\0' } : { t: base === 'double' ? 'double' : 'int', v: 0 }; }
+  controllaConversione(x, cls, sim) {
+    if (x.v === null && x.t === 'ptr') return;
+    const da = x.cls || x.v.getClasse();
+    if (!discendeDa(da, cls)) {
+      if (discendeDa(cls, da)) this.err(`non si può convertire ${da}${sim} in ${cls}${sim}: un ${da} non è per forza un ${cls}`);
+      this.err(`non si può convertire ${da}${sim} in ${cls}${sim}: un ${da} non è un ${cls}`);
+    }
+  }
+  costruisci(cls, args) {
+    if (API[cls].astratta) this.err(`non si può creare un oggetto '${cls}': è una classe astratta. Crea un Guerriero o un Mago`);
+    if (args.length !== 1) this.err(`il costruttore di ${cls} vuole 1 argomento, il nome: ${cls} x("Nome"); (ne hai passati ${args.length})`);
+    const v = this.valuta(args[0]);
+    if (v.t !== 'string') this.err(`il nome di un ${cls} deve essere una stringa tra virgolette, es. ${cls} x("Nome")`);
+    const e = new COSTRUTTORI[cls](this, v.v);
+    this.ev({ tipo: 'nasce', id: e.id, classe: cls, nome: e.nome, s: '' });
+    return e;
+  }
+  // --- conversioni e operatori
+  converti(v, base) {
+    if (v.t === 'void') this.err('questa funzione non restituisce niente (void): il suo risultato non si può usare');
+    if (v.t === 'obj' || v.t === 'ptr') this.err(`non si può mettere un eroe in una variabile di tipo ${base}`);
+    if (v.t === 'stream') this.err('cout non si può assegnare a una variabile');
+    switch (base) {
+      case 'int':
+        if (v.t === 'string') this.err('non si può mettere una stringa in un int');
+        return { t: 'int', v: v.t === 'char' ? v.v.charCodeAt(0) : Math.trunc(Number(v.v)) };
+      case 'double':
+        if (v.t === 'string') this.err('non si può mettere una stringa in un double');
+        return { t: 'double', v: v.t === 'char' ? v.v.charCodeAt(0) : Number(v.v) };
+      case 'bool': return { t: 'bool', v: this.booleano(v) };
+      case 'char':
+        if (v.t === 'string') this.err("un char contiene un solo carattere tra apici: 'a'");
+        return { t: 'char', v: v.t === 'char' ? v.v : String.fromCharCode(Number(v.v)) };
+      case 'string':
+        if (v.t === 'char') return { t: 'string', v: v.v };
+        if (v.t !== 'string') this.err(`non si può mettere un numero in una string: usa to_string(...)`);
+        return { t: 'string', v: v.v };
+    }
+    return v;
+  }
+  num(v) {
+    if (v.t === 'char') return v.v.charCodeAt(0);
+    if (v.t === 'bool') return v.v ? 1 : 0;
+    return v.v;
+  }
+  bin(op, a, b) {
+    if (a.t === 'void' || b.t === 'void') this.err('un metodo void non restituisce niente: il suo risultato non si può usare in un calcolo');
+    if (a.t === 'obj' || b.t === 'obj') this.err(`'${op}' non si può usare con un eroe: usa i suoi metodi (es. getVita())`);
+    if (a.t === 'ptr' || b.t === 'ptr') {
+      if ((op === '==' || op === '!=') && a.t === 'ptr' && b.t === 'ptr') return { t: 'bool', v: (a.v === b.v) === (op === '==') };
+      this.err(`'${op}' non si può usare con un puntatore`);
+    }
+    const sa = a.t === 'string', sb = b.t === 'string';
+    if (sa || sb) {
+      if (op === '+') {
+        if ((sa && a.lett && sb && b.lett)) this.err('non si possono sommare due stringhe tra virgolette: scrivile attaccate o usa <<');
+        if (!(sa || a.t === 'char') || !(sb || b.t === 'char')) this.err('non si può sommare una stringa e un numero: nel cout usa << oppure to_string(numero)');
+        return { t: 'string', v: a.v + b.v };
+      }
+      if (['==', '!=', '<', '>', '<=', '>='].includes(op) && sa && sb) return { t: 'bool', v: { '==': a.v === b.v, '!=': a.v !== b.v, '<': a.v < b.v, '>': a.v > b.v, '<=': a.v <= b.v, '>=': a.v >= b.v }[op] };
+      this.err(`l'operatore '${op}' non si può usare con le stringhe`);
+    }
+    const x = this.num(a), y = this.num(b);
+    const intero = a.t !== 'double' && b.t !== 'double';
+    switch (op) {
+      case '+': return { t: intero ? 'int' : 'double', v: x + y };
+      case '-': return { t: intero ? 'int' : 'double', v: x - y };
+      case '*': return { t: intero ? 'int' : 'double', v: x * y };
+      case '/':
+        if (intero) { if (y === 0) this.err('divisione per zero', 'esecuzione'); return { t: 'int', v: Math.trunc(x / y) }; }
+        return { t: 'double', v: x / y };
+      case '%':
+        if (!intero) this.err("l'operatore % funziona solo con numeri interi");
+        if (y === 0) this.err('divisione per zero (modulo)', 'esecuzione');
+        return { t: 'int', v: x % y };
+      case '==': return { t: 'bool', v: x === y }; case '!=': return { t: 'bool', v: x !== y };
+      case '<': return { t: 'bool', v: x < y }; case '>': return { t: 'bool', v: x > y };
+      case '<=': return { t: 'bool', v: x <= y }; case '>=': return { t: 'bool', v: x >= y };
+      case '>>': return { t: 'int', v: x >> y };
+    }
+    this.err(`operatore '${op}' non supportato`);
+  }
+  formatta(v) {
+    switch (v.t) {
+      case 'string': case 'char': return v.v;
+      case 'bool': return v.v ? '1' : '0';
+      case 'int': return String(v.v);
+      case 'double': { if (!isFinite(v.v)) return v.v > 0 ? 'inf' : (v.v < 0 ? '-inf' : 'nan'); const s = Number(v.v.toPrecision(6)); return String(s); }
+      case 'endl': return '\n';
+      case 'obj': this.err(`cout non sa stampare un eroe intero: usa getNome(), getVita() o stampaStato()`);
+      case 'ptr': this.err(`stai stampando un puntatore (un indirizzo di memoria): forse volevi ->getNome()?`);
+      case 'void': this.err('questo metodo è void: non restituisce niente da stampare. Chiamalo su una riga a parte');
+    }
+    return '';
+  }
+  lvalue(nd) {
+    if (nd.n === 'var') {
+      const b = this.cerca(nd.nome);
+      if (!b) this.err(`'${nd.nome}' non è stata dichiarata.` + this.suggVar(nd.nome));
+      return b;
+    }
+    if (nd.n === 'campo') { this.valuta(nd); }
+    this.err('a sinistra dell\'= ci vuole una variabile');
+  }
+  suggVar(nome) {
+    const nomi = []; for (const s of this.scope) nomi.push(...s.keys());
+    return forse(nome, nomi);
+  }
+  assegna(b, v, riga) {
+    const ti = b.tipo;
+    if (API[ti.base] && !ti.ptr) {
+      if (v.t !== 'obj') this.err(`a un ${ti.base} si può assegnare solo un altro ${ti.base}`);
+      if (ti.ref) this.err('un riferimento non si può "spostare" su un altro oggetto: usa un puntatore');
+      this.err(`assegnare un eroe a un altro (copia) non è supportato dal simulatore: usa un puntatore ${ti.base}*`);
+    }
+    if (ti.ptr) {
+      if (v.t === 'obj') this.err(`a un puntatore si assegna un indirizzo: scrivi &oggetto`);
+      if (v.t !== 'ptr') this.err('a un puntatore si può assegnare solo un indirizzo o nullptr');
+      this.controllaConversione(v, ti.base, '*');
+      b.cella.v = { t: 'ptr', v: v.v, cls: ti.base }; return b.cella.v;
+    }
+    b.cella.v = this.converti(v, ti.base); return b.cella.v;
+  }
+  valuta(nd) {
+    switch (nd.n) {
+      case 'lett': return nd.val;
+      case 'var': {
+        if (nd.nome === 'cout' || nd.nome === 'cerr') return { t: 'stream' };
+        if (nd.nome === 'endl') return { t: 'endl' };
+        if (nd.nome === 'cin') this.err('cin non si può usare: il programma gira da solo, senza tastiera');
+        const b = this.cerca(nd.nome);
+        if (!b) {
+          if (this.prog.funzioni[nd.nome]) this.err(`'${nd.nome}' è una funzione: per chiamarla servono le parentesi ${nd.nome}(...)`);
+          this.err(`'${nd.nome}' non è stata dichiarata.` + this.suggVar(nd.nome));
+        }
+        return b.cella.v;
+      }
+      case 'assegna': {
+        const b = this.lvalue(nd.l);
+        let v = this.valuta(nd.r);
+        if (nd.op !== '=') v = this.bin(nd.op[0], b.cella.v, v);
+        return this.assegna(b, v, nd.riga);
+      }
+      case 'ternario': return this.vero(nd.c) ? this.valuta(nd.a) : this.valuta(nd.b);
+      case 'bin': {
+        if (nd.op === '&&') return { t: 'bool', v: this.vero(nd.l) && this.vero(nd.r) };
+        if (nd.op === '||') return { t: 'bool', v: this.vero(nd.l) || this.vero(nd.r) };
+        const a = this.valuta(nd.l);
+        if (nd.op === '<<' && a.t === 'stream') { const b = this.valuta(nd.r); this.out(this.formatta(b)); return a; }
+        if (nd.op === '<<' && a.t !== 'stream' && nd.l.n === 'lett' && a.t === 'string') this.err("manca 'cout' prima di <<");
+        if (nd.op === '>>' && a.t === 'stream') this.err('cin non si può usare: il programma gira da solo, senza tastiera');
+        return this.bin(nd.op, a, this.valuta(nd.r));
+      }
+      case 'un': {
+        if (nd.op === '&') {
+          const v = this.valuta(nd.e);
+          if (v.t !== 'obj') this.err(`l'indirizzo (&) si può prendere solo di un eroe`);
+          return { t: 'ptr', v: v.v, cls: v.cls };
+        }
+        if (nd.op === '*') {
+          const v = this.valuta(nd.e);
+          if (v.t !== 'ptr') this.err(`'${this.testo(nd.e)}' non è un puntatore: non si può usare * su di esso`);
+          if (v.v === null) this.err(`'${this.testo(nd.e)}' è un puntatore nullo: non punta a nessun eroe`, 'esecuzione');
+          return { t: 'obj', v: v.v, cls: v.cls };
+        }
+        if (nd.op === '++' || nd.op === '--') {
+          const b = this.lvalue(nd.e); return this.assegna(b, this.bin(nd.op[0], b.cella.v, { t: 'int', v: 1 }));
+        }
+        const v = this.valuta(nd.e);
+        if (nd.op === '!') return { t: 'bool', v: !this.booleano(v) };
+        if (v.t === 'string' || v.t === 'obj' || v.t === 'ptr') this.err(`'${nd.op}' non si può usare qui`);
+        if (nd.op === '-') return { t: v.t === 'double' ? 'double' : 'int', v: -this.num(v) };
+        return { t: v.t === 'double' ? 'double' : 'int', v: this.num(v) };
+      }
+      case 'post': {
+        const b = this.lvalue(nd.e); const vecchio = b.cella.v;
+        this.assegna(b, this.bin(nd.op[0], vecchio, { t: 'int', v: 1 })); return vecchio;
+      }
+      case 'cast': return this.converti(this.valuta(nd.e), nd.tipo);
+      case 'temp': return { t: 'obj', v: this.costruisci(nd.cls, nd.args), cls: nd.cls };
+      case 'new': return { t: 'ptr', v: this.costruisci(nd.cls, nd.args), cls: nd.cls };
+      case 'campo': {
+        const o = this.valuta(nd.obj);
+        if (o.t !== 'obj' && o.t !== 'ptr') this.err(`'${this.testo(nd.obj)}' non è un oggetto: non ha attributi`);
+        const cls = o.cls;
+        if (cercaMetodo(cls, nd.nome)) this.err(`'${nd.nome}' è un metodo: servono le parentesi ${nd.nome}()`);
+        const vis = visibilitaNascosta(cls, nd.nome);
+        if (vis) this.err(`'${nd.nome}' è ${vis[0]} in ${vis[1]}: da fuori dalla classe non si può leggere né modificare.` + (SUGGERIMENTI[nd.nome] ? ` Usa ${SUGGERIMENTI[nd.nome]}` : ''));
+        this.err(`'${cls}' non ha un attributo '${nd.nome}'.` + forse(nd.nome, metodiPubblici(cls)));
+      }
+      case 'metodo': return this.chiamaMetodo(nd);
+      case 'chiama': return this.chiama(nd);
+    }
+    this.err('espressione non supportata');
+  }
+  chiamaMetodo(nd) {
+    const o = this.valuta(nd.obj); const chi = this.testo(nd.obj);
+    if (o.t === 'stream') this.err('cout non ha metodi qui');
+    if (o.t === 'string') {
+      if (nd.nome === 'length' || nd.nome === 'size') return { t: 'int', v: o.v.length };
+      this.err(`il metodo '${nd.nome}' delle stringhe non è supportato dal simulatore`);
+    }
+    if (o.t === 'ptr') {
+      if (!nd.freccia) this.err(`'${chi}' è un puntatore: usa -> invece del punto ( ${chi}->${nd.nome}() )`);
+      if (o.v === null) this.err(`'${chi}' è un puntatore nullo: non punta a nessun eroe`, 'esecuzione');
+    } else if (o.t === 'obj') {
+      if (nd.freccia) this.err(`'${chi}' non è un puntatore: usa il punto invece di -> ( ${chi}.${nd.nome}() )`);
+    } else this.err(`'${chi}' non è un oggetto: non ha metodi`);
+    const cls = o.cls; const firma = cercaMetodo(cls, nd.nome);
+    if (!firma) {
+      const vis = visibilitaNascosta(cls, nd.nome);
+      if (vis) this.err(`'${nd.nome}' è ${vis[0]} in ${vis[1]}: non si può chiamare da fuori dalla classe.` + (SUGGERIMENTI[nd.nome] ? ` Usa ${SUGGERIMENTI[nd.nome]}` : ''));
+      const altre = Object.keys(API).filter(c => c !== cls && API[c].pubblici[nd.nome]);
+      if (altre.length) this.err(`'${chi}' è di tipo ${cls}${o.t === 'ptr' ? '*' : ''} e ${cls} non ha il metodo '${nd.nome}' (ce l'ha solo ${altre.join(' e ')})`);
+      this.err(`la classe ${cls} non ha un metodo '${nd.nome}'.` + forse(nd.nome, metodiPubblici(cls)));
+    }
+    const [params, ret] = firma;
+    if (nd.args.length !== params.length) {
+      if (params.length === 0) this.err(`${nd.nome}() non vuole argomenti: scrivi ${chi}${nd.freccia ? '->' : '.'}${nd.nome}()`);
+      this.err(`${nd.nome}() vuole ${params.length} argomento: il bersaglio (un eroe), es. ${chi}${nd.freccia ? '->' : '.'}${nd.nome}(nemico)`);
+    }
+    const args = nd.args.map((a, i) => {
+      const v = this.valuta(a);
+      if (params[i] === 'Eroe&') {
+        if (v.t === 'ptr') this.err(`'${this.testo(a)}' è un puntatore: passa l'oggetto scrivendo *${this.testo(a)}`);
+        if (v.t !== 'obj') this.err(`${nd.nome}() vuole un eroe come argomento, non un ${v.t === 'string' ? 'testo' : 'numero'}`);
+        return v.v;
+      }
+      return v.v;
+    });
+    const eroe = o.v;
+    this.usati.add(nd.nome);
+    const r = eroe[nd.nome](...args);
+    if (ret === 'void') return { t: 'void' };
+    return { t: ret, v: r };
+  }
+  chiama(nd) {
+    const f = this.prog.funzioni[nd.nome];
+    const va = () => nd.args.map(a => this.valuta(a));
+    switch (nd.nome) {
+      case 'srand': va(); return { t: 'void' };
+      case 'time': return { t: 'int', v: Math.floor(Date.now() / 1000) };
+      case 'rand': return { t: 'int', v: Math.floor(this.random() * 32768) };
+      case 'dado': if (nd.args.length) this.err('dado() non vuole argomenti'); return { t: 'int', v: this.dado() };
+      case 'system': return { t: 'int', v: 0 };
+      case 'abs': { const [a] = va(); return { t: a.t, v: Math.abs(this.num(a)) }; }
+      case 'sqrt': { const [a] = va(); return { t: 'double', v: Math.sqrt(this.num(a)) }; }
+      case 'pow': { const [a, b] = va(); return { t: 'double', v: Math.pow(this.num(a), this.num(b)) }; }
+      case 'min': case 'max': {
+        const [a, b] = va(); const x = this.num(a), y = this.num(b);
+        const t = a.t === 'double' || b.t === 'double' ? 'double' : 'int';
+        return { t, v: nd.nome === 'min' ? Math.min(x, y) : Math.max(x, y) };
+      }
+      case 'to_string': { const [a] = va(); return { t: 'string', v: a.t === 'double' ? a.v.toFixed(6) : String(this.num(a)) }; }
+    }
+    if (!f) {
+      const metodo = Object.values(API).some(c => c.pubblici[nd.nome]);
+      if (metodo) this.err(`'${nd.nome}' è un metodo: va chiamato su un eroe, es. g.${nd.nome}(...)`);
+      this.err(`la funzione '${nd.nome}' non esiste.` + forse(nd.nome, Object.keys(this.prog.funzioni)));
+    }
+    if (nd.args.length !== f.parametri.length) this.err(`la funzione ${nd.nome} vuole ${f.parametri.length} argomenti, ne hai passati ${nd.args.length}`);
+    return this.chiamaFunzione(f, nd.args, nd.riga);
+  }
+  chiamaFunzione(f, argNodi, rigaChiamata) {
+    if (++this.prof > MAX_PROFONDITA) this.err('troppe chiamate una dentro l\'altra (ricorsione infinita?)', 'esecuzione');
+    const nuovo = new Map();
+    f.parametri.forEach((p, i) => {
+      const a = argNodi[i]; const ti = p.tipo;
+      if (API[ti.base]) {
+        const v = this.valuta(a);
+        if (ti.ptr) {
+          if (v.t === 'obj') this.err(`il parametro '${p.nome}' è un puntatore: passa l'indirizzo &${this.testo(a)}`);
+          if (v.t !== 'ptr') this.err(`il parametro '${p.nome}' vuole un puntatore a ${ti.base}`);
+          this.controllaConversione(v, ti.base, '*');
+          nuovo.set(p.nome, { tipo: ti, cella: { v: { t: 'ptr', v: v.v, cls: ti.base } } });
+        } else {
+          if (v.t === 'ptr') this.err(`'${this.testo(a)}' è un puntatore: passa l'oggetto con *${this.testo(a)}`);
+          if (v.t !== 'obj') this.err(`il parametro '${p.nome}' vuole un ${ti.base}`);
+          this.controllaConversione(v, ti.base, ti.ref ? '&' : '');
+          if (!ti.ref && API[ti.base].astratta) this.err(`il parametro '${p.nome}' non può essere un ${ti.base} per valore (classe astratta): usa ${ti.base}&`);
+          const eroe = ti.ref ? v.v : v.v.clona();
+          nuovo.set(p.nome, { tipo: ti, cella: { v: { t: 'obj', v: eroe, cls: ti.base } } });
+        }
+      } else {
+        if (ti.ref && a.n === 'var') { const b = this.cerca(a.nome); if (b) { nuovo.set(p.nome, { tipo: b.tipo, cella: b.cella }); return; } }
+        nuovo.set(p.nome, { tipo: { base: ti.base, ptr: false, ref: false }, cella: { v: this.converti(this.valuta(a), ti.base) } });
+      }
+    });
+    const salvato = this.scope; this.scope = [this.scope[0], nuovo];
+    try {
+      this.esegui(f.corpo);
+      if (f.tipo.base !== 'void' && f.nome !== 'main') this.err(`la funzione ${f.nome} deve restituire un valore con return`, 'compilazione', f.riga);
+      return { t: 'void' };
+    } catch (e) {
+      if (e instanceof Salto && e.tipo === 'return') {
+        const v = e.val;
+        if (f.tipo.base === 'void') { if (v.t !== 'void') this.err(`la funzione ${f.nome} è void: non può restituire un valore`); return { t: 'void' }; }
+        if (API[f.tipo.base]) return { ...v, cls: f.tipo.base };
+        return this.converti(v, f.tipo.base);
+      }
+      throw e;
+    } finally { this.scope = salvato; this.prof--; this.riga = rigaChiamata; }
+  }
+}
+
+/* ---------------------------------------------------------- API pubblica */
+function eseguiMain(sorgente, opz) {
+  const ris = { eventi: [], errore: null, usati: [], classi: [] };
+  let I = null;
+  try {
+    const prog = new Parser(tokenizza(sorgente)).programma();
+    I = new Interprete(prog, opz);
+    I.avvia();
+  } catch (e) {
+    if (e instanceof ErroreCpp) ris.errore = { msg: e.message, riga: e.riga, tipo: e.tipo };
+    else if (e instanceof RangeError) ris.errore = { msg: 'troppe chiamate una dentro l\'altra (ricorsione infinita?)', riga: I ? I.riga : 1, tipo: 'esecuzione' };
+    else { ris.errore = { msg: 'errore interno del simulatore: ' + e.message, riga: I ? I.riga : 1, tipo: 'esecuzione' }; }
+  }
+  if (I) {
+    ris.eventi = I.eventi; ris.usati = [...I.usati];
+    ris.classi = [...new Set(I.eroi.map(h => h.getClasse()))];
+    ris.eroi = I.eroi.map(h => ({ id: h.id, nome: h.nome, classe: h.getClasse(), copia: h.copia, vivo: h.isVivo() }));
+  }
+  return ris;
+}
+const MOTORE = { eseguiMain, API, metodiPubblici, ErroreCpp };
+
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const SCHELETRO = `#include <iostream>
+#include <ctime>
+#include "eroi.h"
+using namespace std;
+
+int main() {
+    srand(time(0));
+
+    // 1) crea i due eroi
+    Guerriero g("Nome1");
+    Mago m("Nome2");
+
+    // 2) scrivi qui la battaglia usando i metodi pubblici
+
+    return 0;
+}
+`;
+
+/* ------------------------------------------------ editor */
+const ta = $('codice'), gutter = $('gutter'), evid = $('evid');
+function salva() { try { localStorage.setItem('arena3-codice', ta.value); } catch (e) {} }
+function aggiornaGutter() {
+  const n = ta.value.split('\n').length;
+  let s = ''; for (let i = 1; i <= n; i++) s += i + '\n';
+  gutter.textContent = s; gutter.scrollTop = ta.scrollTop; posizionaEvid();
+}
+let rigaEvid = 0;
+function evidenzia(riga, errore) {
+  rigaEvid = riga; evid.classList.toggle('errore', !!errore);
+  evid.style.display = riga ? 'block' : 'none'; posizionaEvid(true);
+}
+function posizionaEvid(scorri) {
+  if (!rigaEvid) return;
+  const h = parseFloat(getComputedStyle(ta).lineHeight) || 22;
+  const top = 10 + (rigaEvid - 1) * h;
+  if (scorri && (top < ta.scrollTop || top > ta.scrollTop + ta.clientHeight - h * 2)) ta.scrollTop = Math.max(0, top - ta.clientHeight / 3);
+  evid.style.top = (top - ta.scrollTop) + 'px';
+}
+ta.addEventListener('input', () => { aggiornaGutter(); salva(); });
+ta.addEventListener('scroll', () => { gutter.scrollTop = ta.scrollTop; posizionaEvid(); });
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); aggiornaGutter(); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); esegui(); }
+});
+let iniziale = SCHELETRO;
+try { iniziale = localStorage.getItem('arena3-codice') || SCHELETRO; } catch (e) {}
+ta.value = iniziale; aggiornaGutter();
+
+$('esempi').addEventListener('change', e => {
+  const v = e.target.value; if (!v) return;
+  if (ta.value.trim() && ta.value !== SCHELETRO && !confirm('Sostituire il codice attuale con l\'esempio?')) { e.target.value = ''; return; }
+  ta.value = v === 'base' ? SCHELETRO : $(v === 'es1' ? 'srcEs1' : 'srcEs2').textContent.trim() + '\n';
+  e.target.value = ''; aggiornaGutter(); salva(); reset();
+});
+function scarica(nome, testo) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], { type: 'text/plain' }));
+  a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$('bScaricaH').onclick = $('bScaricaH2').onclick = () => scarica('eroi.h', $('srcEroi').textContent.trim() + '\n');
+$('bScaricaEs').onclick = () => scarica('main_esempio.cpp', $('srcEs1').textContent.trim() + '\n');
+$('bClassi').onclick = () => $('dlgClassi').showModal();
+$('bLim').onclick = () => { document.body.classList.toggle('lim'); aggiornaGutter(); };
+$('bSchermo').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+$('bProssimo').onclick = () => {
+  if (!confirm('Pulire codice e arena per il prossimo alunno?')) return;
+  ta.value = SCHELETRO; $('alunno').value = ''; aggiornaGutter(); salva(); reset(); ta.focus();
+};
+
+/* ------------------------------------------------ velocità */
+const VEL = [0.35, 0.6, 1, 1.8, 4];
+const velTesto = ['lento', '½×', '1×', '2×', 'turbo'];
+$('vel').addEventListener('input', () => { $('velTesto').textContent = velTesto[$('vel').value]; });
+const fattore = () => VEL[$('vel').value];
+const attendi = ms => new Promise(r => setTimeout(r, ms / fattore()));
+
+/* ------------------------------------------------ figure degli eroi (SVG originali) */
+function figura(classe) {
+  if (classe === 'Guerriero') return `
+    <g class="arma"><rect x="22" y="-118" width="5" height="62" rx="2" fill="#d9dee7" stroke="#6b7280"/><rect x="15" y="-60" width="19" height="5" rx="2" fill="#8a5a2b"/><rect x="22" y="-55" width="5" height="12" fill="#5b3a1a"/></g>
+    <rect x="-16" y="-36" width="11" height="36" rx="4" fill="#3b4252"/><rect x="5" y="-36" width="11" height="36" rx="4" fill="#3b4252"/>
+    <path d="M-22 -86 h44 l-4 52 h-36 z" fill="#8f9bb0" stroke="#4b5563" stroke-width="2"/>
+    <rect x="-22" y="-48" width="44" height="7" fill="#7a4b22"/>
+    <rect x="16" y="-82" width="10" height="34" rx="5" fill="#8f9bb0"/>
+    <circle cx="0" cy="-102" r="16" fill="#f1c9a5"/>
+    <path d="M-17 -104 a17 17 0 0 1 34 0 v4 h-34z" fill="#9aa5b8" stroke="#4b5563" stroke-width="2"/>
+    <rect x="-2" y="-122" width="4" height="10" fill="#c0392b"/>
+    <circle cx="6" cy="-98" r="2" fill="#1d2330"/>
+    <g class="scudoFig"><path d="M-42 -84 h28 v26 q0 18 -14 26 q-14 -8 -14 -26z" fill="#b4441f" stroke="#5b1f0c" stroke-width="2.5"/><path d="M-28 -78 v40 M-38 -62 h20" stroke="#f0b14a" stroke-width="3"/></g>`;
+  return `
+    <g class="arma"><rect x="24" y="-128" width="5" height="128" rx="2" fill="#7a4b22"/><circle class="sfera" cx="26.5" cy="-132" r="9" fill="url(#gMagia)" stroke="#5b21b6"/></g>
+    <path d="M-26 0 L-14 -84 h28 L26 0z" fill="#6b3fa0" stroke="#3b1d63" stroke-width="2"/>
+    <path d="M-8 -84 L0 -40 L8 -84z" fill="#f0b14a" opacity=".85"/>
+    <rect x="12" y="-80" width="12" height="30" rx="6" fill="#6b3fa0"/>
+    <circle cx="0" cy="-98" r="15" fill="#f1c9a5"/>
+    <path d="M-12 -92 q12 34 24 0 q-12 8 -24 0z" fill="#e5e7eb"/>
+    <circle cx="6" cy="-101" r="2" fill="#1d2330"/>
+    <path d="M-24 -108 h48 L4 -160 z" fill="#4c2a85" stroke="#3b1d63" stroke-width="2"/>
+    <text x="2" y="-120" font-size="14" text-anchor="middle" fill="#f0b14a">★</text>`;
+}
+
+/* ------------------------------------------------ scena */
+const POS = { 1: [400], 2: [230, 570], 3: [170, 400, 630], 4: [120, 300, 500, 680] };
+const PIEDI = 320;
+let eroiScena = [];           // {id, g, mover, corpo, x, classe, nome, copia}
+function x0(id) { const e = eroiScena.find(h => h.id === id); return e ? e.x : 400; }
+function el(tag, attr, padre) { const n = document.createElementNS(SVGNS, tag); for (const k in attr) n.setAttribute(k, attr[k]); if (padre) padre.appendChild(n); return n; }
+
+function creaEroe(ev) {
+  if (eroiScena.length >= 4) return;
+  const g = el('g', { class: 'eroe' }, $('eroi'));
+  const mover = el('g', { class: 'mover' }, g);
+  const corpo = el('g', {}, mover); corpo.innerHTML = figura(ev.classe);
+  const scudo = el('ellipse', { cx: 0, cy: -70, rx: 52, ry: 82, fill: 'url(#gScudo)', stroke: '#7cc3ff', 'stroke-width': 2, opacity: 0 }, mover);
+  const nome = el('text', { x: 0, y: 40, 'text-anchor': 'middle', fill: '#fff', 'font-size': 18, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, g);
+  nome.textContent = ev.nome + (ev.copia ? ' (copia)' : '');
+  const cls = el('text', { x: 0, y: 58, 'text-anchor': 'middle', fill: '#fdf6e3', 'font-size': 13, 'font-family': 'system-ui,sans-serif' }, g);
+  cls.textContent = ev.classe;
+  // barre
+  const bx = -60, by = -188;
+  el('rect', { x: bx, y: by, width: 120, height: 13, rx: 6, fill: '#1d2330', opacity: .75 }, g);
+  const vita = el('rect', { x: bx + 2, y: by + 2, width: 116, height: 9, rx: 4, fill: '#3ecf6e' }, g);
+  const vitaT = el('text', { x: 0, y: by - 5, 'text-anchor': 'middle', fill: '#fff', 'font-size': 14, 'font-weight': 700, 'font-family': 'system-ui,sans-serif' }, g);
+  let mana = null;
+  if (ev.classe === 'Mago') {
+    el('rect', { x: bx, y: by + 16, width: 120, height: 9, rx: 4, fill: '#1d2330', opacity: .75 }, g);
+    mana = el('rect', { x: bx + 2, y: by + 18, width: 116, height: 5, rx: 2, fill: '#60a5fa' }, g);
+  }
+  const icone = el('text', { x: 0, y: by + 44, 'text-anchor': 'middle', 'font-size': 15, 'font-family': 'system-ui,sans-serif' }, g);
+  if (ev.copia) g.setAttribute('opacity', .6);
+  const h = { id: ev.id, g, mover, corpo, scudo, vita, vitaT, mana, icone, classe: ev.classe, nome: ev.nome, x: 400 };
+  eroiScena.push(h);
+  // disposizione
+  const pos = POS[eroiScena.length];
+  g.style.transition = 'none';
+  eroiScena.forEach((e, i) => {
+    e.x = pos[i];
+    e.g.style.transform = `translate(${e.x}px, ${PIEDI}px)`;
+    e.corpo.style.transform = e.x > 400 ? 'scaleX(-1)' : '';
+  });
+  g.animate([{ opacity: 0 }, { opacity: ev.copia ? .6 : 1 }], { duration: 500 / fattore() });
+  g.getBoundingClientRect(); requestAnimationFrame(() => { g.style.transition = ''; });
+}
+function applicaSnap(snap) {
+  for (const h of eroiScena) {
+    const s = snap[h.id]; if (!s) continue;
+    const p = s.vita / s.vitaMax;
+    h.vita.setAttribute('width', Math.max(0, 116 * p));
+    h.vita.setAttribute('fill', p > .5 ? '#3ecf6e' : p > .25 ? '#f0b14a' : '#e74c3c');
+    h.vitaT.textContent = `${s.vita}/${s.vitaMax}`;
+    if (h.mana) h.mana.setAttribute('width', 116 * (s.mana / 10));
+    let ic = '🧪'.repeat(s.pozioni);
+    if (s.cariche !== undefined) ic += ' ' + '⚡'.repeat(s.cariche);
+    ic += `  ⚔${s.attacco}`;
+    if (s.mana !== undefined) ic += `  🔷${s.mana}`;
+    h.icone.textContent = ic;
+    h.scudo.setAttribute('opacity', s.scudo ? 1 : 0);
+  }
+}
+function vola(id, testo, colore, dy = 0) {
+  const x = x0(id);
+  const t = el('text', { x, y: 170 + dy, class: 'vola', fill: colore }, $('effetti')); t.textContent = testo;
+  t.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-50px)', opacity: 0 }], { duration: 1300 / fattore(), easing: 'ease-out' }).onfinish = () => t.remove();
+}
+function scuoti(id) {
+  const h = eroiScena.find(e => e.id === id); if (!h) return;
+  h.mover.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(0)' }], { duration: 420 / fattore() });
+  h.corpo.animate([{ filter: 'none' }, { filter: 'drop-shadow(0 0 10px #ff2a2a) brightness(1.6)' }, { filter: 'none' }], { duration: 420 / fattore() });
+}
+async function proiettile(da, a, tipo) {
+  const x1 = x0(da), x2 = x0(a); const y = PIEDI - 110;
+  const fuoco = tipo === 'fuoco';
+  const c = el('circle', { cx: 0, cy: 0, r: fuoco ? 18 : 9, fill: fuoco ? 'url(#gFuoco)' : 'url(#gMagia)' }, $('effetti'));
+  const d = (fuoco ? 700 : 500) / fattore();
+  const an = c.animate([{ transform: `translate(${x1}px,${y - 30}px) scale(.5)` }, { transform: `translate(${(x1 + x2) / 2}px,${y - 70}px) scale(1.2)` }, { transform: `translate(${x2}px,${y}px) scale(1)` }], { duration: d, easing: 'ease-in' });
+  await an.finished; c.remove();
+  if (fuoco) {
+    const b = el('circle', { cx: x2, cy: y, r: 10, fill: 'url(#gFuoco)' }, $('effetti'));
+    await b.animate([{ r: 10, opacity: 1 }, { r: 70, opacity: 0 }], { duration: 450 / fattore() }).finished.catch(() => {}); b.remove();
+  }
+}
+async function affondo(da, a, potente) {
+  const h = eroiScena.find(e => e.id === da); if (!h) return;
+  const dx = (x0(a) - h.x) * (potente ? .62 : .5);
+  const salto = potente ? -40 : -8;
+  await h.mover.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx}px,${salto}px)`, offset: .45 }, { transform: `translate(${dx}px,0)`, offset: .6 }, { transform: 'translate(0,0)' }], { duration: (potente ? 900 : 650) / fattore(), easing: 'ease-in-out' }).finished;
+}
+function bagliore(id, colore, ms = 700) {
+  const h = eroiScena.find(e => e.id === id); if (!h) return Promise.resolve();
+  const c = el('circle', { cx: h.x, cy: PIEDI - 70, r: 20, fill: 'none', stroke: colore, 'stroke-width': 6 }, $('effetti'));
+  return c.animate([{ r: 20, opacity: 1 }, { r: 95, opacity: 0 }], { duration: ms / fattore() }).finished.then(() => c.remove());
+}
+
+/* ------------------------------------------------ esecuzione */
+let ris = null, idx = 0, inCorso = false, gen = 0;
+const consoleEl = $('console');
+function scrivi(s, cls) {
+  if (!s) return;
+  const span = document.createElement('span'); if (cls) span.className = cls; span.textContent = s; consoleEl.appendChild(span);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+function reset() {
+  gen++; inCorso = false; ris = null; idx = 0;
+  $('eroi').innerHTML = ''; $('effetti').innerHTML = ''; eroiScena = [];
+  $('banner').style.display = 'none'; consoleEl.textContent = '';
+  const m = $('messaggio'); m.className = 'messaggio'; m.textContent = '';
+  evidenzia(0); $('stato').textContent = '';
+  aggiornaTitolo();
+}
+function aggiornaTitolo() {
+  const a = $('alunno').value.trim();
+  $('titoloScena').textContent = a ? `Il main di ${a}` : 'Incolla il tuo main e premi ▶ Esegui';
+}
+$('alunno').addEventListener('input', aggiornaTitolo);
+
+function prepara() {
+  reset();
+  ris = MOTORE.eseguiMain(ta.value);
+  mostraUsati();
+  const er = ris.errore;
+  if (er && er.tipo === 'compilazione') {
+    const m = $('messaggio'); m.className = 'messaggio errore';
+    m.innerHTML = `<b>Errore di compilazione alla riga ${er.riga}:</b> `; m.appendChild(document.createTextNode(er.msg));
+    evidenzia(er.riga, true);
+    $('titoloScena').textContent = '❌ Il compilatore si ferma: correggi il codice';
+    ris.eventi = [];
+    return false;
+  }
+  if (!ris.eventi.some(e => e.tipo === 'nasce')) {
+    const m = $('messaggio'); m.className = 'messaggio errore';
+    m.textContent = 'Il programma non crea nessun eroe: scrivi per esempio  Guerriero g("Nome");  e  Mago m("Nome");';
+  }
+  aggiornaTitolo();
+  return true;
+}
+async function animaEvento(e, mia) {
+  evidenzia(e.riga);
+  const d = e.tipo;
+  if (d === 'nasce') { creaEroe(e); applicaSnap(e.snap); await attendi(550); }
+  else if (d === 'testo') { scrivi(e.s); await attendi(60); return; }
+  else if (d === 'attacco') {
+    scrivi(e.s);
+    const att = eroiScena.find(h => h.id === e.da);
+    if (e.speciale === 'fuoco') { bagliore(e.da, '#ff9f1c', 500); await proiettile(e.da, e.a, 'fuoco'); }
+    else if (att && att.classe === 'Mago' && !e.speciale) await proiettile(e.da, e.a, 'magia');
+    else { if (e.speciale === 'colpo') vola(e.da, 'COLPO DEVASTANTE!', '#f0b14a', -30); await affondo(e.da, e.a, e.speciale === 'colpo'); }
+    applicaSnap(e.snap); return;
+  }
+  else if (d === 'danno') {
+    scrivi(e.s); scuoti(e.id);
+    if (e.parato) vola(e.id, '🛡 parato!', '#7cc3ff', -40);
+    vola(e.id, `-${e.danno}`, '#ff5a4a');
+    applicaSnap(e.snap); await attendi(700);
+  }
+  else if (d === 'ko') {
+    scrivi(e.s, 'riga-err'); applicaSnap(e.snap);
+    const h = eroiScena.find(x => x.id === e.id);
+    if (h) { h.corpo.style.transition = `transform ${0.8 / fattore()}s, filter .8s`; h.corpo.style.transformOrigin = '0px 0px'; h.corpo.style.transform = (h.x > 400 ? 'scaleX(-1) ' : '') + 'rotate(-85deg)'; h.corpo.style.filter = 'grayscale(1)'; }
+    vola(e.id, 'KO', '#ff5a4a', -60); await attendi(900);
+  }
+  else if (d === 'pozione') {
+    scrivi(e.s); applicaSnap(e.snap); bagliore(e.id, '#3ecf6e');
+    vola(e.id, `🧪 +${e.cura}`, '#3ecf6e'); await attendi(800);
+  }
+  else if (d === 'scudo') { scrivi(e.s); applicaSnap(e.snap); bagliore(e.id, '#7cc3ff'); vola(e.id, '🛡 scudo', '#7cc3ff'); await attendi(650); }
+  else if (d === 'affila') { scrivi(e.s); applicaSnap(e.snap); bagliore(e.id, '#f0b14a'); vola(e.id, '⚔ +2 attacco', '#f0b14a'); await attendi(700); }
+  else if (d === 'medita') { scrivi(e.s); applicaSnap(e.snap); bagliore(e.id, '#60a5fa', 900); vola(e.id, '🔷 +mana', '#60a5fa'); await attendi(800); }
+  else if (d === 'fallito') { scrivi(e.s); applicaSnap(e.snap); vola(e.id, '✋ ' + e.msg, '#e5e7eb'); await attendi(700); }
+  else if (d === 'stato') { scrivi(e.s); bagliore(e.id, '#ffffff', 500); await attendi(350); }
+  else { scrivi(e.s || ''); }
+}
+function fine() {
+  inCorso = false; evidenzia(0);
+  const er = ris && ris.errore;
+  if (er) {
+    const m = $('messaggio'); m.className = 'messaggio errore';
+    m.innerHTML = `<b>Errore durante l'esecuzione alla riga ${er.riga}:</b> `; m.appendChild(document.createTextNode(er.msg));
+    evidenzia(er.riga, true); scrivi('\n[programma interrotto]\n', 'riga-err');
+  } else if (ris) {
+    const m = $('messaggio'); m.className = 'messaggio ok';
+    m.textContent = '✔ Programma terminato senza errori.';
+    const veri = (ris.eroi || []).filter(h => !h.copia);
+    const vivi = veri.filter(h => h.vivo);
+    if (veri.length >= 2 && vivi.length === 1) { $('bannerTesto').textContent = `🏆 Vince ${vivi[0].nome}!`; $('banner').style.display = ''; $('titoloScena').textContent = ''; }
+    else if (veri.length >= 2 && vivi.length > 1) { $('bannerTesto').textContent = '⏸ Nessun vincitore (ancora)'; $('banner').style.display = ''; $('titoloScena').textContent = ''; }
+  }
+  $('stato').textContent = '';
+}
+async function gioca() {
+  const mia = gen; inCorso = true;
+  while (gen === mia && idx < ris.eventi.length) {
+    $('stato').textContent = `azione ${idx + 1} di ${ris.eventi.length}`;
+    await animaEvento(ris.eventi[idx++], mia);
+  }
+  if (gen === mia) { inCorso = false; fine(); }
+}
+async function passo() {
+  if (inCorso) return;
+  if (!ris || idx >= ris.eventi.length) { if (!prepara()) return; }
+  if (!ris.eventi.length) { fine(); return; }
+  const mia = gen; inCorso = true;
+  const riga = ris.eventi[idx].riga;
+  $('stato').textContent = `riga ${riga} · azione ${idx + 1} di ${ris.eventi.length}`;
+  do { await animaEvento(ris.eventi[idx++], mia); } while (gen === mia && idx < ris.eventi.length && ris.eventi[idx].riga === riga);
+  if (gen !== mia) return;
+  inCorso = false;
+  if (idx >= ris.eventi.length) fine(); else evidenzia(ris.eventi[idx].riga);
+}
+function esegui() {
+  if (inCorso) return;
+  if (ris && idx > 0 && idx < ris.eventi.length) { gioca(); return; }   // continua dopo i passi
+  if (!prepara()) return;
+  gioca();
+}
+$('bEsegui').onclick = esegui;
+$('bPasso').onclick = passo;
+$('bStop').onclick = reset;
+
+/* ------------------------------------------------ metodi usati */
+function mostraUsati() {
+  const box = $('usati'); box.innerHTML = '';
+  const classi = ris.classi && ris.classi.length ? ris.classi : ['Guerriero', 'Mago'];
+  const base = MOTORE.metodiPubblici('Eroe');
+  const tutti = new Set(base); let usati = 0;
+  const gruppi = [['Tutti gli eroi', base]];
+  for (const c of ['Guerriero', 'Mago']) if (classi.includes(c)) { const p = Object.keys(MOTORE.API[c].pubblici); p.forEach(x => tutti.add(x)); gruppi.push(['Solo ' + c, p]); }
+  for (const [tit, lista] of gruppi) {
+    const h = document.createElement('h4'); h.textContent = tit; box.appendChild(h);
+    for (const m of lista) {
+      const s = document.createElement('span'); const si = ris.usati.includes(m);
+      s.className = 'chip' + (si ? ' si' : ''); s.textContent = m + '()'; box.appendChild(s);
+    }
+  }
+  for (const m of tutti) if (ris.usati.includes(m)) usati++;
+  $('punti').textContent = `${usati}/${tutti.size}`;
+}
+</script>
+</body>
+</html>
