@@ -139,12 +139,12 @@ footer{max-width:1160px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 <section class="cap" id="idea">
 <div class="num">01</div>
 <h2>L'idea: dal generale al particolare</h2>
-<p>Cane, gatto e mucca hanno cose in comune (un nome, sanno presentarsi, fanno un verso) e cose diverse (il verso è diverso, solo il cane riporta la pallina). Invece di scrivere tre classi uguali al 90%, scriviamo una classe <strong>base</strong> <code>Animale</code> con la parte comune e tre classi <strong>derivate</strong> che la <em>ereditano</em> e aggiungono o cambiano solo il resto.</p>
+<p>Cane, gatto e mucca hanno cose in comune (un nome, emettono un verso, possono essere descritti allo stesso modo) e cose diverse (il verso è diverso, solo il cane riporta la pallina). Invece di scrivere tre classi uguali al 90%, scriviamo una classe <strong>base</strong> <code>Animale</code> con la parte comune e tre classi <strong>derivate</strong> che la <em>ereditano</em> e aggiungono o cambiano solo il resto.</p>
 <svg class="uml" viewBox="0 0 900 330" role="img" aria-label="Diagramma UML della gerarchia Animale">
 <defs><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#fff" stroke="#3b3446" stroke-width="1.3"/></marker></defs>
 <rect class="cl" x="320" y="10" width="260" height="122" rx="6"/><text class="tit" x="450" y="32">Animale</text><line x1="320" y1="42" x2="580" y2="42" stroke="#3b3446"/>
 <text class="mem" x="332" y="62"># nome : string</text><line x1="320" y1="72" x2="580" y2="72" stroke="#3b3446"/>
-<text class="mem" x="332" y="92">+ getNome() : string</text><text class="mem" x="332" y="108">+ verso() : string  «virtual»</text><text class="mem" x="332" y="124">+ presentati()</text>
+<text class="mem" x="332" y="92">+ getNome() : string</text><text class="mem" x="332" y="108">+ verso() : string  «virtual»</text><text class="mem" x="332" y="124">+ descrivi()</text>
 <rect class="cl" x="40" y="214" width="230" height="96" rx="6"/><text class="tit" x="155" y="236">Cane</text><line x1="40" y1="246" x2="270" y2="246" stroke="#3b3446"/><text class="mem ov" x="52" y="270">+ verso() : string</text><text class="mem" x="52" y="290">+ riporta()</text>
 <rect class="cl" x="335" y="214" width="230" height="96" rx="6"/><text class="tit" x="450" y="236">Gatto</text><line x1="335" y1="246" x2="565" y2="246" stroke="#3b3446"/><text class="mem ov" x="347" y="270">+ verso() : string</text>
 <rect class="cl" x="630" y="214" width="230" height="96" rx="6"/><text class="tit" x="745" y="236">Mucca</text><line x1="630" y1="246" x2="860" y2="246" stroke="#3b3446"/><text class="mem ov" x="642" y="270">+ verso() : string</text>
@@ -172,7 +172,7 @@ footer{max-width:1160px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     Animale(<span class="ty">string</span> n) : nome(n) {}
     <span class="ty">string</span> getNome() { <span class="k">return</span> nome; }
     <span class="vi">virtual</span> <span class="ty">string</span> verso() { <span class="k">return</span> <span class="s">"..."</span>; }
-    <span class="k">void</span> presentati() { cout &lt;&lt; <span class="s">"Sono "</span> &lt;&lt; nome &lt;&lt; <span class="s">" e faccio "</span> &lt;&lt; verso() &lt;&lt; endl; }
+    <span class="k">void</span> descrivi() { cout &lt;&lt; nome &lt;&lt; <span class="s">" fa: "</span> &lt;&lt; verso() &lt;&lt; endl; }
     <span class="vi">virtual</span> ~Animale() {}
 };
 
@@ -206,17 +206,17 @@ footer{max-width:1160px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <label class="vtog"><input type="checkbox" id="virt" checked> virtual string verso()</label>
   </div>
   <div class="vett" id="vett"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="esegui">▶ Esegui: for (Animale* a : fattoria) a-&gt;presentati();</button><button class="btn sec" id="svuota">Svuota</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="esegui">▶ Esegui: for (Animale* a : fattoria) a-&gt;descrivi();</button><button class="btn sec" id="svuota">Svuota</button></div>
   <p class="punt" id="punt"></p>
   <div class="disp">
     <div><b>Quale verso() viene eseguito?</b><div class="metodi" id="metodi" style="margin-top:8px"></div></div>
     <div><b>Console</b><div class="console" id="console"></div></div>
   </div>
 </div>
-<div class="att"><b>Provate a togliere la spunta a <code>virtual</code></b> ed eseguite di nuovo: tutti dicono «...». Il metodo <code>presentati()</code> è scritto nella classe Animale e, senza <code>virtual</code>, chiama sempre <code>Animale::verso()</code>. Con <code>virtual</code> la chiamata «guarda» l'oggetto vero.</div>
+<div class="att"><b>Provate a togliere la spunta a <code>virtual</code></b> ed eseguite di nuovo: tutti gli animali fanno «...». Il metodo <code>descrivi()</code> è scritto nella classe Animale e, senza <code>virtual</code>, chiama sempre <code>Animale::verso()</code>. Con <code>virtual</code> la chiamata «guarda» l'oggetto vero.</div>
 <pre class="cb"><span class="ty">vector</span>&lt;<span class="ty">Animale</span>*&gt; fattoria = { <span class="k">new</span> Cane(<span class="s">"Rex"</span>), <span class="k">new</span> Gatto(<span class="s">"Luna"</span>), <span class="k">new</span> Mucca(<span class="s">"Carolina"</span>) };
 <span class="k">for</span> (<span class="ty">Animale</span>* a : fattoria)
-    a-&gt;presentati();                 <span class="c">// Sono Rex e faccio Bau! / ... Miao! / ... Muuu!</span>
+    a-&gt;descrivi();                 <span class="c">// Rex fa: Bau! / Luna fa: Miao! / Carolina fa: Muuu!</span>
 <span class="k">for</span> (<span class="ty">Animale</span>* a : fattoria) <span class="k">delete</span> a;   <span class="c">// per questo il distruttore è virtual</span></pre>
 <div class="nota"><b>Perché è utile?</b> Il ciclo <code>for</code> non sa e non deve sapere quali animali ci sono. Se domani aggiungiamo la classe <code>Pecora</code>, il ciclo funziona senza cambiare una riga: basta che Pecora ridefinisca <code>verso()</code>. Attenzione: <code>a-&gt;riporta()</code> non compila, perché per il compilatore <code>a</code> è un <code>Animale*</code> e un animale qualunque non sa riportare la pallina.</div>
 <p><a class="dl" id="dl-animali" download="animali.cpp">⬇ animali.cpp</a> <span style="font-size:.88rem;color:var(--muted)">compilato e provato con g++ (C++17)</span></p>
@@ -343,8 +343,8 @@ public:
         return &quot;...&quot;;
     }
 
-    void presentati() {                // metodo ereditato da tutti così com&#x27;è
-        cout &lt;&lt; &quot;Sono &quot; &lt;&lt; nome &lt;&lt; &quot; e faccio &quot; &lt;&lt; verso() &lt;&lt; endl;
+    void descrivi() {                // metodo ereditato da tutti così com&#x27;è
+        cout &lt;&lt; nome &lt;&lt; &quot; fa: &quot; &lt;&lt; verso() &lt;&lt; endl;
     }
 
     virtual ~Animale() {}              // distruttore virtuale nelle classi base
@@ -372,14 +372,14 @@ public:
 
 int main() {
     Cane fido(&quot;Fido&quot;);
-    fido.presentati();                 // Sono Fido e faccio Bau!
+    fido.descrivi();                 // Fido fa: Bau!
     fido.riporta();
 
     // polimorfismo: un vettore di puntatori alla classe base
     vector&lt;Animale*&gt; fattoria = { new Cane(&quot;Rex&quot;), new Gatto(&quot;Luna&quot;), new Mucca(&quot;Carolina&quot;) };
 
     for (Animale* a : fattoria) {
-        a-&gt;presentati();               // stessa chiamata, comportamenti diversi
+        a-&gt;descrivi();               // stessa chiamata, comportamenti diversi
     }
 
     for (Animale* a : fattoria) delete a;
@@ -537,11 +537,11 @@ const mescola = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
     for (let i = 0; i < fattoria.length; i++){
       const [t,n] = fattoria[i]; disegna(i);
       const chi = v ? t : "Animale";
-      $("#punt").innerHTML = `a = fattoria[${i}] → punta a un <b>${t}</b> · a-&gt;presentati() chiama verso() → ${v ? "binding dinamico" : "binding statico"}: <b>${chi}::verso()</b>`;
+      $("#punt").innerHTML = `a = fattoria[${i}] → punta a un <b>${t}</b> · a-&gt;descrivi() chiama verso() → ${v ? "binding dinamico" : "binding statico"}: <b>${chi}::verso()</b>`;
       document.querySelectorAll(".met").forEach(m => m.classList.remove("hit"));
       await sleep(450); $("#m-" + chi).classList.add("hit");
       await sleep(650);
-      con.insertAdjacentHTML("beforeend", `<div class="l">Sono ${esc(n)} e faccio ${TIPI[chi].verso}</div>`);
+      con.insertAdjacentHTML("beforeend", `<div class="l">${esc(n)} fa: ${TIPI[chi].verso}</div>`);
       await sleep(500);
     }
     document.querySelectorAll(".met").forEach(m => m.classList.remove("hit"));
