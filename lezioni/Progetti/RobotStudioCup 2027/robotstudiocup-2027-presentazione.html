@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="portale-tipo" content="presentazione">
+<meta name="portale-descrizione" content="La gara ABB RobotStudioCup 2027 spiegata agli studenti: fasi, prova delle tre postazioni, punteggio, finale e adesioni">
+<title>RobotStudioCup 2027 in classe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: una slide alla volta a schermo intero, contenuto max 1120px, barra comandi in basso. */
+  --paper: #f2f4f6;
+  --panel: #ffffff;
+  --ink: #141d26;
+  --muted: #566573;
+  --line: #d5dce3;
+  --accent: #b45309;
+  --ok: #1d7a43;
+  --ko: #b3261e;
+  --code-bg: #101820;
+  --code-ink: #e3eaf0;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+    --accent: #fbbf24; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e141a; --panel: #172029; --ink: #e5ecf2; --muted: #96a4b2; --line: #2a3846;
+  --accent: #fbbf24; --ok: #5dd38c; --ko: #ff7b72; --code-bg: #0a1016; --code-ink: #e3eaf0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45;
+  display: flex; flex-direction: column;
+}
+.progress { height: 4px; background: var(--line); flex: none; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+main { flex: 1; overflow: auto; position: relative; }
+.slide { display: none; min-height: 100%; padding: clamp(18px, 3.5vw, 48px) clamp(16px, 4vw, 56px) 32px; }
+.slide.active { display: block; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-family: var(--font-mono); font-size: .72em; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; line-height: 1.1; }
+h1 { font-size: clamp(2.1em, 5vw, 3.4em); font-weight: 800; }
+h2 { font-size: clamp(1.45em, 2.9vw, 2.1em); font-weight: 800; }
+h3 { margin: 0 0 6px; font-size: 1.02em; }
+p { margin: 0; max-width: 68ch; }
+.lead { font-size: 1.12em; color: var(--muted); }
+.small { font-size: .85em; color: var(--muted); }
+ul.tight, ol.tight { margin: 0; padding-left: 1.15em; display: grid; gap: 6px; }
+code, .mono { font-family: var(--font-mono); font-size: .9em; }
+.ok { color: var(--ok); font-weight: 700; }
+.ko { color: var(--ko); font-weight: 700; }
+.acc { color: var(--accent); font-weight: 700; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.cols-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card.l-ok { border-left: 5px solid var(--ok); }
+.card.l-ko { border-left: 5px solid var(--ko); }
+.card.l-acc { border-left: 5px solid var(--accent); }
+.big { font-family: var(--font-display); font-size: 2.2em; font-weight: 800; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--font-mono); font-size: .7em; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+table.grid { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table.grid th, table.grid td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.grid th { font-size: .78em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+table.grid td:first-child { font-weight: 700; }
+table.grid tr:last-child td { border-bottom: 0; }
+.timeline { display: grid; gap: 8px; }
+.tl-row { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.tl-row .min { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+.flow { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.flow .step { flex: 1 1 140px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+.flow .step .n { font-family: var(--font-mono); color: var(--accent); font-size: .72em; font-weight: 600; }
+.flow .step b { font-size: .98em; }
+.flow .step span.d { font-size: .85em; color: var(--muted); }
+.quiz { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.quiz button {
+  font: inherit; text-align: left; cursor: pointer; background: var(--panel); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 100px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+}
+.quiz button:hover { border-color: var(--accent); }
+.quiz .ans { font-family: var(--font-mono); font-size: .8em; color: var(--muted); }
+.quiz button.shown { border-color: var(--accent); }
+.quiz button.shown .ans { color: var(--accent); font-weight: 600; }
+pre.code { margin: 0; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: clamp(13px, 1.1vw, 17px); line-height: 1.5; white-space: pre-wrap; word-break: break-all; }
+label { font-size: .85em; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type="text"] { width: 100%; font: inherit; font-family: var(--font-mono); padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.btn { font-family: var(--font-mono); font-size: .8em; cursor: pointer; border-radius: 6px; padding: 7px 11px; border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.btn:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+nav.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px clamp(12px, 3vw, 28px); border-top: 1px solid var(--line); background: var(--panel); font-size: 15px; }
+nav.bar .group { display: flex; gap: 8px; align-items: center; }
+nav.bar button { font: inherit; cursor: pointer; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+nav.bar button:hover { border-color: var(--accent); color: var(--accent); }
+#counter { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; text-align: center; }
+#notes { display: none; flex: none; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); border-top: 1px solid var(--line); padding: 10px clamp(12px, 3vw, 28px); font-size: 15px; }
+body.show-notes #notes { display: block; }
+#notes b { color: var(--accent); }
+button:focus-visible, input:focus-visible, .clue:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 520px) { .tl-row { grid-template-columns: 70px 1fr; } nav.bar .hide-sm { display: none; } }
+
+.trace { font-family: var(--font-display); font-weight: 800; font-size: 86px; fill: none; stroke: #fbbf24; stroke-width: 2.2; stroke-dasharray: 1600; stroke-dashoffset: 0; letter-spacing: 6px; }
+.trace.run { animation: draw 4s linear forwards; }
+@keyframes draw { from { stroke-dashoffset: 1600; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .trace.run { animation: none; } }
+.btnrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.reveal { font: inherit; cursor: pointer; width: min(560px, 100%); min-height: 240px; border-radius: 16px; border: 3px dashed var(--accent); background: var(--panel); color: var(--ink); padding: 24px; display: grid; place-items: center; margin: 10px auto 0; }
+.reveal .secret { display: none; }
+.reveal.open { border-style: solid; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.reveal.open .cover { display: none; }
+.reveal.open .secret { display: block; }
+.reveal .cover { font-family: var(--font-display); font-size: 1.6em; font-weight: 800; color: var(--accent); }
+
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="prog"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide" data-note="Apertura (1'). Domanda di aggancio: chi ha mai visto un robot industriale dal vivo o in un video di una fabbrica?">
+  <div class="wrap" style="padding-top:5vh">
+    <div class="kicker">Robotica industriale · a.s. 2026/27</div>
+    <h1>ABB RobotStudioCup 2027</h1>
+    <p class="lead">Programmare un vero robot industriale in simulazione e sfidare le altre scuole d'Italia.</p>
+    <div class="cols-3" style="margin-top:12px">
+      <div class="card l-acc"><div class="big">148</div><p>scuole iscritte da 19 regioni</p></div>
+      <div class="card l-acc"><div class="big">9ª</div><p>edizione della gara organizzata da ABB Robotics</p></div>
+      <div class="card l-acc"><div class="big">19–20</div><p>maggio 2027: finale a Bergamo</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-note="Spiega il gemello digitale: il robot virtuale si comporta come quello vero, quindi un programma scritto in RobotStudio può essere caricato su un robot reale.">
+  <div class="wrap">
+    <div class="kicker">Lo strumento</div>
+    <h2>Si lavora con RobotStudio</h2>
+    <div class="cols">
+      <div class="card l-acc"><h3>Che cos'è</h3><p>Il software che usano gli ingegneri per progettare celle robotizzate e programmare i robot senza fermare la fabbrica. Il robot è virtuale, ma si muove come quello vero.</p></div>
+      <div class="card l-acc"><h3>Che cosa farete</h3><p>Costruire una cella, insegnare al robot i punti da raggiungere, creare percorsi, evitare collisioni e simulare tutto il ciclo.</p></div>
+    </div>
+    <div class="card"><p><b>Perché vale:</b> è lo stesso strumento delle aziende di automazione. Saperlo usare è una competenza che si spende nel lavoro e all'università.</p></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-note="Il percorso completo. Fase 1 e Fase 2 si fanno insieme, con la stessa scadenza del 26 febbraio.">
+  <div class="wrap">
+    <div class="kicker">Il percorso</div>
+    <h2>Dalla classe a Bergamo</h2>
+    <div class="flow">
+      <div class="step"><span class="n">FASE 1 · INDIVIDUALE</span><b>Videolezioni e primo progetto</b><span class="d">Ognuno programma il robot per scrivere il proprio nome</span></div>
+      <div class="step"><span class="n">FASE 2 · SQUADRA</span><b>Il progetto della scuola</b><span class="d">Un unico progetto per tutto l'istituto, in classifica nazionale</span></div>
+      <div class="step"><span class="n">TOP 50</span><b>Le migliori 50 scuole</b><span class="d">Passano alla finale</span></div>
+      <div class="step"><span class="n">FINALE DA REMOTO</span><b>4 progetti con punteggio</b><span class="d">Dalla nostra scuola</span></div>
+      <div class="step"><span class="n">BERGAMO · 19–20 MAGGIO</span><b>Finale in presenza</b><span class="d">2 studenti rappresentano la scuola</span></div>
+    </div>
+    <div class="card l-ko"><p><b>Scadenza unica per Fase 1 e Fase 2: 26 febbraio 2027.</b> Le due fasi si fanno in parallelo.</p></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-note="Scrivi il nome di un volontario (o il tuo) e premi Traccia. Regola: se nome o cognome sono più lunghi di 5 lettere, si usano le prime 5.">
+  <div class="wrap">
+    <div class="kicker">Fase 1 · tutti</div>
+    <h2>Il robot scrive il tuo nome</h2>
+    <div class="cols">
+      <div class="card" style="display:grid;gap:10px">
+        <ol class="tight">
+          <li>Seguite le <b>videolezioni</b> (playlist YouTube della gara).</li>
+          <li>Usate il robot <b>IRB 4600</b> con una <b>torcia</b> come utensile e le lettere fornite da ABB.</li>
+          <li>Programmate il robot perché segua il profilo delle lettere di <b>nome e cognome</b> (massimo 5 lettere ciascuno).</li>
+          <li>Salvate la simulazione come <b>video .mp4</b> e consegnatela al prof.</li>
+        </ol>
+        <p class="small">ABB controlla a campione 3 video: se uno solo non va, la scuola non passa. Ognuno conta.</p>
+      </div>
+      <div class="card" style="display:grid;gap:10px">
+        <div class="cols" style="gap:10px;grid-template-columns:1fr 1fr">
+          <div><label for="nNome">Nome</label><input type="text" id="nNome" value="Mario" maxlength="20"></div>
+          <div><label for="nCogn">Cognome</label><input type="text" id="nCogn" value="Rossi" maxlength="20"></div>
+        </div>
+        <div><button type="button" class="btn" id="nGo">Traccia con il robot</button></div>
+        <svg id="nSvg" viewBox="0 0 600 220" role="img" aria-label="Nome tracciato dal robot" style="width:100%;background:var(--code-bg);border-radius:10px">
+          <text id="nT1" x="300" y="95" text-anchor="middle" class="trace">MARIO</text>
+          <text id="nT2" x="300" y="190" text-anchor="middle" class="trace">ROSSI</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-note="Mostra lo schema: tre tavoli, stesso pezzo. Spiega approccio e svincolo: prima di entrare nel profilo il robot si ferma in un punto sicuro sopra il pezzo, alla fine si allontana. Il contorno esterno NON va fatto.">
+  <div class="wrap">
+    <div class="kicker">Fase 2 · la squadra</div>
+    <h2>La prova delle tre postazioni</h2>
+    <div class="cols">
+      <svg viewBox="0 0 420 330" role="img" aria-label="Schema della cella: robot al centro e tre tavoli" style="width:100%;max-width:460px">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+        <rect x="20" y="110" width="100" height="70" rx="6" fill="#3b82f6" opacity=".85"/><text x="70" y="150" text-anchor="middle" fill="#fff" font-weight="700">P1</text>
+        <rect x="160" y="20" width="100" height="70" rx="6" fill="#16a34a" opacity=".85"/><text x="210" y="60" text-anchor="middle" fill="#fff" font-weight="700">P2</text>
+        <rect x="300" y="110" width="100" height="70" rx="6" fill="#ea580c" opacity=".85"/><text x="350" y="150" text-anchor="middle" fill="#fff" font-weight="700">P3</text>
+        <circle cx="210" cy="180" r="38" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/><text x="210" y="185" text-anchor="middle" fill="var(--ink)" font-weight="700" font-size="14">ROBOT</text>
+        <circle cx="210" cy="280" r="14" fill="none" stroke="var(--accent)" stroke-width="3"/><text x="210" y="315" text-anchor="middle" fill="var(--accent)" font-weight="700" font-size="14">HOME</text>
+        <path d="M196 270 Q90 240 80 186" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ar)"/>
+        <path d="M95 108 Q120 60 156 55" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ar)"/>
+        <path d="M264 55 Q310 60 335 106" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ar)"/>
+        <path d="M340 186 Q330 240 226 278" fill="none" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#ar)"/>
+      </svg>
+      <div style="display:grid;gap:12px">
+        <div class="card l-acc"><h3>Il ciclo</h3><p class="mono">HOME → P1 → P2 → P3 → HOME</p></div>
+        <div class="card l-acc"><h3>Su ogni pezzo</h3><p>La grande apertura centrale, l'asola, 7 fori circolari e 1 foro quadrato. Il contorno esterno no.</p></div>
+        <div class="card l-ko"><h3>Regole</h3><p>Per ogni profilo un punto di approccio e uno di svincolo sicuri. Nessuna collisione con pezzi, tavoli o robot.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-note="Fai provare: 100 punti e 200 secondi danno 200; 90 punti e 170 secondi danno 180, quindi meglio. Ma una collisione annulla il ciclo. Morale: prima precisi, poi veloci.">
+  <div class="wrap">
+    <div class="kicker">Come si vince</div>
+    <h2>Precisione e velocità</h2>
+    <div class="cols">
+      <div class="card l-acc">
+        <h3>Punteggio tecnico, massimo 100</h3>
+        <p>Ogni postazione vale 33 punti: apertura centrale 12, asola 6, fori circolari 14 (2 l'uno), foro quadrato 1. Un punto in più se tutti e tre i pezzi sono completi. Meno 2 punti per ogni approccio o svincolo sbagliato.</p>
+        <p style="margin-top:10px" class="mono">indice = tempo ciclo + (100 − punti)</p>
+        <p class="small" style="margin-top:6px">Vince l'indice più basso: ogni punto perso vale come un secondo in più.</p>
+      </div>
+      <div class="card" style="display:grid;gap:12px">
+        <div><label for="sP">Punteggio tecnico: <b id="sPv">93</b> / 100</label><input type="range" id="sP" min="0" max="100" value="93"></div>
+        <div><label for="sT">Tempo ciclo: <b id="sTv">164</b> secondi</label><input type="range" id="sT" min="60" max="300" value="164"></div>
+        <div><div class="big" id="sI">171</div><p class="small">indice finale (più basso è, meglio è)</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-note="Se si arriva fra le prime 50, i 2 studenti per Bergamo li sceglie la scuola. Il viaggio va organizzato dall'istituto.">
+  <div class="wrap">
+    <div class="kicker">La finale</div>
+    <h2>Se entriamo tra le prime 50</h2>
+    <div class="cols">
+      <div class="card l-acc"><div class="big">4</div><h3>progetti nella finale da remoto</h3><p>Li affrontiamo da scuola, con un punteggio per ciascuno. ABB li presenterà a dicembre.</p></div>
+      <div class="card l-acc"><div class="big">2</div><h3>studenti a Bergamo</h3><p>Il 19 e 20 maggio 2027, con nuove gare in presenza insieme alle altre scuole finaliste.</p></div>
+    </div>
+    <p>La classifica finale somma i punti della finale da remoto e quelli di Bergamo.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-note="Sii onesto sull'impegno: non è un'attività da un pomeriggio. Meglio pochi motivati che tanti che mollano: basta un video mancante o sbagliato nel controllo a campione per far perdere tutta la scuola.">
+  <div class="wrap">
+    <div class="kicker">Prima di decidere</div>
+    <h2>Cosa serve davvero</h2>
+    <div class="cols">
+      <div class="card l-ko"><h3>Impegno vero</h3><p>Le videolezioni e il progetto individuale richiedono ore di lavoro, anche fuori dalle lezioni.</p></div>
+      <div class="card l-ko"><h3>Puntualità</h3><p>Tutto va consegnato prima del 26 febbraio. Il prof fisserà una data interna con un po' di anticipo.</p></div>
+      <div class="card l-ko"><h3>Lavoro di squadra</h3><p>Il progetto della Fase 2 è uno solo per tutta la scuola: si lavora insieme e ci si divide i compiti.</p></div>
+      <div class="card l-ko"><h3>Responsabilità</h3><p>ABB controlla 3 video a caso. Se uno solo non è in regola, nessuno della scuola va avanti.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-note="Fai alzare la mano a chi è davvero interessato e conta con i pulsanti. Solo dopo passa alla slide successiva.">
+  <div class="wrap" style="align-items:center;text-align:center;padding-top:4vh">
+    <div class="kicker">Domanda</div>
+    <h1>Chi è interessato davvero?</h1>
+    <p class="lead" style="margin:0 auto">Alzate la mano solo se siete pronti a impegnarvi fino al 26 febbraio.</p>
+    <div class="card" style="display:grid;gap:12px;justify-items:center;min-width:260px;margin:10px auto 0">
+      <p class="small">Mani alzate</p>
+      <div class="big" id="cnt" style="font-size:4em">0</div>
+      <div class="btnrow" style="display:flex;gap:10px">
+        <button type="button" class="btn" id="cMinus" aria-label="Togli uno">− 1</button>
+        <button type="button" class="btn" id="cPlus" aria-label="Aggiungi uno">+ 1</button>
+        <button type="button" class="btn" id="cZero">Azzera</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-note="Clicca la carta per svelare.">
+  <div class="wrap" style="align-items:center;text-align:center;padding-top:3vh">
+    <div class="kicker">E per chi supera la Fase 1</div>
+    <h2>C'è anche una sorpresa</h2>
+    <button type="button" id="reveal" class="reveal" aria-expanded="false">
+      <span class="cover">Clicca per scoprirla</span>
+      <span class="secret"><span class="big" style="font-size:4.5em">40 ore</span><span style="display:block;font-size:1.3em;font-weight:700;margin-top:6px">di Formazione Scuola-Lavoro</span><span class="small" style="display:block;margin-top:8px">ABB rilascia l'attestato da 40 ore FSL a tutti gli studenti in elenco, se la scuola supera la Fase 1.</span></span>
+    </button>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-note="Completa a voce la data interna di consegna dei video e la data entro cui dare la propria adesione.">
+  <div class="wrap">
+    <div class="kicker">Prossimi passi</div>
+    <h2>Da oggi al 26 febbraio</h2>
+    <div class="flow">
+      <div class="step"><span class="n">SUBITO</span><b>Dai la tua adesione al prof</b><span class="d">Solo se sei davvero motivato</span></div>
+      <div class="step"><span class="n">DICEMBRE – GENNAIO</span><b>Videolezioni e progetto con il tuo nome</b><span class="d">In laboratorio con RobotStudio</span></div>
+      <div class="step"><span class="n">GENNAIO – FEBBRAIO</span><b>Progetto delle tre postazioni</b><span class="d">In squadra: prima precisi, poi veloci</span></div>
+      <div class="step"><span class="n">ENTRO IL 26 FEBBRAIO</span><b>Consegna di video e progetto</b><span class="d">Il prof invia tutto ad ABB</span></div>
+      <div class="step"><span class="n">19–20 MAGGIO</span><b>Bergamo</b><span class="d">Se entriamo tra le prime 50</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="notes" aria-live="polite"></div>
+<nav class="bar" aria-label="Navigazione slide">
+  <div class="group">
+    <button type="button" id="prev" aria-label="Slide precedente">◀ Indietro</button>
+    <span id="counter"></span>
+    <button type="button" id="next" aria-label="Slide successiva">Avanti ▶</button>
+  </div>
+  <div class="group">
+    <button type="button" id="toggleNotes">Note docente (N)</button>
+    <button type="button" id="fs" class="hide-sm">Schermo intero (F)</button>
+  </div>
+</nav>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var cur = 0, deck = document.getElementById("deck"), notes = document.getElementById("notes");
+  function show(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === cur); });
+    document.getElementById("counter").textContent = (cur + 1) + " / " + slides.length;
+    document.getElementById("prog").style.width = ((cur + 1) / slides.length * 100) + "%";
+    notes.innerHTML = "<b>Nota (slide " + (cur + 1) + "):</b> " + (slides[cur].dataset.note || "");
+    deck.scrollTop = 0;
+    var h = "#s" + (cur + 1);
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) {} }
+  }
+  function fromHash() { var m = /^#s(\d+)$/.exec(location.hash); show(m ? parseInt(m[1], 10) - 1 : 0); }
+  function fullscreen() {
+    try {
+      if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else { document.exitFullscreen(); }
+    } catch (e) {}
+  }
+  document.getElementById("prev").addEventListener("click", function () { show(cur - 1); });
+  document.getElementById("next").addEventListener("click", function () { show(cur + 1); });
+  document.getElementById("toggleNotes").addEventListener("click", function () { document.body.classList.toggle("show-notes"); });
+  document.getElementById("fs").addEventListener("click", fullscreen);
+  document.addEventListener("keydown", function (e) {
+    var t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA") return;
+    if (e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && t !== "BUTTON")) { e.preventDefault(); show(cur + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(cur - 1); }
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key === "n" || e.key === "N") document.body.classList.toggle("show-notes");
+    else if (e.key === "f" || e.key === "F") fullscreen();
+  });
+  window.addEventListener("hashchange", fromHash);
+  document.querySelectorAll(".quiz button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.classList.toggle("shown");
+      b.querySelector(".ans").textContent = b.classList.contains("shown") ? b.dataset.a : "?";
+    });
+  });
+  fromHash();
+})();
+</script>
+
+<script>
+(function () {
+  function cut(s) { return s.trim().toUpperCase().slice(0, 5); }
+  var t1 = document.getElementById("nT1"), t2 = document.getElementById("nT2");
+  function trace() {
+    t1.textContent = cut(document.getElementById("nNome").value) || "NOME";
+    t2.textContent = cut(document.getElementById("nCogn").value) || "COGN";
+    [t1, t2].forEach(function (t) { t.classList.remove("run"); void t.getBBox(); t.classList.add("run"); });
+  }
+  document.getElementById("nGo").addEventListener("click", trace);
+
+  var sP = document.getElementById("sP"), sT = document.getElementById("sT");
+  function idx() {
+    document.getElementById("sPv").textContent = sP.value;
+    document.getElementById("sTv").textContent = sT.value;
+    document.getElementById("sI").textContent = (+sT.value) + (100 - sP.value);
+  }
+  sP.addEventListener("input", idx); sT.addEventListener("input", idx); idx();
+
+  var n = 0, c = document.getElementById("cnt");
+  function show() { c.textContent = n; }
+  document.getElementById("cPlus").addEventListener("click", function () { n++; show(); });
+  document.getElementById("cMinus").addEventListener("click", function () { if (n > 0) n--; show(); });
+  document.getElementById("cZero").addEventListener("click", function () { n = 0; show(); });
+
+  var r = document.getElementById("reveal");
+  r.addEventListener("click", function () { var o = r.classList.toggle("open"); r.setAttribute("aria-expanded", o ? "true" : "false"); });
+})();
+</script>
+
+</body>
+</html>
